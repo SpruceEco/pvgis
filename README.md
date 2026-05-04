@@ -1,5 +1,9 @@
 # Photovoltaic Geographic Information System (**PVGIS**)
 
+[![pipeline status](https://code.europa.eu/pvgis/pvgis/badges/main/pipeline.svg)](https://code.europa.eu/pvgis/pvgis/-/commits/main)
+[![coverage report](https://code.europa.eu/pvgis/pvgis/badges/main/coverage.svg)](https://code.europa.eu/pvgis/pvgis/-/commits/main)
+[![Latest Release](https://code.europa.eu/pvgis/pvgis/-/badges/release.svg)](https://code.europa.eu/pvgis/pvgis/-/releases)
+
 ## In a nutshell
 
 _**P**hotovoltaic **G**eographic **I**nformation **S**ystem_[^1][^2][^3] is the European Commission's public web service for estimating photovoltaic ⚡ energy production and 🔆 solar radiation.
