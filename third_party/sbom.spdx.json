@@ -1,0 +1,2537 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "pvgis-third-party-sbom",
+  "documentNamespace": "urn:uuid:5c9a17ed-52fe-4566-aa03-d7132431cc4b",
+  "creationInfo": {
+    "created": "2026-04-29T15:40:09Z",
+    "creators": [
+      "Organization: JRC, C2, PVGIS Team"
+    ]
+  },
+  "documentDescribes": [
+    "SPDXRef-Package-annotated-doc",
+    "SPDXRef-Package-annotated-types",
+    "SPDXRef-Package-anyio",
+    "SPDXRef-Package-astroid",
+    "SPDXRef-Package-asttokens",
+    "SPDXRef-Package-attrs",
+    "SPDXRef-Package-babel",
+    "SPDXRef-Package-backports.tarfile",
+    "SPDXRef-Package-backports.zstd",
+    "SPDXRef-Package-backrefs",
+    "SPDXRef-Package-beautifulsoup4",
+    "SPDXRef-Package-black",
+    "SPDXRef-Package-bleach",
+    "SPDXRef-Package-bokeh",
+    "SPDXRef-Package-Bottleneck",
+    "SPDXRef-Package-cachetools",
+    "SPDXRef-Package-certifi",
+    "SPDXRef-Package-cffi",
+    "SPDXRef-Package-cfgv",
+    "SPDXRef-Package-charset-normalizer",
+    "SPDXRef-Package-click",
+    "SPDXRef-Package-cloudpickle",
+    "SPDXRef-Package-colorama",
+    "SPDXRef-Package-comm",
+    "SPDXRef-Package-compress-pickle",
+    "SPDXRef-Package-contourpy",
+    "SPDXRef-Package-coverage",
+    "SPDXRef-Package-crc32c",
+    "SPDXRef-Package-cryptography",
+    "SPDXRef-Package-csscompressor",
+    "SPDXRef-Package-cycler",
+    "SPDXRef-Package-dask",
+    "SPDXRef-Package-debugpy",
+    "SPDXRef-Package-decorator",
+    "SPDXRef-Package-defusedxml",
+    "SPDXRef-Package-devtools",
+    "SPDXRef-Package-diagrams",
+    "SPDXRef-Package-dill",
+    "SPDXRef-Package-distlib",
+    "SPDXRef-Package-distributed",
+    "SPDXRef-Package-donfig",
+    "SPDXRef-Package-EditorConfig",
+    "SPDXRef-Package-ephem",
+    "SPDXRef-Package-et-xmlfile",
+    "SPDXRef-Package-execnet",
+    "SPDXRef-Package-executing",
+    "SPDXRef-Package-fastjsonschema",
+    "SPDXRef-Package-filelock",
+    "SPDXRef-Package-flake8",
+    "SPDXRef-Package-flatbuffers",
+    "SPDXRef-Package-fonttools",
+    "SPDXRef-Package-fsspec",
+    "SPDXRef-Package-geopandas",
+    "SPDXRef-Package-ghp-import",
+    "SPDXRef-Package-gitdb",
+    "SPDXRef-Package-GitPython",
+    "SPDXRef-Package-graphviz",
+    "SPDXRef-Package-griffelib",
+    "SPDXRef-Package-h11",
+    "SPDXRef-Package-h3",
+    "SPDXRef-Package-h5netcdf",
+    "SPDXRef-Package-h5py",
+    "SPDXRef-Package-hatch",
+    "SPDXRef-Package-hatchling",
+    "SPDXRef-Package-htmlmin2",
+    "SPDXRef-Package-httpcore",
+    "SPDXRef-Package-httpx",
+    "SPDXRef-Package-hyperlink",
+    "SPDXRef-Package-identify",
+    "SPDXRef-Package-idna",
+    "SPDXRef-Package-importlib-metadata",
+    "SPDXRef-Package-iniconfig",
+    "SPDXRef-Package-ipykernel",
+    "SPDXRef-Package-ipython",
+    "SPDXRef-Package-ipython-pygments-lexers",
+    "SPDXRef-Package-isort",
+    "SPDXRef-Package-jaraco.classes",
+    "SPDXRef-Package-jaraco.context",
+    "SPDXRef-Package-jaraco.functools",
+    "SPDXRef-Package-jedi",
+    "SPDXRef-Package-jeepney",
+    "SPDXRef-Package-Jinja2",
+    "SPDXRef-Package-jplephem",
+    "SPDXRef-Package-jsbeautifier",
+    "SPDXRef-Package-jsmin",
+    "SPDXRef-Package-jsonschema",
+    "SPDXRef-Package-jsonschema-specifications",
+    "SPDXRef-Package-jupyter-client",
+    "SPDXRef-Package-jupyter-core",
+    "SPDXRef-Package-jupyterlab-pygments",
+    "SPDXRef-Package-jupytext",
+    "SPDXRef-Package-keyring",
+    "SPDXRef-Package-kiwisolver",
+    "SPDXRef-Package-latexcodec",
+    "SPDXRef-Package-librt",
+    "SPDXRef-Package-llvmlite",
+    "SPDXRef-Package-locket",
+    "SPDXRef-Package-loguru",
+    "SPDXRef-Package-lxml",
+    "SPDXRef-Package-lz4",
+    "SPDXRef-Package-Markdown",
+    "SPDXRef-Package-markdown-exec",
+    "SPDXRef-Package-markdown-it-py",
+    "SPDXRef-Package-MarkupSafe",
+    "SPDXRef-Package-matplotlib",
+    "SPDXRef-Package-matplotlib-inline",
+    "SPDXRef-Package-mccabe",
+    "SPDXRef-Package-mdit-py-plugins",
+    "SPDXRef-Package-mdurl",
+    "SPDXRef-Package-mergedeep",
+    "SPDXRef-Package-mistune",
+    "SPDXRef-Package-mkdocs",
+    "SPDXRef-Package-mkdocs-autorefs",
+    "SPDXRef-Package-mkdocs-badges",
+    "SPDXRef-Package-mkdocs-bibtex",
+    "SPDXRef-Package-mkdocs-coverage",
+    "SPDXRef-Package-mkdocs-exclude",
+    "SPDXRef-Package-mkdocs-get-deps",
+    "SPDXRef-Package-mkdocs-git-revision-date-localized-plugin",
+    "SPDXRef-Package-mkdocs-jupyter",
+    "SPDXRef-Package-mkdocs-material",
+    "SPDXRef-Package-mkdocs-material-extensions",
+    "SPDXRef-Package-mkdocs-mermaid2-plugin",
+    "SPDXRef-Package-mkdocs-minify-plugin",
+    "SPDXRef-Package-mkdocs-pagetree-plugin",
+    "SPDXRef-Package-mkdocs-pdf",
+    "SPDXRef-Package-mkdocs-section-index",
+    "SPDXRef-Package-mkdocs-table-reader-plugin",
+    "SPDXRef-Package-mkdocstrings",
+    "SPDXRef-Package-mkdocstrings-python",
+    "SPDXRef-Package-more-itertools",
+    "SPDXRef-Package-msgpack",
+    "SPDXRef-Package-mypy",
+    "SPDXRef-Package-mypy-extensions",
+    "SPDXRef-Package-narwhals",
+    "SPDXRef-Package-nbclient",
+    "SPDXRef-Package-nbconvert",
+    "SPDXRef-Package-nbformat",
+    "SPDXRef-Package-nest-asyncio",
+    "SPDXRef-Package-nodeenv",
+    "SPDXRef-Package-numba",
+    "SPDXRef-Package-numcodecs",
+    "SPDXRef-Package-numpy",
+    "SPDXRef-Package-openpyxl",
+    "SPDXRef-Package-orjson",
+    "SPDXRef-Package-packaging",
+    "SPDXRef-Package-paginate",
+    "SPDXRef-Package-pandas",
+    "SPDXRef-Package-pandocfilters",
+    "SPDXRef-Package-parso",
+    "SPDXRef-Package-partd",
+    "SPDXRef-Package-pathspec",
+    "SPDXRef-Package-pexpect",
+    "SPDXRef-Package-pillow",
+    "SPDXRef-Package-pipdeptree",
+    "SPDXRef-Package-platformdirs",
+    "SPDXRef-Package-pluggy",
+    "SPDXRef-Package-polars",
+    "SPDXRef-Package-polars-runtime-32",
+    "SPDXRef-Package-pre-commit",
+    "SPDXRef-Package-prompt-toolkit",
+    "SPDXRef-Package-properdocs",
+    "SPDXRef-Package-psutil",
+    "SPDXRef-Package-ptyprocess",
+    "SPDXRef-Package-pure-eval",
+    "SPDXRef-Package-pvlib",
+    "SPDXRef-Package-pyarrow",
+    "SPDXRef-Package-pybtex",
+    "SPDXRef-Package-pycodestyle",
+    "SPDXRef-Package-pycparser",
+    "SPDXRef-Package-pydantic",
+    "SPDXRef-Package-pydantic-numpy",
+    "SPDXRef-Package-pydantic-settings",
+    "SPDXRef-Package-pydantic-core",
+    "SPDXRef-Package-pyflakes",
+    "SPDXRef-Package-Pygments",
+    "SPDXRef-Package-pygments-ansi-color",
+    "SPDXRef-Package-pylint",
+    "SPDXRef-Package-pymdown-extensions",
+    "SPDXRef-Package-pyogrio",
+    "SPDXRef-Package-pypandoc",
+    "SPDXRef-Package-pyparsing",
+    "SPDXRef-Package-pyproj",
+    "SPDXRef-Package-pyproject-hooks",
+    "SPDXRef-Package-pysolar",
+    "SPDXRef-Package-pytest",
+    "SPDXRef-Package-pytest-cov",
+    "SPDXRef-Package-pytest-xdist",
+    "SPDXRef-Package-python-dateutil",
+    "SPDXRef-Package-python-discovery",
+    "SPDXRef-Package-python-dotenv",
+    "SPDXRef-Package-pytokens",
+    "SPDXRef-Package-pytz",
+    "SPDXRef-Package-PyYAML",
+    "SPDXRef-Package-pyyaml-env-tag",
+    "SPDXRef-Package-pyzmq",
+    "SPDXRef-Package-qrcode",
+    "SPDXRef-Package-readchar",
+    "SPDXRef-Package-referencing",
+    "SPDXRef-Package-requests",
+    "SPDXRef-Package-responses",
+    "SPDXRef-Package-rich",
+    "SPDXRef-Package-richuru",
+    "SPDXRef-Package-rpds-py",
+    "SPDXRef-Package-ruamel.yaml",
+    "SPDXRef-Package-ruamel.yaml.clib",
+    "SPDXRef-Package-ruff",
+    "SPDXRef-Package-scipy",
+    "SPDXRef-Package-seaborn",
+    "SPDXRef-Package-SecretStorage",
+    "SPDXRef-Package-semver",
+    "SPDXRef-Package-sgp4",
+    "SPDXRef-Package-shapely",
+    "SPDXRef-Package-shellingham",
+    "SPDXRef-Package-six",
+    "SPDXRef-Package-skyfield",
+    "SPDXRef-Package-smmap",
+    "SPDXRef-Package-sortedcontainers",
+    "SPDXRef-Package-soupsieve",
+    "SPDXRef-Package-sparklines",
+    "SPDXRef-Package-stack-data",
+    "SPDXRef-Package-suncalc",
+    "SPDXRef-Package-tabulate",
+    "SPDXRef-Package-tblib",
+    "SPDXRef-Package-termcolor",
+    "SPDXRef-Package-timezonefinder",
+    "SPDXRef-Package-tinycss2",
+    "SPDXRef-Package-tomli-w",
+    "SPDXRef-Package-tomlkit",
+    "SPDXRef-Package-toolz",
+    "SPDXRef-Package-tornado",
+    "SPDXRef-Package-towncrier",
+    "SPDXRef-Package-traitlets",
+    "SPDXRef-Package-trove-classifiers",
+    "SPDXRef-Package-typer",
+    "SPDXRef-Package-typing-inspection",
+    "SPDXRef-Package-typing-extensions",
+    "SPDXRef-Package-uniplot",
+    "SPDXRef-Package-urllib3",
+    "SPDXRef-Package-userpath",
+    "SPDXRef-Package-uv",
+    "SPDXRef-Package-validators",
+    "SPDXRef-Package-virtualenv",
+    "SPDXRef-Package-vulture",
+    "SPDXRef-Package-watchdog",
+    "SPDXRef-Package-webencodings",
+    "SPDXRef-Package-xarray",
+    "SPDXRef-Package-xarray-extras",
+    "SPDXRef-Package-xyzservices",
+    "SPDXRef-Package-zarr",
+    "SPDXRef-Package-zict",
+    "SPDXRef-Package-zipp"
+  ],
+  "packages": [
+    {
+      "name": "annotated-doc",
+      "SPDXID": "SPDXRef-Package-annotated-doc",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "annotated-types",
+      "SPDXID": "SPDXRef-Package-annotated-types",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "anyio",
+      "SPDXID": "SPDXRef-Package-anyio",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "astroid",
+      "SPDXID": "SPDXRef-Package-astroid",
+      "licenseDeclared": "LGPL-2.1-or-later",
+      "licenseConcluded": "LGPL-2.1-or-later",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "asttokens",
+      "SPDXID": "SPDXRef-Package-asttokens",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "attrs",
+      "SPDXID": "SPDXRef-Package-attrs",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "babel",
+      "SPDXID": "SPDXRef-Package-babel",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "backports.tarfile",
+      "SPDXID": "SPDXRef-Package-backports.tarfile",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "backports.zstd",
+      "SPDXID": "SPDXRef-Package-backports.zstd",
+      "licenseDeclared": "PSF-2.0",
+      "licenseConcluded": "PSF-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "backrefs",
+      "SPDXID": "SPDXRef-Package-backrefs",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "beautifulsoup4",
+      "SPDXID": "SPDXRef-Package-beautifulsoup4",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "black",
+      "SPDXID": "SPDXRef-Package-black",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "bleach",
+      "SPDXID": "SPDXRef-Package-bleach",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "bokeh",
+      "SPDXID": "SPDXRef-Package-bokeh",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "Bottleneck",
+      "SPDXID": "SPDXRef-Package-Bottleneck",
+      "licenseDeclared": "BSD-2-Clause",
+      "licenseConcluded": "BSD-2-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "cachetools",
+      "SPDXID": "SPDXRef-Package-cachetools",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "certifi",
+      "SPDXID": "SPDXRef-Package-certifi",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "cffi",
+      "SPDXID": "SPDXRef-Package-cffi",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "cfgv",
+      "SPDXID": "SPDXRef-Package-cfgv",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "charset-normalizer",
+      "SPDXID": "SPDXRef-Package-charset-normalizer",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "click",
+      "SPDXID": "SPDXRef-Package-click",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "cloudpickle",
+      "SPDXID": "SPDXRef-Package-cloudpickle",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "colorama",
+      "SPDXID": "SPDXRef-Package-colorama",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "comm",
+      "SPDXID": "SPDXRef-Package-comm",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "compress-pickle",
+      "SPDXID": "SPDXRef-Package-compress-pickle",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "contourpy",
+      "SPDXID": "SPDXRef-Package-contourpy",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "coverage",
+      "SPDXID": "SPDXRef-Package-coverage",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "crc32c",
+      "SPDXID": "SPDXRef-Package-crc32c",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "cryptography",
+      "SPDXID": "SPDXRef-Package-cryptography",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "csscompressor",
+      "SPDXID": "SPDXRef-Package-csscompressor",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "cycler",
+      "SPDXID": "SPDXRef-Package-cycler",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "dask",
+      "SPDXID": "SPDXRef-Package-dask",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "debugpy",
+      "SPDXID": "SPDXRef-Package-debugpy",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "decorator",
+      "SPDXID": "SPDXRef-Package-decorator",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "defusedxml",
+      "SPDXID": "SPDXRef-Package-defusedxml",
+      "licenseDeclared": "PSF-2.0",
+      "licenseConcluded": "PSF-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "devtools",
+      "SPDXID": "SPDXRef-Package-devtools",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "diagrams",
+      "SPDXID": "SPDXRef-Package-diagrams",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "dill",
+      "SPDXID": "SPDXRef-Package-dill",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "distlib",
+      "SPDXID": "SPDXRef-Package-distlib",
+      "licenseDeclared": "PSF-2.0",
+      "licenseConcluded": "PSF-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "distributed",
+      "SPDXID": "SPDXRef-Package-distributed",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "donfig",
+      "SPDXID": "SPDXRef-Package-donfig",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "EditorConfig",
+      "SPDXID": "SPDXRef-Package-EditorConfig",
+      "licenseDeclared": "PSF-2.0",
+      "licenseConcluded": "PSF-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ephem",
+      "SPDXID": "SPDXRef-Package-ephem",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "et_xmlfile",
+      "SPDXID": "SPDXRef-Package-et-xmlfile",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "execnet",
+      "SPDXID": "SPDXRef-Package-execnet",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "executing",
+      "SPDXID": "SPDXRef-Package-executing",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "fastjsonschema",
+      "SPDXID": "SPDXRef-Package-fastjsonschema",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "filelock",
+      "SPDXID": "SPDXRef-Package-filelock",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "flake8",
+      "SPDXID": "SPDXRef-Package-flake8",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "flatbuffers",
+      "SPDXID": "SPDXRef-Package-flatbuffers",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "fonttools",
+      "SPDXID": "SPDXRef-Package-fonttools",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "fsspec",
+      "SPDXID": "SPDXRef-Package-fsspec",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "geopandas",
+      "SPDXID": "SPDXRef-Package-geopandas",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ghp-import",
+      "SPDXID": "SPDXRef-Package-ghp-import",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "gitdb",
+      "SPDXID": "SPDXRef-Package-gitdb",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "GitPython",
+      "SPDXID": "SPDXRef-Package-GitPython",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "graphviz",
+      "SPDXID": "SPDXRef-Package-graphviz",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "griffelib",
+      "SPDXID": "SPDXRef-Package-griffelib",
+      "licenseDeclared": "ISC",
+      "licenseConcluded": "ISC",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "h11",
+      "SPDXID": "SPDXRef-Package-h11",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "h3",
+      "SPDXID": "SPDXRef-Package-h3",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "h5netcdf",
+      "SPDXID": "SPDXRef-Package-h5netcdf",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "h5py",
+      "SPDXID": "SPDXRef-Package-h5py",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "hatch",
+      "SPDXID": "SPDXRef-Package-hatch",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "hatchling",
+      "SPDXID": "SPDXRef-Package-hatchling",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "htmlmin2",
+      "SPDXID": "SPDXRef-Package-htmlmin2",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "httpcore",
+      "SPDXID": "SPDXRef-Package-httpcore",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "httpx",
+      "SPDXID": "SPDXRef-Package-httpx",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "hyperlink",
+      "SPDXID": "SPDXRef-Package-hyperlink",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "identify",
+      "SPDXID": "SPDXRef-Package-identify",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "idna",
+      "SPDXID": "SPDXRef-Package-idna",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "importlib_metadata",
+      "SPDXID": "SPDXRef-Package-importlib-metadata",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "iniconfig",
+      "SPDXID": "SPDXRef-Package-iniconfig",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ipykernel",
+      "SPDXID": "SPDXRef-Package-ipykernel",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ipython",
+      "SPDXID": "SPDXRef-Package-ipython",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ipython_pygments_lexers",
+      "SPDXID": "SPDXRef-Package-ipython-pygments-lexers",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "isort",
+      "SPDXID": "SPDXRef-Package-isort",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jaraco.classes",
+      "SPDXID": "SPDXRef-Package-jaraco.classes",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jaraco.context",
+      "SPDXID": "SPDXRef-Package-jaraco.context",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jaraco.functools",
+      "SPDXID": "SPDXRef-Package-jaraco.functools",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jedi",
+      "SPDXID": "SPDXRef-Package-jedi",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jeepney",
+      "SPDXID": "SPDXRef-Package-jeepney",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "Jinja2",
+      "SPDXID": "SPDXRef-Package-Jinja2",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jplephem",
+      "SPDXID": "SPDXRef-Package-jplephem",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jsbeautifier",
+      "SPDXID": "SPDXRef-Package-jsbeautifier",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jsmin",
+      "SPDXID": "SPDXRef-Package-jsmin",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jsonschema",
+      "SPDXID": "SPDXRef-Package-jsonschema",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jsonschema-specifications",
+      "SPDXID": "SPDXRef-Package-jsonschema-specifications",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jupyter_client",
+      "SPDXID": "SPDXRef-Package-jupyter-client",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jupyter_core",
+      "SPDXID": "SPDXRef-Package-jupyter-core",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jupyterlab_pygments",
+      "SPDXID": "SPDXRef-Package-jupyterlab-pygments",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "jupytext",
+      "SPDXID": "SPDXRef-Package-jupytext",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "keyring",
+      "SPDXID": "SPDXRef-Package-keyring",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "kiwisolver",
+      "SPDXID": "SPDXRef-Package-kiwisolver",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "latexcodec",
+      "SPDXID": "SPDXRef-Package-latexcodec",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "librt",
+      "SPDXID": "SPDXRef-Package-librt",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "llvmlite",
+      "SPDXID": "SPDXRef-Package-llvmlite",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "locket",
+      "SPDXID": "SPDXRef-Package-locket",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "loguru",
+      "SPDXID": "SPDXRef-Package-loguru",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "lxml",
+      "SPDXID": "SPDXRef-Package-lxml",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "lz4",
+      "SPDXID": "SPDXRef-Package-lz4",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "Markdown",
+      "SPDXID": "SPDXRef-Package-Markdown",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "markdown-exec",
+      "SPDXID": "SPDXRef-Package-markdown-exec",
+      "licenseDeclared": "ISC",
+      "licenseConcluded": "ISC",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "markdown-it-py",
+      "SPDXID": "SPDXRef-Package-markdown-it-py",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "MarkupSafe",
+      "SPDXID": "SPDXRef-Package-MarkupSafe",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "matplotlib",
+      "SPDXID": "SPDXRef-Package-matplotlib",
+      "licenseDeclared": "PSF-2.0",
+      "licenseConcluded": "PSF-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "matplotlib-inline",
+      "SPDXID": "SPDXRef-Package-matplotlib-inline",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mccabe",
+      "SPDXID": "SPDXRef-Package-mccabe",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mdit-py-plugins",
+      "SPDXID": "SPDXRef-Package-mdit-py-plugins",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mdurl",
+      "SPDXID": "SPDXRef-Package-mdurl",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mergedeep",
+      "SPDXID": "SPDXRef-Package-mergedeep",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mistune",
+      "SPDXID": "SPDXRef-Package-mistune",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs",
+      "SPDXID": "SPDXRef-Package-mkdocs",
+      "licenseDeclared": "BSD-2-Clause",
+      "licenseConcluded": "BSD-2-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-autorefs",
+      "SPDXID": "SPDXRef-Package-mkdocs-autorefs",
+      "licenseDeclared": "ISC",
+      "licenseConcluded": "ISC",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-badges",
+      "SPDXID": "SPDXRef-Package-mkdocs-badges",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-bibtex",
+      "SPDXID": "SPDXRef-Package-mkdocs-bibtex",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-coverage",
+      "SPDXID": "SPDXRef-Package-mkdocs-coverage",
+      "licenseDeclared": "ISC",
+      "licenseConcluded": "ISC",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-exclude",
+      "SPDXID": "SPDXRef-Package-mkdocs-exclude",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-get-deps",
+      "SPDXID": "SPDXRef-Package-mkdocs-get-deps",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-git-revision-date-localized-plugin",
+      "SPDXID": "SPDXRef-Package-mkdocs-git-revision-date-localized-plugin",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-jupyter",
+      "SPDXID": "SPDXRef-Package-mkdocs-jupyter",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-material",
+      "SPDXID": "SPDXRef-Package-mkdocs-material",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-material-extensions",
+      "SPDXID": "SPDXRef-Package-mkdocs-material-extensions",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-mermaid2-plugin",
+      "SPDXID": "SPDXRef-Package-mkdocs-mermaid2-plugin",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-minify-plugin",
+      "SPDXID": "SPDXRef-Package-mkdocs-minify-plugin",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-pagetree-plugin",
+      "SPDXID": "SPDXRef-Package-mkdocs-pagetree-plugin",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-pdf",
+      "SPDXID": "SPDXRef-Package-mkdocs-pdf",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-section-index",
+      "SPDXID": "SPDXRef-Package-mkdocs-section-index",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocs-table-reader-plugin",
+      "SPDXID": "SPDXRef-Package-mkdocs-table-reader-plugin",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocstrings",
+      "SPDXID": "SPDXRef-Package-mkdocstrings",
+      "licenseDeclared": "ISC",
+      "licenseConcluded": "ISC",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mkdocstrings-python",
+      "SPDXID": "SPDXRef-Package-mkdocstrings-python",
+      "licenseDeclared": "ISC",
+      "licenseConcluded": "ISC",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "more-itertools",
+      "SPDXID": "SPDXRef-Package-more-itertools",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "msgpack",
+      "SPDXID": "SPDXRef-Package-msgpack",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mypy",
+      "SPDXID": "SPDXRef-Package-mypy",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "mypy_extensions",
+      "SPDXID": "SPDXRef-Package-mypy-extensions",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "narwhals",
+      "SPDXID": "SPDXRef-Package-narwhals",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "nbclient",
+      "SPDXID": "SPDXRef-Package-nbclient",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "nbconvert",
+      "SPDXID": "SPDXRef-Package-nbconvert",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "nbformat",
+      "SPDXID": "SPDXRef-Package-nbformat",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "nest-asyncio",
+      "SPDXID": "SPDXRef-Package-nest-asyncio",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "nodeenv",
+      "SPDXID": "SPDXRef-Package-nodeenv",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "numba",
+      "SPDXID": "SPDXRef-Package-numba",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "numcodecs",
+      "SPDXID": "SPDXRef-Package-numcodecs",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "numpy",
+      "SPDXID": "SPDXRef-Package-numpy",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "openpyxl",
+      "SPDXID": "SPDXRef-Package-openpyxl",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "orjson",
+      "SPDXID": "SPDXRef-Package-orjson",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "packaging",
+      "SPDXID": "SPDXRef-Package-packaging",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "paginate",
+      "SPDXID": "SPDXRef-Package-paginate",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pandas",
+      "SPDXID": "SPDXRef-Package-pandas",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pandocfilters",
+      "SPDXID": "SPDXRef-Package-pandocfilters",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "parso",
+      "SPDXID": "SPDXRef-Package-parso",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "partd",
+      "SPDXID": "SPDXRef-Package-partd",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pathspec",
+      "SPDXID": "SPDXRef-Package-pathspec",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pexpect",
+      "SPDXID": "SPDXRef-Package-pexpect",
+      "licenseDeclared": "ISC",
+      "licenseConcluded": "ISC",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pillow",
+      "SPDXID": "SPDXRef-Package-pillow",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pipdeptree",
+      "SPDXID": "SPDXRef-Package-pipdeptree",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "platformdirs",
+      "SPDXID": "SPDXRef-Package-platformdirs",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pluggy",
+      "SPDXID": "SPDXRef-Package-pluggy",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "polars",
+      "SPDXID": "SPDXRef-Package-polars",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "polars-runtime-32",
+      "SPDXID": "SPDXRef-Package-polars-runtime-32",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pre_commit",
+      "SPDXID": "SPDXRef-Package-pre-commit",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "prompt_toolkit",
+      "SPDXID": "SPDXRef-Package-prompt-toolkit",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "properdocs",
+      "SPDXID": "SPDXRef-Package-properdocs",
+      "licenseDeclared": "BSD-2-Clause",
+      "licenseConcluded": "BSD-2-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "psutil",
+      "SPDXID": "SPDXRef-Package-psutil",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ptyprocess",
+      "SPDXID": "SPDXRef-Package-ptyprocess",
+      "licenseDeclared": "ISC",
+      "licenseConcluded": "ISC",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pure_eval",
+      "SPDXID": "SPDXRef-Package-pure-eval",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pvlib",
+      "SPDXID": "SPDXRef-Package-pvlib",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pyarrow",
+      "SPDXID": "SPDXRef-Package-pyarrow",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pybtex",
+      "SPDXID": "SPDXRef-Package-pybtex",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pycodestyle",
+      "SPDXID": "SPDXRef-Package-pycodestyle",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pycparser",
+      "SPDXID": "SPDXRef-Package-pycparser",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pydantic",
+      "SPDXID": "SPDXRef-Package-pydantic",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pydantic-numpy",
+      "SPDXID": "SPDXRef-Package-pydantic-numpy",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pydantic-settings",
+      "SPDXID": "SPDXRef-Package-pydantic-settings",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pydantic_core",
+      "SPDXID": "SPDXRef-Package-pydantic-core",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pyflakes",
+      "SPDXID": "SPDXRef-Package-pyflakes",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "Pygments",
+      "SPDXID": "SPDXRef-Package-Pygments",
+      "licenseDeclared": "BSD-2-Clause",
+      "licenseConcluded": "BSD-2-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pygments-ansi-color",
+      "SPDXID": "SPDXRef-Package-pygments-ansi-color",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pylint",
+      "SPDXID": "SPDXRef-Package-pylint",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pymdown-extensions",
+      "SPDXID": "SPDXRef-Package-pymdown-extensions",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pyogrio",
+      "SPDXID": "SPDXRef-Package-pyogrio",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pypandoc",
+      "SPDXID": "SPDXRef-Package-pypandoc",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pyparsing",
+      "SPDXID": "SPDXRef-Package-pyparsing",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pyproj",
+      "SPDXID": "SPDXRef-Package-pyproj",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pyproject_hooks",
+      "SPDXID": "SPDXRef-Package-pyproject-hooks",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pysolar",
+      "SPDXID": "SPDXRef-Package-pysolar",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pytest",
+      "SPDXID": "SPDXRef-Package-pytest",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pytest-cov",
+      "SPDXID": "SPDXRef-Package-pytest-cov",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pytest-xdist",
+      "SPDXID": "SPDXRef-Package-pytest-xdist",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "python-dateutil",
+      "SPDXID": "SPDXRef-Package-python-dateutil",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "python-discovery",
+      "SPDXID": "SPDXRef-Package-python-discovery",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "python-dotenv",
+      "SPDXID": "SPDXRef-Package-python-dotenv",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pytokens",
+      "SPDXID": "SPDXRef-Package-pytokens",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pytz",
+      "SPDXID": "SPDXRef-Package-pytz",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "PyYAML",
+      "SPDXID": "SPDXRef-Package-PyYAML",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pyyaml_env_tag",
+      "SPDXID": "SPDXRef-Package-pyyaml-env-tag",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pyzmq",
+      "SPDXID": "SPDXRef-Package-pyzmq",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "qrcode",
+      "SPDXID": "SPDXRef-Package-qrcode",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "readchar",
+      "SPDXID": "SPDXRef-Package-readchar",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "referencing",
+      "SPDXID": "SPDXRef-Package-referencing",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "requests",
+      "SPDXID": "SPDXRef-Package-requests",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "responses",
+      "SPDXID": "SPDXRef-Package-responses",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "rich",
+      "SPDXID": "SPDXRef-Package-rich",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "richuru",
+      "SPDXID": "SPDXRef-Package-richuru",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "rpds-py",
+      "SPDXID": "SPDXRef-Package-rpds-py",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ruamel.yaml",
+      "SPDXID": "SPDXRef-Package-ruamel.yaml",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ruamel.yaml.clib",
+      "SPDXID": "SPDXRef-Package-ruamel.yaml.clib",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ruff",
+      "SPDXID": "SPDXRef-Package-ruff",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "scipy",
+      "SPDXID": "SPDXRef-Package-scipy",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "seaborn",
+      "SPDXID": "SPDXRef-Package-seaborn",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "SecretStorage",
+      "SPDXID": "SPDXRef-Package-SecretStorage",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "semver",
+      "SPDXID": "SPDXRef-Package-semver",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "sgp4",
+      "SPDXID": "SPDXRef-Package-sgp4",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "shapely",
+      "SPDXID": "SPDXRef-Package-shapely",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "shellingham",
+      "SPDXID": "SPDXRef-Package-shellingham",
+      "licenseDeclared": "ISC",
+      "licenseConcluded": "ISC",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "six",
+      "SPDXID": "SPDXRef-Package-six",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "skyfield",
+      "SPDXID": "SPDXRef-Package-skyfield",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "smmap",
+      "SPDXID": "SPDXRef-Package-smmap",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "sortedcontainers",
+      "SPDXID": "SPDXRef-Package-sortedcontainers",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "soupsieve",
+      "SPDXID": "SPDXRef-Package-soupsieve",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "sparklines",
+      "SPDXID": "SPDXRef-Package-sparklines",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "stack-data",
+      "SPDXID": "SPDXRef-Package-stack-data",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "suncalc",
+      "SPDXID": "SPDXRef-Package-suncalc",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "tabulate",
+      "SPDXID": "SPDXRef-Package-tabulate",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "tblib",
+      "SPDXID": "SPDXRef-Package-tblib",
+      "licenseDeclared": "BSD-2-Clause",
+      "licenseConcluded": "BSD-2-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "termcolor",
+      "SPDXID": "SPDXRef-Package-termcolor",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "timezonefinder",
+      "SPDXID": "SPDXRef-Package-timezonefinder",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "tinycss2",
+      "SPDXID": "SPDXRef-Package-tinycss2",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "tomli_w",
+      "SPDXID": "SPDXRef-Package-tomli-w",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "tomlkit",
+      "SPDXID": "SPDXRef-Package-tomlkit",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "toolz",
+      "SPDXID": "SPDXRef-Package-toolz",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "tornado",
+      "SPDXID": "SPDXRef-Package-tornado",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "towncrier",
+      "SPDXID": "SPDXRef-Package-towncrier",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "traitlets",
+      "SPDXID": "SPDXRef-Package-traitlets",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "trove-classifiers",
+      "SPDXID": "SPDXRef-Package-trove-classifiers",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "typer",
+      "SPDXID": "SPDXRef-Package-typer",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "typing-inspection",
+      "SPDXID": "SPDXRef-Package-typing-inspection",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "typing_extensions",
+      "SPDXID": "SPDXRef-Package-typing-extensions",
+      "licenseDeclared": "PSF-2.0",
+      "licenseConcluded": "PSF-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "uniplot",
+      "SPDXID": "SPDXRef-Package-uniplot",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "urllib3",
+      "SPDXID": "SPDXRef-Package-urllib3",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "userpath",
+      "SPDXID": "SPDXRef-Package-userpath",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "uv",
+      "SPDXID": "SPDXRef-Package-uv",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "validators",
+      "SPDXID": "SPDXRef-Package-validators",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "virtualenv",
+      "SPDXID": "SPDXRef-Package-virtualenv",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "vulture",
+      "SPDXID": "SPDXRef-Package-vulture",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "watchdog",
+      "SPDXID": "SPDXRef-Package-watchdog",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "webencodings",
+      "SPDXID": "SPDXRef-Package-webencodings",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "xarray",
+      "SPDXID": "SPDXRef-Package-xarray",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "xarray_extras",
+      "SPDXID": "SPDXRef-Package-xarray-extras",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "xyzservices",
+      "SPDXID": "SPDXRef-Package-xyzservices",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "zarr",
+      "SPDXID": "SPDXRef-Package-zarr",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "zict",
+      "SPDXID": "SPDXRef-Package-zict",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "zipp",
+      "SPDXID": "SPDXRef-Package-zipp",
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "copyrightText": "NOASSERTION"
+    }
+  ]
+}

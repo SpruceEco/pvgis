@@ -1,0 +1,158 @@
+STANDARD_EFFICIENCY_MODEL_COEFFICIENTS = [
+    94.804,
+    3.151,
+    -0.8768,
+    -0.32148,
+    0.003795,
+    -0.001056,
+    -0.0005247,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_cSi = [
+    1.000436,
+    -0.012678,
+    -0.017522,
+    -0.003154,
+    -0.000315,
+    -0.000164,
+    0.000000,
+    26.9,
+    6.2,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_cSi_OLD = [
+    1.000436,
+    -0.017237,
+    -0.040465,
+    -0.004702,
+    0.000149,
+    0.000170,
+    0.000005,
+    26.9,
+    6.2,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_cSi_BUILDING_INTEGRATED = [
+    1.000436,
+    -0.012678,
+    -0.017522,
+    -0.003154,
+    -0.000315,
+    -0.000164,
+    0.000000,
+    20.0,
+    3.2,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_cSi_BUILDING_INTEGRATED_OLD = [
+    1.000436,
+    -0.017237,
+    -0.040465,
+    -0.004702,
+    0.000149,
+    0.000170,
+    0.000005,
+    20.0,
+    3.2,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_CIS = [  # CIGS
+    1.006032,
+    -0.005554,
+    -0.038724,
+    -0.003723,
+    -0.000905,
+    -0.001256,
+    0.000001,
+    22.64,
+    3.6,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_CIS_BUILDING_INTEGRATED = [
+    1.006032,
+    -0.005554,
+    -0.038724,
+    -0.003723,
+    -0.000905,
+    -0.001256,
+    0.000001,
+    20.0,
+    2.0,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_CdTe = [
+    0.999680,
+    -0.103218,
+    -0.040433,
+    -0.001666,
+    -0.002074,
+    -0.001445,
+    -0.000023,
+    23.37,
+    5.44,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_CdTe_BUILDING_INTEGRATED = [
+    1.000038,
+    -0.046689,
+    -0.072844,
+    -0.002262,
+    0.000276,
+    0.000159,
+    -0.000006,
+    20.0,
+    3.2,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_cSi_2025 = [
+    1.0,
+    -0.006756,
+    -0.016444,
+    -0.003015,
+    -0.000045,
+    -0.000043,
+    0.000000,
+    26.9,
+    6.2,
+]
+
+EFFICIENCY_MODEL_COEFFICIENTS_cSi_BUILDING_INTEGRATED_2025 = [
+    1.0,
+    -0.006756,
+    -0.016444,
+    -0.003015,
+    -0.000045,
+    -0.000043,
+    0.000000,
+    20,
+    3.2,
+]
+
+EFFICIENCY_MODEL_COEFFICIENT = "Coefficient"  # for printing a table
+EFFICIENCY_MODEL_COEFFICIENT_COLUMN_NAME = "Coefficient"  # for printing a table
+EFFICIENCY_MODEL_COEFFICIENTS = {
+    "cSi 2025": {
+        "Free standing": EFFICIENCY_MODEL_COEFFICIENTS_cSi_2025,
+        "Integrated": EFFICIENCY_MODEL_COEFFICIENTS_cSi_BUILDING_INTEGRATED_2025,
+    },
+    "cSi": {
+        "Free standing": EFFICIENCY_MODEL_COEFFICIENTS_cSi,
+        "Integrated": EFFICIENCY_MODEL_COEFFICIENTS_cSi_BUILDING_INTEGRATED,
+    },
+    "Old cSi": {
+        "Free standing": EFFICIENCY_MODEL_COEFFICIENTS_cSi_OLD,
+        "Integrated": EFFICIENCY_MODEL_COEFFICIENTS_cSi_BUILDING_INTEGRATED_OLD,
+    },
+    "CIS": {
+        "Free standing": EFFICIENCY_MODEL_COEFFICIENTS_CIS,
+        "Integrated": EFFICIENCY_MODEL_COEFFICIENTS_CIS_BUILDING_INTEGRATED,
+    },
+    "CdTe": {
+        "Free standing": EFFICIENCY_MODEL_COEFFICIENTS_CdTe,
+        "Integrated": EFFICIENCY_MODEL_COEFFICIENTS_CdTe_BUILDING_INTEGRATED,
+    },
+}
+
+EFFICIENCY_MODEL_COEFFICIENTS_DEFAULT = EFFICIENCY_MODEL_COEFFICIENTS["cSi 2025"][
+    "Free standing"
+]
