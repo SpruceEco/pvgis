@@ -385,7 +385,7 @@ See:
 
 # 🙏 Acknowledgments
 
-The development of the Photovoltaic Geographic Information System (PVGIS) owes much to the collaboration and generosity of several key individuals. Beside the support from the PVGIS Team itself and staff of the Renewable Energies Unit, expert insights on a voluntary basis enhanced significantly the project's scope and impact. For an analyitc list please visit [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)
+The development of the Photovoltaic Geographic Information System (PVGIS) owes much to the collaboration and generosity of several key individuals. Beside the support from the PVGIS Team itself and staff of the Renewable Energies Unit, expert insights on a voluntary basis enhanced significantly the project's scope and impact. For an analyitc list please visit [ACKNOWLEDGEMENTS](ACKNOWLEDGEMENTS)
 
 # References
 
