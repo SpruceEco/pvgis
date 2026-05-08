@@ -4,7 +4,7 @@ from typing import Annotated
 import typer
 import yaml
 
-SOLAR_RADIATION_DICTIONARY_YAML_FILE = "data/variables.yml"
+SOLAR_RADIATION_DICTIONARY_YAML_FILE = "docs/data/variables.yml"
 
 
 app = typer.Typer(
