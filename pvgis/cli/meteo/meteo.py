@@ -3,7 +3,7 @@ from rich import print
 from typing import Annotated
 from pvgis.cli.typer.verbosity import typer_option_verbose
 from pvgis.cli.typer.group import OrderCommands
-from pvgis.constants import VERBOSE_LEVEL_DEFAULT
+from pvgis.constants import VERBOSE_LEVEL_DEFAULT, SYMBOL_INTRODUCTION
 from pvgis.cli.meteo.introduction import introduction
 from pvgis.cli.meteo.tmy import tmy
 from pvgis.cli.meteo.tmy import tmy_weighting
@@ -40,12 +40,12 @@ def main(
     app.debug_mode = debug
 
 
-# app.command(
-#     name='introduction',
-#     help='A short primer on the Typical Meteorological Year',
-#     no_args_is_help=False,
-#     rich_help_panel=rich_help_panel_introduction,
-# )(introduction)
+app.command(
+    name="introduction",
+    help=f"{SYMBOL_INTRODUCTION} A short primer on the meteorological tools in PVGIS",
+    no_args_is_help=False,
+    rich_help_panel=rich_help_panel_introduction,
+)(introduction)
 app.command(
     "tmy",
     help=f":sun_behind_rain_cloud: Typical Meteorological Year",
