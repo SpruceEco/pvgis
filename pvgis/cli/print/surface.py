@@ -8,6 +8,7 @@ from pvgis.cli.print.legend import build_legend_table
 from pvgis.cli.print.panels import build_version_and_fingerprint_columns
 from pvgis.constants import (
     ANGLE_UNIT_NAME,
+    FINGERPRINT_COLUMN_NAME,
     INCIDENCE_DEFINITION,
     LATITUDE_COLUMN_NAME,
     LONGITUDE_COLUMN_NAME,
@@ -95,9 +96,14 @@ def print_surface_position_table(
         padding=(0, 2),
     )
     panels.append(position_panel)
+    fingerprint_value = (
+        str(surface_position.get(FINGERPRINT_COLUMN_NAME))
+        if fingerprint and surface_position.get(FINGERPRINT_COLUMN_NAME) is not None
+        else None
+    )
     version_and_fingerprint_and_column = build_version_and_fingerprint_columns(
         version=version,
-        fingerprint=fingerprint,
+        fingerprint=fingerprint_value,
     )
     # Use Columns to place them side-by-side
     from rich.columns import Columns
@@ -110,4 +116,5 @@ def print_surface_position_table(
             ]
         )
     )
-    console.print(version_and_fingerprint_and_column)
+    if version_and_fingerprint_and_column is not None:
+        console.print(version_and_fingerprint_and_column)
