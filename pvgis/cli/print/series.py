@@ -91,7 +91,6 @@ def print_series_statistics(
 
     table = Table(
         title=title,
-        caption="Caption text",
         show_header=True,
         header_style="bold magenta",
         row_styles=["none", "dim"],
