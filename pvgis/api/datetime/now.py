@@ -13,7 +13,6 @@ def now_datetime() -> datetime:
 
 def now_local_datetimezone():
     """Get current local date and time and zone"""
-    print("[yellow]i[/yellow] Runnning the now_local_datetimezone() function!")
     return datetime.now().astimezone()
 
 
