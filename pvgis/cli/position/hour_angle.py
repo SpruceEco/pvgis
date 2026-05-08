@@ -155,6 +155,7 @@ def hour_angle(
         verbose=verbose,
         log=log,
         validate_output=validate_output,
+        fingerprint=fingerprint,
     )
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     if not quiet:
@@ -169,6 +170,7 @@ def hour_angle(
             position_parameters=[SolarPositionParameter.hour_angle],
             title="Solar Position Overview",
             index=index,
+            fingerprint=fingerprint,
             surface_orientation=True,
             surface_tilt=True,
             incidence=True,

@@ -22,6 +22,8 @@ from pvgis.constants import (
     DATA_TYPE_DEFAULT,
     DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
     ECCENTRICITY_CORRECTION_FACTOR,
+    FINGERPRINT_COLUMN_NAME,
+    FINGERPRINT_FLAG_DEFAULT,
     LOG_LEVEL_DEFAULT,
     NOT_AVAILABLE,
     PERIGEE_OFFSET,
@@ -33,6 +35,7 @@ from pvgis.constants import (
     ZENITH_NAME,
     VALIDATE_OUTPUT_DEFAULT,
 )
+from pvgis.core.hashing import generate_hash
 from pvgis.log import log_function_call
 from pvgis.validation.functions import (
     ModelSolarAltitudeTimeSeriesInputModel,
@@ -225,6 +228,7 @@ def calculate_solar_zenith_series(
     verbose: int = VERBOSE_LEVEL_DEFAULT,
     log: int = LOG_LEVEL_DEFAULT,
     validate_output: bool = VALIDATE_OUTPUT_DEFAULT,
+    fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ) -> Dict:
     """Calculates the solar position using the requested models and returns the
     results in a dictionary.
@@ -249,22 +253,23 @@ def calculate_solar_zenith_series(
                 log=log,
                 validate_output=validate_output,
             )
-            solar_position_model_overview = {
-                solar_position_model.name: {
-                    TIME_ALGORITHM_NAME: (
-                        solar_zenith_series.timing_algorithm
-                        if solar_zenith_series
-                        else NOT_AVAILABLE
-                    ),
-                    POSITION_ALGORITHM_NAME: solar_position_model.value,
-                    ZENITH_NAME: (
-                        getattr(solar_zenith_series, angle_output_units, NOT_AVAILABLE)
-                        if solar_zenith_series
-                        else NOT_AVAILABLE
-                    ),
-                    UNIT_NAME: None,
-                }
+            zenith_values = (
+                getattr(solar_zenith_series, angle_output_units, NOT_AVAILABLE)
+                if solar_zenith_series
+                else NOT_AVAILABLE
+            )
+            model_entry = {
+                TIME_ALGORITHM_NAME: (
+                    solar_zenith_series.timing_algorithm
+                    if solar_zenith_series
+                    else NOT_AVAILABLE
+                ),
+                POSITION_ALGORITHM_NAME: solar_position_model.value,
+                ZENITH_NAME: zenith_values,
+                UNIT_NAME: None,
             }
-            results = results | solar_position_model_overview
+            if fingerprint and solar_zenith_series is not None:
+                model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(zenith_values)
+            results = results | {solar_position_model.name: model_entry}
 
     return results

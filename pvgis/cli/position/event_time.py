@@ -150,6 +150,7 @@ def event_time(
         # validate_output=validate_output,
         verbose=verbose,
         log=log,
+        fingerprint=fingerprint,
     )
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     if not quiet:
@@ -164,6 +165,7 @@ def event_time(
             position_parameters=[SolarPositionParameter.event_type, SolarPositionParameter.event_time],
             title="Solar Event Time",
             index=index,
+            fingerprint=fingerprint,
             surface_orientation=True,
             surface_tilt=True,
             incidence=True,

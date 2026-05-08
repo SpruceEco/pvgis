@@ -51,6 +51,8 @@ from pvgis.constants import (
     DATA_TYPE_DEFAULT,
     DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
     ECCENTRICITY_CORRECTION_FACTOR,
+    FINGERPRINT_COLUMN_NAME,
+    FINGERPRINT_FLAG_DEFAULT,
     NOT_AVAILABLE,
     PERIGEE_OFFSET,
     POSITION_ALGORITHM_NAME,
@@ -61,6 +63,7 @@ from pvgis.constants import (
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
 )
+from pvgis.core.hashing import generate_hash
 from pvgis.log import log_function_call, logger
 from pvgis.validation.functions import (
     ModelSolarAzimuthTimeSeriesInputModel,
@@ -244,6 +247,7 @@ def calculate_solar_azimuth_series(
     angle_output_units: str = RADIANS,
     verbose: int = VERBOSE_LEVEL_DEFAULT,
     validate_output: bool = VALIDATE_OUTPUT_DEFAULT,
+    fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ) -> Dict:
     """
     Calculates the solar position using all models and returns the results in a table.
@@ -267,31 +271,32 @@ def calculate_solar_azimuth_series(
                 verbose=verbose,
                 validate_output=validate_output,
             )
-            solar_azimuth_model_series = {
-                solar_position_model.name: {
-                    TIME_ALGORITHM_NAME: (
-                        solar_azimuth_series.timing_algorithm
-                        if solar_azimuth_series
-                        else NOT_AVAILABLE
-                    ),
-                    POSITION_ALGORITHM_NAME: (
-                        solar_azimuth_series.position_algorithm
-                        if solar_azimuth_series
-                        else NOT_AVAILABLE
-                    ),
-                    AZIMUTH_NAME: (
-                        getattr(solar_azimuth_series, angle_output_units, NOT_AVAILABLE)
-                        if solar_azimuth_series
-                        else NOT_AVAILABLE
-                    ),
-                    AZIMUTH_ORIGIN_NAME: (
-                        solar_azimuth_series.origin
-                        if solar_azimuth_series
-                        else NOT_AVAILABLE
-                    ),
-                    UNIT_NAME: angle_output_units,
-                }
+            azimuth_values = (
+                getattr(solar_azimuth_series, angle_output_units, NOT_AVAILABLE)
+                if solar_azimuth_series
+                else NOT_AVAILABLE
+            )
+            model_entry = {
+                TIME_ALGORITHM_NAME: (
+                    solar_azimuth_series.timing_algorithm
+                    if solar_azimuth_series
+                    else NOT_AVAILABLE
+                ),
+                POSITION_ALGORITHM_NAME: (
+                    solar_azimuth_series.position_algorithm
+                    if solar_azimuth_series
+                    else NOT_AVAILABLE
+                ),
+                AZIMUTH_NAME: azimuth_values,
+                AZIMUTH_ORIGIN_NAME: (
+                    solar_azimuth_series.origin
+                    if solar_azimuth_series
+                    else NOT_AVAILABLE
+                ),
+                UNIT_NAME: angle_output_units,
             }
-            results = results | solar_azimuth_model_series
+            if fingerprint and solar_azimuth_series is not None:
+                model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(azimuth_values)
+            results = results | {solar_position_model.name: model_entry}
 
     return results

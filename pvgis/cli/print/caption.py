@@ -83,48 +83,61 @@ def build_caption(
     minimum_value=None,
     maximum_value=None,
 ):
-    """
-    Notes
-    -----
-    Add the surface orientation and tilt only if they exist in the input
-    `rounded_table` !
+    """Build the Reference panel caption.
 
+    Sections are emitted only when there is something meaningful to show:
+    the ``Position`` line is omitted when no longitude/latitude (or surface
+    orientation/tilt) is provided, and the ``Algorithms`` line drops
+    ``Timing`` when the model didn't record a time algorithm. This keeps the
+    Reference panel honest for parameters such as the solar declination,
+    which are independent of location and timing.
     """
-    first_model = next(iter(rounded_table))
-    caption = (
-        f"[underline]Position[/underline]  "
-        f"{LONGITUDE_COLUMN_NAME}, {LATITUDE_COLUMN_NAME} = [bold]{longitude}[/bold], [bold]{latitude}[/bold], "
-        + (
-            f"Orientation : [bold blue]{rounded_table[first_model].get(SURFACE_ORIENTATION_NAME)}[/bold blue], "
-            if rounded_table[first_model].get(SURFACE_ORIENTATION_NAME) is not None
-            else ""
+    first_model_key = next(iter(rounded_table))
+    first_model = rounded_table[first_model_key]
+    orientation = first_model.get(SURFACE_ORIENTATION_NAME)
+    tilt = first_model.get(SURFACE_TILT_NAME)
+    has_location = longitude is not None and latitude is not None
+    has_surface = orientation is not None or tilt is not None
+
+    caption_sections = []
+    if has_location or has_surface:
+        position_parts = [f"[underline]Position[/underline]  "]
+        if has_location:
+            position_parts.append(
+                f"{LONGITUDE_COLUMN_NAME}, {LATITUDE_COLUMN_NAME} = "
+                f"[bold]{longitude}[/bold], [bold]{latitude}[/bold], "
+            )
+        if orientation is not None:
+            position_parts.append(
+                f"Orientation : [bold blue]{orientation}[/bold blue], "
+            )
+        if tilt is not None:
+            position_parts.append(f"Tilt : [bold blue]{tilt}[/bold blue] ")
+        position_parts.append(
+            f"[dim]{first_model.get(UNIT_NAME, UNITLESS)}[/dim]"
         )
-        + (
-            f"Tilt : [bold blue]{rounded_table[first_model].get(SURFACE_TILT_NAME)}[/bold blue] "
-            if rounded_table[first_model].get(SURFACE_TILT_NAME) is not None
-            else ""
-        )
-        + f"[dim]{rounded_table[first_model].get(UNIT_NAME, UNITLESS)}[/dim]"
-        f"\n[underline]Algorithms[/underline]  "  # ---------------------------
-        f"Timing : [bold]{rounded_table[first_model].get(TIME_ALGORITHM_NAME, NOT_AVAILABLE)}[/bold], "
-    )
-    # f"Positioning: {rounded_table[first_model].get(POSITIONING_ALGORITHM_NAME, NOT_AVAILABLE)}, "
-    # f"Incidence: {rounded_table[first_model].get(INCIDENCE_ALGORITHM_NAME, NOT_AVAILABLE)}\n"
-    # f"[underline]Definitions[/underline]  "
-    # f"Azimuth origin: {rounded_table[first_model].get(AZIMUTH_ORIGIN_NAME, NOT_AVAILABLE)}, "
-    # f"Incidence angle: {rounded_table[first_model].get(INCIDENCE_DEFINITION, NOT_AVAILABLE)}\n"
+        caption_sections.append("".join(position_parts))
+
+    algorithms_parts = ["[underline]Algorithms[/underline]  "]
+    timing = first_model.get(TIME_ALGORITHM_NAME)
+    if timing is not None and timing != NOT_AVAILABLE:
+        algorithms_parts.append(f"Timing : [bold]{timing}[/bold], ")
 
     if user_requested_timezone is not None and user_requested_timezone != ZoneInfo(
         "UTC"
     ):
-        caption += f"Local Zone : [bold]{user_requested_timezone}[/bold], "
+        algorithms_parts.append(
+            f"Local Zone : [bold]{user_requested_timezone}[/bold], "
+        )
     else:
-        caption += f"Zone : [bold]{timezone}[/bold], "
+        algorithms_parts.append(f"Zone : [bold]{timezone}[/bold], ")
 
     if minimum_value:
-        caption += f"Minimum : {minimum_value}"
+        algorithms_parts.append(f"Minimum : {minimum_value}")
 
     if maximum_value:
-        caption += f"Minimum : {maximum_value}"
+        algorithms_parts.append(f"Maximum : {maximum_value}")
 
-    return caption
+    caption_sections.append("".join(algorithms_parts))
+
+    return "\n".join(caption_sections)

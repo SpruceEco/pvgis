@@ -36,6 +36,7 @@ from pvgis.cli.typer.location import (
 from pvgis.cli.typer.output import (
     typer_option_angle_output_units,
     typer_option_csv,
+    typer_option_fingerprint,
     typer_option_index,
     typer_option_panels_output,
     typer_option_rounding_places,
@@ -67,6 +68,7 @@ from pvgis.constants import (
     CSV_PATH_DEFAULT,
     DATA_TYPE_DEFAULT,
     ECCENTRICITY_CORRECTION_FACTOR,
+    FINGERPRINT_FLAG_DEFAULT,
     INDEX_IN_TABLE_OUTPUT_FLAG_DEFAULT,
     PERIGEE_OFFSET,
     QUIET_FLAG_DEFAULT,
@@ -132,6 +134,7 @@ def zenith(
         float, typer_option_uniplot_terminal_width
     ] = TERMINAL_WIDTH_FRACTION,
     verbose: Annotated[int, typer_option_verbose] = VERBOSE_LEVEL_DEFAULT,
+    fingerprint: Annotated[bool, typer_option_fingerprint] = FINGERPRINT_FLAG_DEFAULT,
     panels: Annotated[bool, typer_option_panels_output] = False,
     index: Annotated[bool, typer_option_index] = INDEX_IN_TABLE_OUTPUT_FLAG_DEFAULT,
     quiet: Annotated[bool, typer_option_quiet] = QUIET_FLAG_DEFAULT,
@@ -174,6 +177,7 @@ def zenith(
         dtype=dtype,
         verbose=verbose,
         validate_output=validate_output,
+        fingerprint=fingerprint,
     )
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     latitude = convert_float_to_degrees_if_requested(latitude, angle_output_units)
@@ -189,6 +193,7 @@ def zenith(
             position_parameters=[SolarPositionParameter.zenith],
             title="Solar Zenith Series",
             index=index,
+            fingerprint=fingerprint,
             surface_orientation=None,
             surface_tilt=None,
             incidence=None,

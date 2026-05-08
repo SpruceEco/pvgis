@@ -274,25 +274,33 @@ def print_solar_position_series_table(
             shading_algorithm = get_value_or_default(
                 model_result, SHADING_ALGORITHM_NAME, None
             )
-            model_caption += f"Shading : [bold]{shading_algorithm}[/bold]"
+            if shading_algorithm is not None:
+                model_caption += f"Shading : [bold]{shading_algorithm}[/bold], "
 
-            # ----------------------------------------------------------------
-            model_caption += "\n[underline]Definitions[/underline]  "
+            model_caption = model_caption.rstrip(", ")
 
             azimuth_origin = get_value_or_default(
-                model_result, AZIMUTH_ORIGIN_NAME, NOT_AVAILABLE
+                model_result, AZIMUTH_ORIGIN_NAME, None
             )
-            model_caption += (
-                f"Azimuth origin : [bold green]{azimuth_origin}[/bold green], "
+            incidence_angle_definition = (
+                get_value_or_default(model_result, INCIDENCE_DEFINITION, None)
+                if incidence
+                else None
             )
 
-            if incidence:
-                incidence_angle_definition = (
-                    get_value_or_default(model_result, INCIDENCE_DEFINITION, None)
-                    if incidence
-                    else None
+            definitions_parts = []
+            if azimuth_origin is not None and azimuth_origin != NOT_AVAILABLE:
+                definitions_parts.append(
+                    f"Azimuth origin : [bold green]{azimuth_origin}[/bold green]"
                 )
-                model_caption += f"Incidence angle : [bold yellow]{incidence_angle_definition}[/bold yellow]"
+            if incidence_angle_definition is not None:
+                definitions_parts.append(
+                    f"Incidence angle : [bold yellow]{incidence_angle_definition}[/bold yellow]"
+                )
+            if definitions_parts:
+                model_caption += "\n[underline]Definitions[/underline]  " + ", ".join(
+                    definitions_parts
+                )
 
             if fingerprint:
                 fingerprint = (
@@ -312,6 +320,7 @@ def print_solar_position_series_table(
                 show_header=False,
                 box=None,
             )
+            has_legend = legend is not None
 
             table_obj = Table(
                 *columns,
@@ -549,15 +558,18 @@ def print_solar_position_series_table(
                 border_style="dim",
                 expand=False,
             )
-            legend_panel = Panel(
-                legend,
-                subtitle="[dim]Legend[/dim]",
-                subtitle_align="right",
-                border_style="dim",
-                expand=False,
-                padding=(0, 1),
-                # style="dim",
-            )
+            reference_columns = [time_panel, caption_panel]
+            if has_legend:
+                legend_panel = Panel(
+                    legend,
+                    subtitle="[dim]Legend[/dim]",
+                    subtitle_align="right",
+                    border_style="dim",
+                    expand=False,
+                    padding=(0, 1),
+                    # style="dim",
+                )
+                reference_columns.append(legend_panel)
             version_and_fingerprint_and_column = build_version_and_fingerprint_columns(
                 version=version,
                 fingerprint=fingerprint,
@@ -565,16 +577,9 @@ def print_solar_position_series_table(
             # Use Columns to place them side-by-side
             from rich.columns import Columns
 
-            console.print(
-                Columns(
-                    [
-                        time_panel,
-                        caption_panel,
-                        legend_panel,
-                    ]
-                )
-            )
-            console.print(version_and_fingerprint_and_column)
+            console.print(Columns(reference_columns))
+            if version_and_fingerprint_and_column is not None:
+                console.print(version_and_fingerprint_and_column)
 
 
 def print_solar_position_series_in_columns(

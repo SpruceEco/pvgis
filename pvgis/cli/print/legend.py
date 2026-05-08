@@ -20,7 +20,13 @@ def build_legend_table(
     show_header: bool = False,
     box: str | None = None,  # box=SIMPLE_HEAD,
 ):
-    """ """
+    """Return a populated legend Table, or ``None`` when no symbols apply.
+
+    Returning ``None`` lets call sites avoid emitting an empty panel for
+    dictionaries that don't carry any symbol-bearing keys (e.g. the solar
+    declination output, which only contains ``Positioning``, ``Declination``
+    and ``Unit``).
+    """
     # first : Identify symbols in the input dictionary
     filtered_symbols = {
         symbol: description
@@ -34,6 +40,9 @@ def build_legend_table(
     # Check for SYMBOL_MEAN in the input dictionary before adding
     if show_mean or any(SYMBOL_MEAN in key for key in dictionary.keys()):
         filtered_symbols[SYMBOL_MEAN] = f"[blue]{SYMBOL_MEAN_NAME}[/blue]"
+
+    if not filtered_symbols:
+        return None
 
     # then : Create a Legend table for the symbols in question
     legend = Table(

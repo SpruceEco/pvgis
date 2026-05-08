@@ -180,8 +180,9 @@ def azimuth(
         angle_output_units=angle_output_units,
         verbose=verbose,
         validate_output=validate_output,
+        fingerprint=fingerprint,
     )
-    
+
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     latitude = convert_float_to_degrees_if_requested(latitude, angle_output_units)
     if not quiet:
@@ -196,6 +197,7 @@ def azimuth(
             position_parameters=[SolarPositionParameter.azimuth],
             title="Solar Azimuth Series",
             index=index,
+            fingerprint=fingerprint,
             surface_orientation=None,
             surface_tilt=None,
             incidence=None,

@@ -21,6 +21,8 @@ from pvgis.constants import (
     ARRAY_BACKEND_DEFAULT,
     DATA_TYPE_DEFAULT,
     DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
+    FINGERPRINT_COLUMN_NAME,
+    FINGERPRINT_FLAG_DEFAULT,
     HOUR_ANGLE_NAME,
     LOG_LEVEL_DEFAULT,
     NOT_AVAILABLE,
@@ -31,6 +33,7 @@ from pvgis.constants import (
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
 )
+from pvgis.core.hashing import generate_hash
 from pvgis.log import log_function_call, logger
 from pvgis.validation.functions import (
     CalculateEventHourAngleInputModel,
@@ -115,6 +118,7 @@ def calculate_solar_hour_angle_series(
     verbose: int = VERBOSE_LEVEL_DEFAULT,
     log: int = LOG_LEVEL_DEFAULT,
     validate_output: bool = VALIDATE_OUTPUT_DEFAULT,
+    fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ) -> SolarHourAngle:
     """Calculate the hour angle ω'
 
@@ -253,25 +257,24 @@ def calculate_solar_hour_angle_series(
                 verbose=verbose,
                 log=log,
             )
-            solar_position_model_overview = {
-                solar_position_model.name: {
-                    POSITION_ALGORITHM_NAME: solar_position_model.value,
-                    TIME_ALGORITHM_NAME: (
-                        solar_hour_angle_series.timing_algorithm
-                        if solar_hour_angle_series
-                        else NOT_AVAILABLE
-                    ),
-                    HOUR_ANGLE_NAME: (
-                        getattr(
-                            solar_hour_angle_series, angle_output_units, NOT_AVAILABLE
-                        )
-                        if solar_hour_angle_series
-                        else NOT_AVAILABLE
-                    ),
-                    UNIT_NAME: angle_output_units,
-                }
+            hour_angle_values = (
+                getattr(solar_hour_angle_series, angle_output_units, NOT_AVAILABLE)
+                if solar_hour_angle_series
+                else NOT_AVAILABLE
+            )
+            model_entry = {
+                POSITION_ALGORITHM_NAME: solar_position_model.value,
+                TIME_ALGORITHM_NAME: (
+                    solar_hour_angle_series.timing_algorithm
+                    if solar_hour_angle_series
+                    else NOT_AVAILABLE
+                ),
+                HOUR_ANGLE_NAME: hour_angle_values,
+                UNIT_NAME: angle_output_units,
             }
-            results = results | solar_position_model_overview
+            if fingerprint and solar_hour_angle_series is not None:
+                model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(hour_angle_values)
+            results = results | {solar_position_model.name: model_entry}
 
     return results
 

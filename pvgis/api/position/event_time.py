@@ -12,6 +12,8 @@ from pvgis.constants import (
     ARRAY_BACKEND_DEFAULT,
     DATA_TYPE_DEFAULT,
     DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
+    FINGERPRINT_COLUMN_NAME,
+    FINGERPRINT_FLAG_DEFAULT,
     HOUR_ANGLE_NAME,
     LOG_LEVEL_DEFAULT,
     NOT_AVAILABLE,
@@ -26,6 +28,7 @@ from pvgis.constants import (
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
 )
+from pvgis.core.hashing import generate_hash
 from typing import List
 
 
@@ -74,6 +77,7 @@ def calculate_event_time_series(
     array_backend: str = ARRAY_BACKEND_DEFAULT,
     verbose: int = VERBOSE_LEVEL_DEFAULT,
     log: int = LOG_LEVEL_DEFAULT,
+    fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ):
     """
     """
@@ -102,45 +106,34 @@ def calculate_event_time_series(
                     verbose=verbose,
                     log=log,
             )
-            solar_position_model_overview = {
-                solar_position_model.name: {
-                    POSITION_ALGORITHM_NAME: solar_position_model.value,
-                    # TIME_ALGORITHM_NAME: (
-                    #     solar_hour_angle_series.timing_algorithm
-                    #     if solar_hour_angle_series
-                    #     else NOT_AVAILABLE
-                    # ),
-                    # HOUR_ANGLE_NAME: (
-                    #     getattr(
-                    #         solar_hour_angle_series, angle_output_units, NOT_AVAILABLE
-                    #     )
-                    #     if solar_hour_angle_series
-                    #     else NOT_AVAILABLE
-                    # ),
-                    SOLAR_EVENTS_NAME: (  # Requested solar events
-                        event
-                        if event
-                        else NOT_AVAILABLE
-                    ),
-                    **(
-                        {SolarPositionParameter.event_type: solar_event_series.event}
-                        if solar_event_series.event is not None and not (
-                            isinstance(solar_event_series.event, (list, np.ndarray)) and
-                            all(x is None for x in solar_event_series.event)
-                        )
-                        else {}
-                    ),
-                    **(
-                        {SolarPositionParameter.event_time: solar_event_series.value}
-                        if solar_event_series.value is not None and not (
-                            isinstance(solar_event_series.value, pd.DatetimeIndex) and
-                            all(pd.isna(x) for x in solar_event_series.value)
-                        )
-                        else {}
-                    ),
-                }
+            model_entry = {
+                POSITION_ALGORITHM_NAME: solar_position_model.value,
+                SOLAR_EVENTS_NAME: (  # Requested solar events
+                    event
+                    if event
+                    else NOT_AVAILABLE
+                ),
+                **(
+                    {SolarPositionParameter.event_type: solar_event_series.event}
+                    if solar_event_series.event is not None and not (
+                        isinstance(solar_event_series.event, (list, np.ndarray)) and
+                        all(x is None for x in solar_event_series.event)
+                    )
+                    else {}
+                ),
+                **(
+                    {SolarPositionParameter.event_time: solar_event_series.value}
+                    if solar_event_series.value is not None and not (
+                        isinstance(solar_event_series.value, pd.DatetimeIndex) and
+                        all(pd.isna(x) for x in solar_event_series.value)
+                    )
+                    else {}
+                ),
             }
-            results = results | solar_position_model_overview
+            if fingerprint and solar_event_series is not None and solar_event_series.value is not None:
+                model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(
+                    solar_event_series.value
+                )
+            results = results | {solar_position_model.name: model_entry}
 
-    print(f'results : {results}')
     return results

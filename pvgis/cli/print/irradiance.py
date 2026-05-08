@@ -543,20 +543,23 @@ def print_irradiance_table_2(
             border_style="dim",
             expand=False,
         )
-        legend_panel = Panel(
-            legend,
-            subtitle="[dim]Legend[/dim]",
-            subtitle_align="right",
-            border_style="dim",
-            expand=False,
-            padding=(0, 1),
-            # style="dim",
-        )
+        reference_columns = [caption_panel]
+        if legend is not None:
+            legend_panel = Panel(
+                legend,
+                subtitle="[dim]Legend[/dim]",
+                subtitle_align="right",
+                border_style="dim",
+                expand=False,
+                padding=(0, 1),
+                # style="dim",
+            )
+            reference_columns.append(legend_panel)
 
         # Use Columns to place them side-by-side
         from rich.columns import Columns
 
-        Console().print(Columns([caption_panel, legend_panel]))
+        Console().print(Columns(reference_columns))
 
 
 def print_irradiance_xarray(

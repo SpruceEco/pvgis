@@ -25,6 +25,8 @@ from pvgis.constants import (
     DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
     DECLINATION_NAME,
     ECCENTRICITY_CORRECTION_FACTOR,
+    FINGERPRINT_COLUMN_NAME,
+    FINGERPRINT_FLAG_DEFAULT,
     HASH_AFTER_THIS_VERBOSITY_LEVEL,
     LOG_LEVEL_DEFAULT,
     NOT_AVAILABLE,
@@ -35,6 +37,7 @@ from pvgis.constants import (
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
 )
+from pvgis.core.hashing import generate_hash
 from pvgis.log import log_data_fingerprint, log_function_call
 
 
@@ -119,6 +122,7 @@ def calculate_solar_declination_series(
     verbose: int = VERBOSE_LEVEL_DEFAULT,
     log: int = LOG_LEVEL_DEFAULT,
     validate_output: bool = VALIDATE_OUTPUT_DEFAULT,
+    fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ) -> Dict:
     """Calculate the solar declination angle
 
@@ -143,15 +147,18 @@ def calculate_solar_declination_series(
                 log=log,
                 validate_output=validate_output,
             )
-            solar_declination_model_series = {  # A less confusing name maybe ?
-                solar_declination_model.name: {
-                    POSITION_ALGORITHM_NAME: solar_declination_model.value,
-                    DECLINATION_NAME: getattr(
-                        solar_declination_series, angle_output_units, NOT_AVAILABLE
-                    ),
-                    UNIT_NAME: angle_output_units,
-                }
+            declination_values = getattr(
+                solar_declination_series, angle_output_units, NOT_AVAILABLE
+            )
+            model_entry = {
+                POSITION_ALGORITHM_NAME: solar_declination_model.value,
+                DECLINATION_NAME: declination_values,
+                UNIT_NAME: angle_output_units,
             }
-            results = results | solar_declination_model_series
+            if fingerprint:
+                model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(
+                    declination_values
+                )
+            results = results | {solar_declination_model.name: model_entry}
 
     return results

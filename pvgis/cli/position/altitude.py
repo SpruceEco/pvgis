@@ -174,7 +174,6 @@ def altitude(
         latitude=latitude,
         timestamps=utc_timestamps,
         timezone=utc_timestamps.tz,
- 
         solar_position_models=solar_position_models,
         solar_time_model=solar_time_model,
         apply_atmospheric_refraction=apply_atmospheric_refraction,
@@ -185,6 +184,7 @@ def altitude(
         dtype=dtype,
         verbose=verbose,
         validate_output=validate_output,
+        fingerprint=fingerprint,
     )
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     latitude = convert_float_to_degrees_if_requested(latitude, angle_output_units)
@@ -200,6 +200,7 @@ def altitude(
             position_parameters=[SolarPositionParameter.altitude],
             title="Solar Altitude Series",
             index=index,
+            fingerprint=fingerprint,
             surface_orientation=None,
             surface_tilt=None,
             incidence=None,

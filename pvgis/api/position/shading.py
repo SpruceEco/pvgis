@@ -26,6 +26,8 @@ from pvgis.constants import (
     DATA_TYPE_DEFAULT,
     DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
     ECCENTRICITY_CORRECTION_FACTOR,
+    FINGERPRINT_COLUMN_NAME,
+    FINGERPRINT_FLAG_DEFAULT,
     LOG_LEVEL_DEFAULT,
     NOT_AVAILABLE,
     PERIGEE_OFFSET,
@@ -37,6 +39,7 @@ from pvgis.constants import (
     VALIDATE_OUTPUT_DEFAULT,
     VERBOSE_LEVEL_DEFAULT,
 )
+from pvgis.core.hashing import generate_hash
 from pvgis.log import log_function_call, logger
 from pvgis.validation.functions import (
     ModelSurfaceInShadeSeriesInputModel,
@@ -157,6 +160,7 @@ def calculate_surface_in_shade_series(
     verbose: int = VERBOSE_LEVEL_DEFAULT,
     log: int = LOG_LEVEL_DEFAULT,
     validate_output: bool = VALIDATE_OUTPUT_DEFAULT,
+    fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ) -> Dict:
     """Calculates location shade using the requested models and returns the
     results in a dictionary.
@@ -183,22 +187,24 @@ def calculate_surface_in_shade_series(
                 log=log,
                 validate_output=validate_output,
             )
-            surface_in_shade_model_series = {
-                shading_model.name: {
-                    TIMING_ALGORITHM_NAME: (
-                        surface_in_shade_series.timing_algorithm
-                        if surface_in_shade_series
-                        else NOT_AVAILABLE
-                    ),
-                    POSITIONING_ALGORITHM_NAME: surface_in_shade_series.position_algorithm,
-                    **generate_dictionary_of_surface_in_shade_series(
-                        surface_in_shade_series,
-                        angle_output_units,
-                    ),
-                    UNIT_NAME: angle_output_units,
-                }
+            model_entry = {
+                TIMING_ALGORITHM_NAME: (
+                    surface_in_shade_series.timing_algorithm
+                    if surface_in_shade_series
+                    else NOT_AVAILABLE
+                ),
+                POSITIONING_ALGORITHM_NAME: surface_in_shade_series.position_algorithm,
+                **generate_dictionary_of_surface_in_shade_series(
+                    surface_in_shade_series,
+                    angle_output_units,
+                ),
+                UNIT_NAME: angle_output_units,
             }
-            results = results | surface_in_shade_model_series
+            if fingerprint and surface_in_shade_series is not None:
+                model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(
+                    surface_in_shade_series.value
+                )
+            results = results | {shading_model.name: model_entry}
 
     if verbose > DEBUG_AFTER_THIS_VERBOSITY_LEVEL:
         debug(locals())

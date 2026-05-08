@@ -77,6 +77,7 @@ from pvgis.cli.typer.timestamps import (
 from pvgis.cli.typer.timing import typer_option_solar_time_model
 from pvgis.cli.typer.verbosity import typer_option_quiet, typer_option_verbose
 from pvgis.cli.typer.validate_output import typer_option_validate_output
+from pvgis.core.hashing import generate_hash
 from pvgis.constants import (
     ANGLE_OUTPUT_UNITS_DEFAULT,
     ARRAY_BACKEND_DEFAULT,
@@ -85,6 +86,7 @@ from pvgis.constants import (
     DATA_TYPE_DEFAULT,
     ECCENTRICITY_CORRECTION_FACTOR,
     FINGERPRINT_FLAG_DEFAULT,
+    FINGERPRINT_COLUMN_NAME,
     INDEX_IN_TABLE_OUTPUT_FLAG_DEFAULT,
     LOG_LEVEL_DEFAULT,
     PERIGEE_OFFSET,
@@ -235,6 +237,10 @@ def incidence(
         verbose=verbose,
         validate_output=validate_output,
     )
+    if fingerprint:
+        for model_result in solar_incidence_series.values():
+            model_result[FINGERPRINT_COLUMN_NAME] = generate_hash(model_result)
+
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     latitude = convert_float_to_degrees_if_requested(latitude, angle_output_units)
     if not quiet:
@@ -249,6 +255,7 @@ def incidence(
             position_parameters=[SolarPositionParameter.incidence],
             title="Solar Position Overview",
             index=index,
+            fingerprint=fingerprint,
             surface_orientation=None,
             surface_tilt=None,
             incidence=True,

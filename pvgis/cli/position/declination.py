@@ -159,6 +159,7 @@ def declination(
         dtype=dtype,
         verbose=verbose,
         validate_output=validate_output,
+        fingerprint=fingerprint,
     )
     if not quiet:
         from pvgis.cli.print.position import print_solar_position_series_table
@@ -171,6 +172,7 @@ def declination(
             table=solar_declination_series,
             title="Solar Declination Angle",
             index=index,
+            fingerprint=fingerprint,
             surface_orientation=None,
             surface_tilt=None,
             incidence=None,

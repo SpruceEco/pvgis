@@ -255,6 +255,7 @@ def in_shade(
         verbose=verbose,
         log=log,
         validate_output=validate_output,
+        fingerprint=fingerprint,
     )
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     latitude = convert_float_to_degrees_if_requested(latitude, angle_output_units)
@@ -279,6 +280,7 @@ def in_shade(
             position_parameters=[SolarPositionParameter.horizon, SolarPositionParameter.visible],
             title="Surface in shade",
             index=index,
+            fingerprint=fingerprint,
             surface_orientation=False,
             surface_tilt=False,
             incidence=False,
