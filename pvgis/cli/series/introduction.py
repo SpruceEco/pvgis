@@ -2,12 +2,8 @@ def series_introduction():
     """A short introduction on the series command"""
     introduction = """
     The [code]series[/code] command is a convenience wrapper around Xarray's
-    data processing capabilities.
-
-    Explain [bold cyan]timestamps[/bold cyan].
-
-    And more ...
-
+    data processing capabilities. It allows you to work with time series data
+    in a flexible and efficient way.
     """
 
     note = """
