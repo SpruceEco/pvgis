@@ -118,7 +118,7 @@ class SolarDeclinationModel(str, Enum):
     all = "all"
     hargreaves = "Hargreaves"
     noaa = "NOAA"
-    pvgis = "PVIS"
+    pvgis = "PVGIS"
     pvlib = "pvlib"
 
 
@@ -138,7 +138,7 @@ class SolarIncidenceModel(str, Enum):
     hofierka = "Hofierka"
     jenco = "Jenco"
     iqbal = "Iqbal"  # NREL
-    pvgis = "PVIS"  # FIXME This isn't working
+    pvgis = "PVGIS"  # FIXME This isn't working
     pvlib = "pvlib"
 
 
