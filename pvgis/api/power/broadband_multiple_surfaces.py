@@ -695,7 +695,13 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
                     ]
 
     total_spectral_effect_percentage = (
-        (total_spectral_effect / global_irradiance_series * 100)
+        np.divide(
+            total_spectral_effect,
+            global_irradiance_series,
+            out=np.zeros_like(total_spectral_effect),
+            where=global_irradiance_series != 0,
+        )
+        * 100
         if global_irradiance_series is not None
         else 0
     )
