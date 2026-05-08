@@ -25,7 +25,7 @@ _**P**hotovoltaic **G**eographic **I**nformation **S**ystem_[^1][^2][^3] is the 
 
 > *Public Money 👥💶, Public Code 👥`01`*  
 
-![](docs/images/Logo_EUPL.svg.png){align=right height=100px width=100px}
+![](docs/images/logo_EUPL.png){align=right height=100px width=100px}
 
 **PVGIS** is developed and maintained by
 
