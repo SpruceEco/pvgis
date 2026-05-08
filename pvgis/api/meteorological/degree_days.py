@@ -255,11 +255,15 @@ def calculate_degree_days(
                         "heating_days": {
                             k: round(v, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT)
                             for k, v in heating_days.items()
-                        },
+                        }
+                        if heating_days is not None
+                        else {},
                         "cooling_days": {
                             k: round(v, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT)
                             for k, v in cooling_days.items()
-                        },
+                        }
+                        if cooling_days is not None
+                        else {},
                         "average_temperature": {
                             k: round(v, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT)
                             for k, v in average_temperature.items()

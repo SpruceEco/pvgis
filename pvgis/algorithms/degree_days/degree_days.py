@@ -122,8 +122,16 @@ def calculate_degree_days(
     else:  # PeriodForDegreeDays.YEARLY
         keys = [(y,) for y in aggregated["year"].to_list()]
 
-    heating_degrees_values = aggregated["heating_days"].round(rounding_places).to_list()
-    cooling_degrees_values = aggregated["cooling_days"].round(rounding_places).to_list()
+    heating_degrees_values = (
+        aggregated["heating_days"].round(rounding_places).to_list()
+        if "heating_days" in aggregated.columns
+        else None
+    )
+    cooling_degrees_values = (
+        aggregated["cooling_days"].round(rounding_places).to_list()
+        if "cooling_days" in aggregated.columns
+        else None
+    )
     average_temperature_values = (
         aggregated["average_temperature"].round(rounding_places).to_list()
     )
@@ -131,11 +139,13 @@ def calculate_degree_days(
     heating_days = (
         build_sorted_keyed_dict(keys, heating_degrees_values, period)
         if mode in (DegreeDaysMode.HEATING, DegreeDaysMode.ALL)
+        and heating_degrees_values is not None
         else None
     )
     cooling_days = (
         build_sorted_keyed_dict(keys, cooling_degrees_values, period)
         if mode in (DegreeDaysMode.COOLING, DegreeDaysMode.ALL)
+        and cooling_degrees_values is not None
         else None
     )
     average_temperature_per_period = build_sorted_keyed_dict(
