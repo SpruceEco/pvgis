@@ -194,22 +194,19 @@ def calculate_ground_reflected_inclined_irradiance_series_pvgis(
     ground_reflected_inclined_irradiance_series = (
         global_horizontal_irradiance_series * ground_view_fraction * albedo
     )
-    ground_reflected_inclined_irradiance_series[ground_reflected_inclined_irradiance_series < LOWER_PHYSICALLY_POSSIBLE_LIMIT] = LOWER_PHYSICALLY_POSSIBLE_LIMIT # NOTE THIS IS IMPORTANT BECAUSE VALUES CAN AFFECT THE CALCULATIONS!
-    ground_reflected_inclined_irradiance_series[ground_reflected_inclined_irradiance_series > UPPER_PHYSICALLY_POSSIBLE_LIMIT] = UPPER_PHYSICALLY_POSSIBLE_LIMIT # NOTE
-    
-    if (
-        ground_reflected_inclined_irradiance_series.size == 1
-        and ground_reflected_inclined_irradiance_series.shape == ()
-    ):
+    ground_reflected_inclined_irradiance_series = np.clip(
+        ground_reflected_inclined_irradiance_series,
+        LOWER_PHYSICALLY_POSSIBLE_LIMIT,
+        UPPER_PHYSICALLY_POSSIBLE_LIMIT,
+    )
+
+    if np.asarray(ground_reflected_inclined_irradiance_series).shape == ():
         from pvgis.api.series.hardcodings import exclamation_mark
 
-        ground_reflected_inclined_irradiance_series = ndarray(
-            [
-                ground_reflected_inclined_irradiance_series,
-            ],
-            dtype=dtype,
-        )
         single_value = float(ground_reflected_inclined_irradiance_series)
+        ground_reflected_inclined_irradiance_series = np.array(
+            [single_value], dtype=dtype
+        )
         warning = (
             f"{exclamation_mark} The selected timestamp "
             + " matches the single value "
