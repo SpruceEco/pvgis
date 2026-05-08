@@ -267,7 +267,7 @@ In order to install the software using conda (instructions for installing conda 
 
 Curious to explore the latest (non-released development) version?
 Want to modify some function or add a new one and contribute to PVGIS?
-You can install PVIS in an [editable mode][editable-installs].
+You can install PVGIS in an [editable mode][editable-installs].
 
 ### Using `pip`
 
