@@ -94,6 +94,11 @@ def initialize_logger(
         logger.debug(f"Logging to sys.stderr : {sys.stderr}")
 
     log_file = ctx.params.get("log_file")
+    # NOTE If logging is enabled but no explicit file path is provided,
+    # fall back to an automatic timestamped file name (previous behavior).
+    if log_level and not log_file:
+        log_file = "pvgis_{time}.log"
+
     if log_file:
         if not rich_handler:
             logger.debug(f"Logging to file : {log_file}")
@@ -104,8 +109,9 @@ def initialize_logger(
                 alt=f"Logging to file : [reverse]{log_file}[/reverse] ?",
             )
 
-        log_file = "pvgis_{time}.log"
-        logger.add(log_file, level=minimum_log_level)  # , compression="tar.gz")
+        log_file_path = Path(log_file)
+        log_file_path.parent.mkdir(parents=True, exist_ok=True)
+        logger.add(str(log_file_path), level=minimum_log_level)  # , compression="tar.gz")
         # logger.debug(f'Logging to file : {log_file}', alt=f'Logging to file : [reverse]{log_file}[/reverse] ?')
 
     return log_level
