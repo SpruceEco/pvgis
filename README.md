@@ -74,7 +74,7 @@ providing location-specific estimates of power output for systems using various 
 
   ![Analysis of Solar Position](docs/images/pvgis6_example_of_solar_positioning.png)
 
-- [Fingerprinted](cli/fingerprint.md) reproducible calculations & [QR-Code](cli/qrcode.md) shareable results
+- [Fingerprinted](docs/cli/fingerprint.md) reproducible calculations & [QR-Code](docs/cli/qrcode.md) shareable results
   
   <img src="docs/images/pvgis6_example_of_performance_analysis_qr_code.png" alt="QR-Code" width="200"/>
 
@@ -97,7 +97,7 @@ providing location-specific estimates of power output for systems using various 
     - Supported by the 🇪🇺 European Commission
     - Cost free
     - Open access
-    - [> 50K Web API requests / week](reference/web_traffic.md)[^4]
+    - > 50K Web API requests / week[^4]
 
 -  __Languages__[^1]
 
@@ -334,7 +334,102 @@ pvgis --version
 
 ### Quick Examples
 
-> Coming soon!
+### Solar Position
+
+Get the solar position overview for a day over ESTI:
+
+```bash
+ pvgis position overview 8.628 45.812 180 35 \
+ --start-time "2014-01-01 00:00:00" --end-time "2014-01-01 23:00:00" \
+ --horizon-profile data/sample_horizon_profile_reference_north_over_esti.nc \
+ --event all \
+ -aou degrees
+```
+
+![Analysis of Solar Position](docs/images/pvgis6_example_of_solar_positioning.png)
+
+And with plot the horizon over the location and the sun position
+
+```bash
+ pvgis position overview 8.628 45.812 180 35 \
+ --start-time "2014-01-01 00:00:00" --end-time "2014-01-01 23:00:00" \
+ --horizon-profile data/sample_horizon_profile_reference_north_over_esti.nc \
+ --event all \
+ -aou degrees \
+ --horizon-uniplot
+```
+![Analysis of Solar Position with horizon](docs/images/pvgis6_example_of_solar_positioning_with_horizon.png)
+
+### Photovoltaic Power & Solar Irradiance Analysis for global, direct and diffuse Irradiance 
+
+Get the photovoltaic power and irradiance series over ESTI using for a day:
+
+```bash
+pvgis power broadband 8.628 45.812 214 180 0 --start-time '2014-01-01 00:00:00' --end-time '2014-01-01 23:00:00' \
+--global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+--direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+--temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+--wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+-aou degrees 
+-vvvvvvvv
+```
+
+![Analysis of Solar Irradiance Components](docs/images/pvgis6_example_of_solar_irradiance_analysis.png)
+
+### Photovoltaic Perfomance
+
+To perform photovoltaic performance analysis over ESTI from 2014-2024
+
+```bash
+pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
+--global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+--direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+--temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+--wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+-aou degrees 
+```
+
+![Analysis of Photovoltaic Performance](docs/images/pvgis6_example_of_performance_analysis.png)
+
+and with the `--uniplot` option
+
+```bash
+pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
+--global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+--direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+--temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+--wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+-aou degrees \
+--uniplot
+```
+
+![Analysis of Photovoltaic Performance with uniplot](docs/images/pvgis6_example_of_performance_analysis_with_uniplot.png)
+
+You can also get the a 🫆 fingerprint using the `--fingerprint` option and ▒ QR-Code shareable results using the `--qr-code` option:
+
+```bash
+pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
+--global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+--direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+--temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+--wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+-aou degrees \
+--fingerprint
+```
+![Analysis of Photovoltaic Performance with fingerprint](docs/images/pvgis6_example_of_performance_analysis_fingerprint.png)
+
+```bash
+pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
+--global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+--direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+--temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+--wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+-aou degrees \
+--qr-code Image
+```
+
+<img src="docs/images/pvgis6_example_of_performance_analysis_qr_code.png" alt="QR-Code" width="200"/>
+
 
 # Uninstall
 
@@ -414,7 +509,7 @@ _Consider checking the “Think Before Printing” guide before printing this RE
 
 [^3]: See also the [landing page of the PVGIS Web Application 5.3][PVGIS 5.3 landing page].
 
-[^4]: The _PVGIS Web API 5.x_ receives an etimated traffic of `> 50K` requests / week. See also : [Web Traffic](reference/web_traffic.md).
+[^4]: Based on _PVGIS Web API 5.x_ internal logging analysis.
 
 [^5]: Printing ? [:thinking: https://thinkbeforeprinting.org/](https://thinkbeforeprinting.org/)
 
