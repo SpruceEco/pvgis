@@ -108,6 +108,7 @@ docs = [
   "diagrams",
   "mkdocs-jupyter",
   "mkdocs-pdf",
+  "jupyter",
 ]
 all = ["pvgis[dev, test, docs]"]
 
@@ -130,22 +131,7 @@ allow-direct-references = true
 version-file = "pvgis/_version.py"
 
 [tool.hatch.build.targets.sdist]
-exclude = [
-  "/.gitlab/",
-  "/data/",
-  "/dist/",
-  "/site/",
-  "/chunked_data.png",
-  "/typical_meteorological_year.png",
-  "/dem_over_esti_jrc.zarr/",
-  "/horizon_profile_over_esti_jrc.zarr/",
-  "/era5_t2m_over_esti_jrc.nc",
-  "/era5_ws2m_over_esti_jrc.nc",
-  "/sarah2_sid_over_esti_jrc.nc",
-  "/sarah2_sis_over_esti_jrc.nc",
-  "/spectral_effect_cSi_2013_over_esti_jrc.nc",
-  "/spectral_effect_cSi_over_esti_jrc.nc",
-]
+exclude = ["/.gitlab/", "/data/", "/dist/", "/site/"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["pvgis"]
