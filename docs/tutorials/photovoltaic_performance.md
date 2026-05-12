@@ -18,19 +18,18 @@ in the chain of calculations to estimate photovoltaic power output.
 We start right away with an analysis of the photovoltaic performance for our
 sample location behind the ESTI facilities in the JRC, Ispra.
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="200"
 pvgis power broadband \
     8.628 45.812 214 180 0.1 \
-    --start-time '2013-01-01' \
-    --end-time '2013-12-31' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
-    --spectral-factor-series spectral_effect_cSi_2013_over_esti_jrc.nc \
-    --temperature-series era5_t2m_over_esti_jrc.nc \
-    --wind-speed-series era5_ws2m_over_esti_jrc.nc \
+    --start-time '2014-01-01' \
+    --end-time '2014-12-31' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+    --spectral-factor-series data/sample_spectral_effect_cSi_over_esti.nc \
+    --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
     --neighbor-lookup nearest \
     -aou degrees \
-    --analysis \
     --quiet
 ```
 
@@ -43,24 +42,18 @@ in order to make better sense of the reported figures,
 we can go through the algorithmic structure of the power-rating model
 implemented in PVGIS.
 
-The flow of calculations is :
-
-
-```python exec="true" html="true"
-```
-
-
 ## Efficiency
 
-!!! danger "To do"
+Have a look in the following sources:
 
-    Add content!
+- [Huld et. al, 2010](https://www.sciencedirect.com/science/article/pii/S0038092X0900293X?via%3Dihub)
+- [Chatzipanagi et. al, 2025](https://onlinelibrary.wiley.com/doi/full/10.1002/pip.3926)
 
 ## Photovoltaic power
 
 PVGIS uses a modified version of the power-rating model by King.
 
-??? seealso "Huld, 2011"
+??? seealso "See also: Huld, 2011"
 
     Thomas Huld, Gabi Friesen, Artur Skoczek, Robert P. Kenny, Tony Sample, Michael Field, Ewan D. Dunlop, A power-rating model for crystalline silicon PV modules, Solar Energy Materials and Solar Cells, Volume 95, Issue 12, 2011, Pages 3359-3369, ISSN 0927-0248, [doi.org/10.1016/j.solmat.2011.07.026](https://doi.org/10.1016/j.solmat.2011.07.026) (https://www.sciencedirect.com/science/article/pii/S0927024811004442)
 
@@ -73,20 +66,20 @@ PVGIS uses a modified version of the power-rating model by King.
 
 We can _simulate_ the photovoltaic power output via
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
-    '2010-01-27 12:00:00'
+    '2014-01-27 12:00:00'
 ```
 
 or _estimate_ it by reading external irradiance time series via
 
-``` bash exec="true" result="ansi" source="material-block" hl_lines="4 5 6"
+``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="4 5 6"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
-    '2010-01-27 12:00:00' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
+    '2014-01-27 12:00:00' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
     --neighbor-lookup nearest
 ```
 
@@ -101,31 +94,31 @@ Let's add it to the power commands :
 
 - simulating the photovoltaic power output
 
-``` bash exec="true" result="ansi" source="material-block" hl_lines="2"
+``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="2"
 pvgis power broadband \
     8.628 45.812 214 180 0.0001 \
-    '2010-01-27 12:00:00'
+    '2014-01-27 12:00:00'
 ```
 
-- using SARAH2 data
+- using SARAH-3 data
 
-``` bash exec="true" result="ansi" source="material-block" hl_lines="4 5"
+``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="4 5"
 pvgis power broadband \
     8.628 45.812 214 180 0.0001 \
-    '2010-01-27 12:00:00' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
+    '2014-01-27 12:00:00' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
     --neighbor-lookup nearest
 ```
 
 We can request more details on the calculations
 
-``` bash exec="true" result="ansi" source="material-block" hl_lines="7"
+``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="7"
 pvgis power broadband \
     8.628 45.812 214 180 0.0001 \
-    '2010-01-27 12:00:00' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
+    '2014-01-27 12:00:00' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
     --neighbor-lookup nearest \
     -vvv
 ```

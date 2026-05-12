@@ -1,13 +1,13 @@
-site_name: PVGIS
+site_name: Photovoltaic Geographic Information System
 site_description: Photovoltaic Geographic Information System
 site_author: PVGIS team
 site_url: https://photovoltaic-geographic-information-system.ec.europa.eu/
 
 repo_name: pvgis
-repo_url: https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis.git
+repo_url: https://code.europa.eu/pvgis/pvgis.git
 edit_uri: edit/mkdocs/docs/
 # Keep this in sync with pyproject.toml and index.md
-copyright: Copyright 2026 European Commission. Licensed under the EUPL-1.2 or later
+copyright: © 2026 European Commission. Licensed under the EUPL-1.2
 
 watch:
   - docs/includes
@@ -17,19 +17,21 @@ nav:
     - Overview: index.md
     - Site tree: site_tree.md
     - License: license.md
-    - Acknowledgments: acknowledgments.md
+    - Acknowledgments: acknowledgements.md
     - Credits: credits.md
   - Installation:
     - install/index.md
   - Tutorials:
-    - tutorials/index.md
-    - tutorials/introduction.md
+    - Overview: tutorials/index.md
+    - Introduction: tutorials/introduction.md
     - Solar Position:
-      - tutorials/solar_position.md
-      - 󰆊 Comparing Algorithms: notebooks/solar_position_pvgis_noaa_vs_other_models.ipynb
-    - Surface Position Optimization: notebooks/surface_position_optimization_examples.ipynb 
-    - tutorials/solar_irradiance.md
-    - tutorials/photovoltaic_performance.md
+      - Overview: tutorials/solar_position.md
+      - Comparing Algorithms:
+          - NOAA vs other models: notebooks/solar_position_pvgis_noaa_vs_other_models.ipynb
+          - NOAA vs USNO: notebooks/solar_position_pvgis_noaa_vs_usno.ipynb
+      - Surface Position Optimization: notebooks/surface_position_optimization_examples.ipynb
+    - Solar Irradiance: tutorials/solar_irradiance.md
+    - Photovoltaic Performance: tutorials/photovoltaic_performance.md
   - CLI:
     - cli/index.md
     - cli/features.md
@@ -48,7 +50,10 @@ nav:
       - Introduction: cli/power/introduction.md
       - Tools: cli/power/tools.md
       - Broadband: cli/power/broadband.md
-      - Spectrally Resolved: cli/power/spectral.md
+      - Broadband Multiple Surfaces: cli/power/broadband-multi.md
+      - Efficiency: cli/power/efficiency.md
+      - Photon Energy: cli/power/photon_energy.md
+      - Spectrally Resolved: cli/power/spectrally_resolved.md
       - Spectral Effect: cli/power/spectral_effect.md
     - Irradiance:
       - Introduction: cli/irradiance/introduction.md
@@ -56,39 +61,47 @@ nav:
       - Global: cli/irradiance/global.md
       - Direct: cli/irradiance/direct.md
       - Diffuse: cli/irradiance/diffuse.md
-      - Reflected: cli/irradiance/reflected.md
+      - Ground Reflected: cli/irradiance/reflected.md
+      - Other irradiance tools: cli/irradiance/others.md
     - Position:
       - Introduction: cli/position/introduction.md
       - Tools: cli/position/tools.md
       - Overview: cli/position/overview.md
       - Solar Time: cli/position/time.md
-      - Incidence: cli/position/incidence.md
+      - Solar Incidence: cli/position/incidence.md
+      - Other solar position tools: cli/position/others.md
+    - Series:
+      - Introduction: cli/series/introduction.md
+      - Tools: cli/series/tools.md
+    - Meteorology:
+      - Introduction: cli/meteo/introduction.md
+      - Tools: cli/meteo/tools.md
+      - TMY: cli/meteo/tmy.md
+      - Degree Days: cli/meteo/degree_days.md
+    - Surface:
+      - Introduction: cli/surface/introduction.md
+      - Tools : cli/surface/tools.md
+      - Optimal Positioning : cli/surface/optimal_positioning.md
   - Web API:
     - web_api/index.md
-    - web_api/install.md
-    - web_api/run.md
+    - web_api/resources.md
+    - web_api/data.md
     - web_api/examples.md
+    - web_api/security_and_access.md
   - API:
     - api/index.md
     - api/position.md
     - api/power.md
   - Reference:
     - reference/index.md
+    - reference/conventions.md
     - Photovoltaic Production:
       - Solar Position: reference/solar_position.md
       - Solar Irradiance: reference/solar_irradiance.md
       - Photovoltaic Performance: reference/photovoltaic_performance.md
-    - Time Series Data:
-      - Overview: reference/time_series_data_overview.md
-      - Chunking: reference/time_series_chunked_data.md
-      - Pre-processing: reference/time_series_data_preprocessing.md
-      - Reading: reference/time_series_data_reading.md
-      - Scalability: reference/time_series_data_scalability.md
-    - PVGIS 6 vs 5: reference/comparison_pvgis_v6_vs_pvgis52.md
-    # - reference/pvgis52.md
-    # - reference/pvgis52_rsun_standalone_opt.md
-    - Web Traffic: reference/web_traffic.md
+    - PVGIS 6 vs 5: reference/comparison_pvgis6_vs_pvgis52.md
     - Resources:
+      - Frequent Questions: reference/frequent_questions.md
       - Tools: reference/external_tools.md
       - External sources: reference/external_resources.md
   - Source Code:
@@ -100,25 +113,14 @@ nav:
     - Algorithms: source_code/algorithms.md
     - API: source_code/api.md
     - CLI: source_code/cli.md
-    #- Web API: source_code/web_api.md
     - Logger: source_code/logger.md
   - Development:
     - development/index.md
-    - development/gantt.md
-    - Roadmap:
-      - development/roadmap_and_progress.md
-      - Components:
-        - development/solar_position.md
-        - development/solar_irradiance.md
-        - development/photovoltaic_performance.md
-        - development/topography.md
     - development/conventions.md
     - development/optimisation.md
-    - development/profiling.md
     - development/contribution_guidelines.md
     - development/adding_new_features.md
     - development/pytest.md
-    # - development/state_and_future_of_pvgis.md
     # - 󰦕 Test Coverage: coverage.md
     # - Test Coverage: development/coverage_html/index.html
   - Tags: includes/tags.md
@@ -145,16 +147,16 @@ theme:
   name: material
   custom_dir: docs/overrides
   palette:
-    # - primary: yellow
-    # primary: blue grey
-    # accent: light blue
     - media: "(prefers-color-scheme: light)"
-      scheme: yellow
+      scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-6
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
-      scheme: blue
+      scheme: slate
+      primary: blue
       toggle:
         icon: material/brightness-3
         name: Switch to light mode
@@ -174,7 +176,6 @@ theme:
     - navigation.tabs
     - navigation.tabs.sticky
     - navigation.sections
-    # - navigation.prune 
     - navigation.expand
     - navigation.path
     - navigation.indexes 
@@ -187,17 +188,12 @@ extra_css:
   - stylesheets/links.css
   - stylesheets/code_select.css
   - stylesheets/mermaid.css
-  # - stylesheets/tufte-sidebars.css
-  - css/termynal.css
-  - css/custom.css
-  - css/mkdocstrings.css
-# - css/style.css
-# - css/material.css
+  - stylesheets/termynal.css
+  - stylesheets/mkdocstrings.css
+  - stylesheets/custom.css
 
 markdown_extensions:
   - extra
-  # - mdx_include:
-  #     base_path: docs
   - meta
   - toc:
       permalink: true # Paragraph symbol linking to current headline
@@ -221,15 +217,11 @@ markdown_extensions:
   - pymdownx.critic:
       mode: view
   - pymdownx.details
-  # - markdown.extensions.codehilite:
-  #     guess_lang: false
   - codehilite
   - pymdownx.highlight:
       use_pygments: true
       anchor_linenums: true
       pygments_lang_class: true
-      # linenums: true
-      line_spans: __span
       linenums_style: pymdownx-inline
   - pymdownx.inlinehilite
   - pymdownx.keys
@@ -242,7 +234,6 @@ markdown_extensions:
   - pymdownx.snippets:
       auto_append:
         - docs/includes/abbreviations.md
-      # check_paths: True
   - admonition
   - pymdownx.details
   - pymdownx.superfences:
@@ -250,7 +241,6 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:mermaid2.fence_mermaid_custom
-          # format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -266,19 +256,21 @@ extra_javascript:
   - js/custom.js
   - https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js
   - js/tablesort.js
-  - js/mermaid_config.js
-  - js/extra-loader.js
 
 plugins:
   - search
   - badges
   - pagetree
   - section-index
-  - mermaid2
+  - mermaid2:
+      arguments:
+        theme: default
+        securityLevel: loose
+        flowchart:
+          htmlLabels: true
   - bibtex:
       bib_file: "docs/references.bib"
-  - tags:
-      tags_file: includes/tags.md
+  - tags: {}
   - table-reader
   - exclude:
       glob:
@@ -302,7 +294,9 @@ plugins:
   #     gitlab_repository: 12345678
   #     token: !ENV ["GH_TOKEN"]
   - minify:
-      minify_html: true
+      # HTML minification can disturb whitespace-sensitive <pre> output (e.g.
+      # markdown-exec ANSI / Rich tables). Keep off for reliable CLI layouts.
+      minify_html: false
   - mkdocstrings:
       handlers:
         python:
@@ -338,17 +332,11 @@ plugins:
           # ignore: ["coverage.md"]
   - mkdocs-pdf
 
-# extra:
-#   social:
-    # - icon: fontawesome/brands/gitlab-alt
-    #   link: https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis
-    # - icon: fontawesome/brands/twitter
-    #   link: 
-    # - icon: fontawesome/brands/linkedin
-    #   link:
-    # - icon: fontawesome/brands/dev
-    #   link: https://dev.to/nikosalexandris
-    # - icon: fontawesome/brands/medium
-    #   link:
-    # - icon: fontawesome/solid/globe
-    #   link: https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en
+extra:
+  social:
+    - icon: fontawesome/brands/gitlab
+      link: https://code.europa.eu/pvgis/pvgis
+    - icon: fontawesome/brands/linkedin
+      link: https://www.linkedin.com/company/european-commission/posts/?feedView=all
+    - icon: fontawesome/solid/globe
+      link: https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en

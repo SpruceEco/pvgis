@@ -7,45 +7,28 @@ tags:
   - Overview
 ---
 
-[![pipeline status](https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis/badges/mkdocs/pipeline.svg)](https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis/-/commits/mkdocs) 
-[![coverage report](https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis/badges/mkdocs/coverage.svg)](https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis/-/commits/mkdocs) 
-[![Latest Release](https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis/-/badges/release.svg)](https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis/-/releases) 
+[![pipeline status](https://code.europa.eu/pvgis/pvgis/badges/main/pipeline.svg)](https://code.europa.eu/pvgis/pvgis/-/commits/main)
+[![coverage report](https://code.europa.eu/pvgis/pvgis/badges/main/coverage.svg)](https://code.europa.eu/pvgis/pvgis/-/commits/main)
+[![Latest Release](https://code.europa.eu/pvgis/pvgis/-/badges/release.svg)](https://code.europa.eu/pvgis/pvgis/-/releases)
 ---
 
 # PVGIS
 
 :material-human-greeting-variant: Welcome to the documentation of
-the Photovoltaic Geographical Information System (PVGIS).
+the Photovoltaic Geographic Information System (PVGIS).
 
-[PVGIS][PVGIS]
-is an open [web application][PVGIS Web Application]
-of the :flag_eu: European Commission.
-It is developed and maintained
-in the [Joint Research Centre (JRC)][JRC]
-for over two decades
-by the Energy Efficiency and Renewables Unit (Ispra) of the Energy,
-Transport and Climate directorate.
+[Photovoltaic Geographic Information System (PVGIS)][PVGIS] is an open [web application][PVGIS Web Application] of the :flag_eu: European Commission. It is developed and maintained in the [Joint Research Centre (JRC)][JRC] for over two decades by the Energy Efficiency and Renewables Unit (Ispra) of the Energy, Transport and Climate directorate.
 
-[JRC]: https://joint-research-centre.ec.europa.eu/index_en
 
-The content is designed to help you navigate through
-the features, capabilities, and detailed references
-for the PVGIS command line interface (CLI),
-its Web application programming interface (Web API),
-and its core API. (1)
-{ .annotate }
+The content is designed to help you navigate through the features, capabilities, and detailed references for the PVGIS command line interface (CLI), its web application programming interface (web API), and its core API.[^web-api-note][^web-api-link]
 
-1. The _Web_ API is not the same as the _core_ API.
-   The former _consumes_ the latter
-   to produce a FastAPI-based Web API interface.
+[^web-api-note]: The _web_ API is not the same as the _core_ API. The former _consumes_ the latter to produce a FastAPI-based web API interface.
+
+[^web-api-link]: Visit https://photovoltaic-geographic-information-system.ec.europa.eu/api/ to explore PVGIS' web API interactive resources.
 
 ## Features & Capabilities
 
-PVGIS
-offers cost-free public service insights
-on solar radiation and photovoltaic performance,
-providing location-specific estimates of power output
-for systems using various PV technologies.
+PVGIS offers cost-free public service insights on solar radiation and photovoltaic performance, providing location-specific estimates of power output for systems using various PV technologies.
 
 <div class="grid cards" markdown>
 
@@ -55,7 +38,7 @@ for systems using various PV technologies.
 
     - :material-solar-power: Photovoltaic Performance Analysis
     - :material-power-plug: Grid-connected & :material-battery-high: Stand-alone
-    - :material-fingerprint: [Fingerprint](cli/fingerprint.md)ed reproducible calculations
+    - :material-fingerprint: [Fingerprinted](cli/fingerprint.md) reproducible calculations
     - :material-qrcode-scan: [QR-Code](cli/qrcode.md) shareable results
 
 - :octicons-graph-24:{ .lg .middle } __Time Series__
@@ -67,17 +50,11 @@ for systems using various PV technologies.
     - :wind_blowing_face: Wind Speed 
     - :material-weather-partly-cloudy: Typical Meteorological Year for 9 climate variables
     
-- :material-map:{ .lg .middle } __Coverage & Maps__ (1)
-{ .annotate }
-
-    1. !!! warning "Printing ?"
-           [:thinking: https://thinkbeforeprinting.org/](https://thinkbeforeprinting.org/)
+- :material-map:{ .lg .middle } __Coverage & Maps__
 
     ---
 
-    - Europe & Africa :earth_africa:
-    - Largely Asia :earth_asia:
-    - America :earth_americas:
+    - Spatial coverage: :earth_africa: From 75°N - 60°S and 180°W - 180°E.
     - Country/regional maps of solar resource & PV potential
 
 - :fontawesome-solid-people-group:{ .lg .middle } __Public Service__
@@ -87,18 +64,18 @@ for systems using various PV technologies.
     - Supported by the 🇪🇺 European Commission
     - :material-currency-eur-off: Cost free
     - :material-lock-off: Open access
-    - :material-search-web: [> 50K Web API requests / week](reference/web_traffic.md)
+    - :material-search-web: [> 50K Web API requests / week]
 
 - :octicons-feed-public-16:{ .lg .middle } __Open by design__
 
     ---
 
-    ![](images/Logo_EUPL.svg.png){align=right height=100px width=100px}
+    ![](images/logo_EUPL.png){align=right height=100px width=100px}
 
-    - :material-language-python: Python [API](#) based on :simple-numpy: NumPy
-    - :material-web: [Web API](#) based on :simple-fastapi: FastAPI
-    - :material-console: [CLI](#) based on Typer
-    - :material-open-source-initiative: Open Source [License](#) EUPL-1.2
+    - :material-language-python: Python [API](api/index.md) based on :simple-numpy: NumPy
+    - :material-web: [Web API](web_api/index.md) based on :simple-fastapi: FastAPI
+    - :material-console: [CLI](cli/index.md) based on Typer
+    - :material-open-source-initiative: Open Source [License](license.md) EUPL-1.2
 
 
 - :material-translate:{ .lg .middle } __Languages__
@@ -108,72 +85,62 @@ for systems using various PV technologies.
     ![](images/languages-in-pvgis.svg){align=right height=100px width=100px}
 
     - English
-    - French  |  German
-    - Spanish  |  Italian
+    - French
+    - German
+    - Spanish
+    - Italian
 
 </div>
-
-For a full list of features, see the [Features](overview/features.md) page.
 
 ## Components
 
 <div class="grid cards" markdown>
 
-- :material-web: __[Web API](#)__
+- :material-web: __[Web API →](#web_api/index.md)__
 
     ---
 
-    **New to PVGIS' Web API ?**
+    **New to PVGIS web API?**
 
-    Start with our entry level [Web API](web_api/index.md) guide
-    to get up and running quickly.
+    Start with our entry level [Web API](web_api/index.md) guide to get up and running quickly.
 
-- :material-console: __[CLI](#)__
+- :material-console: __[CLI →](#cli/index.md)__
 
     ---
 
-    **Interested to work interactively ?**
+    **Interested to work interactively?**
 
     Check out the [collection of command line tools](cli/index.md)
 
-- :material-language-python: __Python [API](#)__
+- :material-language-python: __Python [API →](#api/index.md)__
 
     ---
 
     **For advanced users and programmers**
 
-    Need to work programmatically with the [PVGIS API](api/index.md) ?
-    Peek over relevant [API examples]() and the [source code](source_code/index.md) documentation.
-
-- Development
-
-    ---
-
-    **Interested in contributing ?**
-
-    Head over to the [Development](development/index.md) section
-    and check out :
-
-    - [Contribution Guidelines](development/contribution_guidelines.md) & [Conventions](development/conventions.md)
-    - [Adding New Features](development/adding_new_features.md)
-    - [Testing](development/pytest.md)
+    Need to work programmatically with the [PVGIS API](api/index.md)?
+    Peek over relevant [API examples](api/index.md) and the [source code](source_code/index.md) documentation.
 
 </div>
 
-# Support & Community
+**Interested in contributing?**
 
-If you have questions or need support,
-join our [Community Forum](support/forum.md)
-or check out the [FAQ](support/faq.md) section.
+Head over to the [development](development/index.md) section
+and checkout:
 
-Thank you for choosing PVGIS for your solar irradiance calculation needs!
-:fontawesome-solid-hands-praying:
+- [Contribution Guidelines](development/contribution_guidelines.md) & [Conventions](development/conventions.md)
+- [Adding New Features](development/adding_new_features.md)
+- [Testing](development/pytest.md)
+
+## Support & Community
+
+If you have questions or need support, please check the available resources first, then feel free to open a discussion or create an issue in our [repository](https://code.europa.eu/pvgis/pvgis).
 
 ### Contact points
 
 <div class="grid cards" markdown>
 
-- :material-at: __Support Mailbox__
+- :material-at: __Support mailbox__
 
     ---
 
@@ -193,6 +160,11 @@ Thank you for choosing PVGIS for your solar irradiance calculation needs!
 
 </div>
 
+
+<!-- Links-->
+
 [PVGIS]: https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en
 
-[PVGIS Web Application]: https://re.jrc.ec.europa.eu/pvg_tools/en/
+[JRC]: https://joint-research-centre.ec.europa.eu/index_en
+
+[PVGIS Web Application]: https://photovoltaic-geographic-information-system.ec.europa.eu/api/

@@ -1,9 +1,10 @@
 
 window.mermaidConfig = {
   startOnLoad: false,
-  theme: "default",
+  theme: "base",
+  securityLevel: "loose",
   flowchart: {
-    htmlLabels: false,
+    htmlLabels: true,
     useMaxWidth: false
   },
   er: {

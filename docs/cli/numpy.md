@@ -16,9 +16,6 @@ really massive time series
 may be processed in a distributed computing context.
 **Using PVGIS with the default array-backend options,
 an end-user does not need to do anything.**
-He can, however,
-request for another array-backend
-for all operations.
 
 !!! info "Default array backend and data type"
 
@@ -37,13 +34,13 @@ for all operations.
 
 !!! danger "Under development"
 
-    The backend-agnostic array system is yet incomplete!
+    The agnostic array-backend system is still incomplete. We are still evaluating the benefits of this implementation. Currently only the default `NUMPY` system is supported.
 
 ## :material-decimal-increase: Higher precision
 
 While the default output is of type `float32`
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
     '2010-01-27 12:00:00'
@@ -51,7 +48,7 @@ pvgis power broadband \
 if we ever need higher precision,
 we can ask for `float64` through
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
     '2010-01-27 12:00:00' \

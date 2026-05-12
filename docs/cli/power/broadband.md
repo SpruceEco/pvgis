@@ -15,7 +15,7 @@ based on broadband irradiance, ambient temperature and wind speed.
 
 ## Example
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
@@ -38,7 +38,7 @@ We can ask for more details via the _verbosity_ flag `-v` :
     This allows to continue a command in the next line.
     Copy-pasting such commands from here and to a terminal is safe!
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
@@ -49,7 +49,7 @@ pvgis power broadband \
 In fact,
 we can ask for more by adding more `v`s, i.e. `-vv` as in
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
@@ -59,11 +59,10 @@ pvgis power broadband \
 
 or even more via `-vvv`, `-vvvv` and so on. 
 
-!!! warning "On the number of verbosity levels"
+!!! tip "On the number of verbosity levels"
 
     The number of available detail levels is not the same for all commands in
-    PVGIS. At the moment, it takes for some exploration to discover what useful
-    information each commad can reveal!
+    PVGIS. Change the number of `-v` to reveal per command more information. Read more about `--verbose` in this [section](../verbosity.md).
 
 ### Statistics
 
@@ -72,7 +71,7 @@ Following, we repeat the same calculations however extented over a year's
 period, like so :
 
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband 8.627626 45.81223 200 --start-time '2000-01-01' --end-time '2000-01-02' --statistics -v
 ```
 
@@ -80,7 +79,7 @@ pvgis power broadband 8.627626 45.81223 200 --start-time '2000-01-01' --end-time
 
 We can do better and ask for a 2-hours aggregation :
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
@@ -92,7 +91,7 @@ pvgis power broadband \
 
 ### Plots in the command line
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 177 43 \
     --start-time '2005-06-01' \
@@ -104,32 +103,32 @@ pvgis power broadband \
 
 ### Reading from external solar irradiance time series
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 166 35 \
-    --start-time '2005-06-01'\
-    --end-time '2005-06-02'\
-    -aou degrees\
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc\
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc\
-    --neighbor-lookup nearest\
+    --start-time '2014-06-01' \
+    --end-time '2014-06-02' \
+    -aou degrees \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+    --neighbor-lookup nearest \
     -vv \
-    --uniplot\
+    --uniplot \
     --terminal-width-fraction 0.46
 ```
 
-## Analysis of Performance
+## Analysis of performance
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis performance broadband \
     8.628 45.812 214 180 0.1 \
-    --start-time '2013-01-01' \
-    --end-time '2013-12-31' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
-    --spectral-factor-series spectral_effect_cSi_2013_x.nc \
-    --temperature-series era5_t2m_over_esti_jrc.nc \
-    --wind-speed-series era5_ws2m_over_esti_jrc.nc \
+    --start-time '2014-01-01' \
+    --end-time '2014-12-31' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+    --spectral-factor-series data/sample_spectral_effect_cSi_over_esti.nc \
+    --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
     --analysis
 ```
 

@@ -41,13 +41,13 @@ plot directly in the terminal for uninterrupted interactive work.
 
 ## Time series
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis series plot \
-    era5_t2m_over_esti_jrc.nc \
+    data/sample_era5landplus_t2m_over_esti.nc \
     8.628 45.812 \
     --neighbor-lookup nearest \
-    --start-time '2001-01-01' \
-    --end-time '2020-01-31' \
+    --start-time '2014-01-01' \
+    --end-time '2024-12-31' \
     --tufte-style \
     --output-filename './docs/images/example_series_plot' \
     --no-variable-name-as-suffix
@@ -56,8 +56,8 @@ pvgis series plot \
 You can find the newly generated plot in your current working directory.
 
 <figure markdown="span">
-  ![Example series plot](../images/example_series_plot_20050101000000_20200131000000.png){height=400px}
-  <figcaption>Example ERA5 Temperature at 2m time series plot</figcaption>
+  ![Example series plot](../images/example_series_plot_20140101000000_20241231000000.png){height=400px}
+  <figcaption>Example ERA5LandPlus Temperature at 2m time series plot</figcaption>
 </figure>
 
 ## Uniplot
@@ -66,7 +66,7 @@ You can find the newly generated plot in your current working directory.
 
 We can plot in the terminal the photovoltaic power for a single day
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 \
     --start-time '2010-01-27' \
@@ -78,7 +78,7 @@ pvgis power broadband \
 
 For a horizontally flat panel, we get
 
-``` bash exec="true" result="ansi" source="material-block" hl_lines="5"
+``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="5"
 pvgis power broadband \
     8.628 45.812 214 180 0.000001 \
     --start-time '2010-01-01' \
@@ -95,7 +95,7 @@ pvgis power broadband \
 
 Let's change the tilt to 30 degrees
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 30 \
     --start-time '2010-01-01' \
@@ -107,7 +107,7 @@ pvgis power broadband \
 and then to 45 -- at the same time, we can ask for a simplification of the plot
 via the `--resample-large-series` option
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
     --start-time '2010-01-01' \
@@ -119,7 +119,7 @@ pvgis power broadband \
 
 ### A day of solar incidence angles
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis position overview \
     8.628 45.812 \
     --start-time '2010-01-17' \
@@ -131,36 +131,36 @@ pvgis position overview \
 ### Reading external time series data
 
 We can repeat the same task
-by using SARAH2/3 products
+by using SARAH-3 products
 for the global and direct horizontal irradiance components
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 35 \
-    --start-time '2010-01-27' \
-    --end-time '2010-01-28' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
+    --start-time '2014-01-27' \
+    --end-time '2014-01-28' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
     --neighbor-lookup nearest \
     --uniplot
 ```
 
 or indeed use also ERA5 time series data for ambient temperature and wind speed
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 35 \
-    --start-time '2010-01-27' \
-    --end-time '2010-01-28' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
-    --temperature-series era5_t2m_over_esti_jrc.nc \
-    --wind-speed-series era5_ws2m_over_esti_jrc.nc \
+    --start-time '2014-01-27' \
+    --end-time '2014-01-28' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+    --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
     --neighbor-lookup nearest \
     --uniplot
 ```
 
-!!! hint "Neighbor lookup ?"
+!!! hint "Neighbor lookup?"
 
     When reading data from external time series data,
     it is rather rare that the requested location coordinates truely exist as a
@@ -173,7 +173,7 @@ pvgis power broadband \
 
 Or for 20 years
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8 45 214 \
     --start-time '2000-01-01' \
@@ -197,11 +197,11 @@ pvgis power broadband \
 `uniplot` will also handle multiple series. This is useful for example in the
 context of the `broadband-multi` command.
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband-multi \
     8 45 214 \
-    --start-time '2010-01-27' \
-    --end-time '2010-01-28' \
+    --start-time '2014-01-27' \
+    --end-time '2014-01-28' \
     --surface-orientation "180,180,100" \
     --surface-tilt "45,0.1,33" \
     --quiet \

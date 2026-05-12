@@ -4,6 +4,65 @@
 /*   width: 1192px; */
 /* } */
 
+.md-typeset .mermaid {
+  text-align: center;
+}
+
+.md-typeset .mermaid svg {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Mermaid node labels: keep readable in both themes */
+[data-md-color-scheme="default"] .md-typeset .mermaid .label,
+[data-md-color-scheme="default"] .md-typeset .mermaid .nodeLabel,
+[data-md-color-scheme="default"] .md-typeset .mermaid .edgeLabel {
+  color: #1f2937 !important;
+  fill: #1f2937 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid .label,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .nodeLabel,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .edgeLabel {
+  color: #000000 !important;
+  fill: #000000 !important;
+}
+
+/* Mermaid labels in dark mode: avoid white-on-white text boxes */
+[data-md-color-scheme="slate"] .md-typeset .mermaid .labelBkg,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .edgeLabel rect {
+  fill: transparent !important;
+  stroke: transparent !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid .node rect,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .node polygon,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .node circle,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .node ellipse,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .node path {
+  fill: transparent !important;
+  stroke: rgba(255, 255, 255, 0.45) !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid foreignObject,
+[data-md-color-scheme="slate"] .md-typeset .mermaid foreignObject div,
+[data-md-color-scheme="slate"] .md-typeset .mermaid foreignObject span,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .nodeLabel p {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 4px;
+  color: #000000 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid .nodeLabel,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .nodeLabel *,
+[data-md-color-scheme="slate"] .md-typeset .mermaid .label text,
+[data-md-color-scheme="slate"] .md-typeset .mermaid text {
+  fill: #000000 !important;
+  color: #000000 !important;
+}
+
 .grid .tick {
   stroke: lightgrey;
   opacity: 0.3;

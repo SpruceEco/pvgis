@@ -14,3 +14,5 @@
 *[HDF]: Hierarchical Data Format
 *[HDF5]: Hierarchical Data Format version 5
 *[pip]: Python Package Manager
+*[SaaS]: Software as a Service
+*[CORS]: Cross-Origin Resource Sharing

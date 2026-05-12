@@ -18,8 +18,6 @@ Source Code Reference for the CLI.
 
 # ::: pvgis.cli.time
 
-<!-- # ::: pvgis.cli.position -->
+# ::: pvgis.cli.position
 
-<!-- # ::: pvgis.cli.surface -->
-
-<!-- # ::: pvgis.cli.utilities -->
+# ::: pvgis.cli.surface

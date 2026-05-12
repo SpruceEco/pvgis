@@ -9,14 +9,10 @@ hide:
   - toc
 ---
 
-!!! danger "Incomplete"
+A collection of tools for series analysis.
 
-    This section is yet to be completed.
+??? "Introduction in the command line"
 
-??? "Introduction in the commmand line"
-
-    **The `series introduction` command is not yet implemented !**
-
-    ``` bash
+    ``` bash exec="true" result="ansi" source="material-block" width="120"
     pvgis series introduction
     ```

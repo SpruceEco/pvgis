@@ -12,29 +12,15 @@ tags:
 
 # Overview
 
-Curious about photovoltaic performance ?
-This is an introduction into the estimation of photovoltaic power
-over a location and a moment or period in time.
+Curious about photovoltaic performance?
+This is an introduction into the estimation of photovoltaic power over a location and a moment or period in time.
 
-We will explore _solar radiation components_
-and _photovoltaic power estimates_,
-by stepping through :
+We will explore _solar radiation components_ and _photovoltaic power estimates_, by stepping through:
 
 - the calculation of **the position of the sun in the sky**
 - the measurement of **sun-to-surface angles**
 - the analysis of **solar irradiance components**
 - and the derivation of the **_effective_ amount of global irradiance**.
-
-!!! note
-
-    The aim of this tutorial
-    is to explain the calculations
-    that lead to the estimation of the photovoltaic power output
-    for a given location and period of time.
-
-    Alright,
-    let's go through this step-by-step
-    and overview some theoretical concepts too.
 
 # Example
 
@@ -44,13 +30,13 @@ We want to _estimate the photovoltaic power output
 for a specific location and a short period of time_.
 Along with the result,
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 \
-    --start-time '2010-01-27' \
-    --end-time '2010-01-28' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
+    --start-time '2014-01-27' \
+    --end-time '2014-01-28' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
     --neighbor-lookup nearest \
     --quiet
 ```
@@ -62,13 +48,13 @@ pvgis power broadband \
 
 Let's see a plot for this output time series 
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 \
-    --start-time '2010-01-27' \
-    --end-time '2010-01-28' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
+    --start-time '2014-01-27' \
+    --end-time '2014-01-28' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
     --neighbor-lookup nearest \
     --uniplot \
     --quiet
@@ -78,13 +64,13 @@ pvgis power broadband \
 
 Let's break-down the result :
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 0.0001 \
-    --start-time '2010-01-27' \
-    --end-time '2010-01-28' \
-    --global-horizontal-irradiance sarah2_sis_over_esti_jrc.nc \
-    --direct-horizontal-irradiance sarah2_sid_over_esti_jrc.nc \
+    --start-time '2014-01-27' \
+    --end-time '2014-01-28' \
+    --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
     --neighbor-lookup nearest \
     -vv
 ```

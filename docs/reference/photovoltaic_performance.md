@@ -2,97 +2,99 @@
 icon: material/solar-power-variant
 title: Photovoltaic Performance
 tags:
-  - pvgis
+  - Reference
   - Photovoltaic
   - Performance
   - Analysis
 ---
 
-!!! danger "DRAFT"
+## Overview
 
-    A key metric for evaluating the overall performance of a photovoltaic (PV)
-    system is the cumulative [yellow]Energy[/yellow] produced over a time period
-    (e.g., daily, monthly, or annual). In other words, energy production is an
-    arbitrary aggregate of the instantaneous power estimations over a time series.
-    In turn, the instantaneous (effective irradiance, and thereby) power values
-    reflect the [italic]current[/italic] output of the photovoltaic (PV) system
-    at each moment in time.
-    How does PVGIS calculcate photovoltaic power output ?
+A common way to judge a **photovoltaic (PV)** system is **energy** delivered over
+a period (daily, monthly, or annual). Energy is the time integral of
+**instantaneous power**: each power value is the best estimate of output at one
+moment, given sun geometry, irradiance, temperature, and modelled losses.
 
-    1. We calculcate the position of the sun in the sky relative to the
-    positioning of a solar surface. Essentially this boils down to one
-    trigonometric paramter : the solar incidence angle. This angle depends on the
-    solar altitude and solar azimuth angles on any given moment in time combined
-    with the location, the orientation and the tilt of the solar surface itself.
+| Quantity | Meaning |
+|----------|---------|
+| **Power** | Instantaneous electrical output (e.g. W) |
+| **Energy** | Integral of power over time (e.g. Wh, kWh) |
 
-    2. We ..
+## How PVGIS estimates PV power (overview)
 
-    Analytically, we can break down the algorith as follows:
-    Let us go through the calculation step-by-step.
+Power is built from **in-plane irradiance**, then **effective irradiance** after
+optical and spectral adjustments, then **conversion** using temperature-related
+efficiency, and finally **system losses**. Sun position sets the **solar incidence
+angle** on the collector; that angle links irradiance geometry to the beam
+component on the surface.
 
-    Hence, .. :
+| Step | What PVGIS does |
+|------|-------------------|
+| 1 | Choose the time span and time resolution for the series. |
+| 2 | Compute **solar altitude** as a function of time and location. |
+| 3 | Compute **solar azimuth** as a function of time and location. |
+| 4 | Build **sun masks** (e.g. above horizon, very low sun, below horizon, shade if applicable). |
+| 5 | Derive **direct** irradiance components on horizontal and inclined planes as required by the model chain. |
+| 6 | Derive **diffuse** and **ground-reflected** components when the sun is above the horizon. |
+| 7 | **Sum** direct, sky-diffuse, and ground-reflected terms into **global in-plane (GII)** irradiance. |
+| 8 | Ingest **ambient temperature**, **wind speed**, and **spectral** inputs where the model uses them. |
+| 9 | Apply **efficiency** (temperature and low-irradiance behaviour, technology-specific). |
+| 10 | Form **power** as irradiance × effective performance, then apply **system loss** factors to obtain delivered output. |
 
-    1. Define an arbitrary period of time
+### Performance chain
 
-    2. Calculate the solar altitude angle series
+Delivered PV performance is estimated along a chain that starts from **in-plane
+irradiance (II)**, adjusts it for reflectivity and spectral effects into
+**effective irradiance (EI)**, converts **EI** to **photovoltaic power (PP)**
+using module temperature and efficiency, and applies **system losses (SL)** to
+produce the final output.
 
-    3. Calculate the solar azimuth angle series
+| Box label | Meaning |
+|-----------|---------|
+| In-Plane Irradiance **(II)** | In-plane irradiance into the chain |
+| Reflectivity = *f*(Incidence) | Reflectivity effect **(RE)** |
+| Spectral Factor | Spectral effect **(SE)** |
+| Effective Irradiance **(EI) = II + RE + SE** | Effective irradiance after RE and SE |
+| Module Temperature = *f*(Air Temperature, Wind Speed) | Temperature / low-irradiance effect **(TE)** |
+| Photovoltaic Power **(PP) = EI + TE** | Power after EI and TE |
+| System Loss **(SL)** | Loss step after **PP** |
+| Final output **∑PP = PP + SL** | Delivered output |
 
-    4. Derive masks of the position of the sun :
+| Arrow | Formula |
+|-------|---------|
+| **RE** | **RE = II × Reflectivity** |
+| **SE** | **SE = II × Spectral factor** |
+| **TE** | **TE = EI × Efficiency coefficients** |
+| **SL** | **SL = P × System loss factor** |
 
-      i. above the horizon and not in shade
-      ii. very low sun angles
-      iii. below the horizon
+```mermaid
+%%{init: {"themeCSS": ".label, .nodeLabel, .edgeLabel, .label text, .nodeLabel text, .edgeLabel text, text, tspan, foreignObject, foreignObject div, foreignObject span { fill: #000 !important; color: #000 !important; } .edgePath .path, .flowchart-link, path.path, .path, .edge-thickness-normal, .edge-thickness-thick, .edge-pattern-solid, .edge-pattern-dotted, .edge-pattern-dashed { stroke: #000 !important; } marker path, .arrowheadPath, .arrowhead path, .marker { fill: #000 !important; stroke: #000 !important; }"}}%%
+flowchart TB
+    II@{ img: "/icons/sun-wireless-outline.svg", label: "In-plane irradiance (II)", pos: "b", h: 36, constraint: "on" }
+    RE@{ img: "/icons/sun-angle-outline.svg", label: "Reflectivity = f(incidence)", pos: "b", h: 36, constraint: "on" }
+    SE@{ img: "/icons/noun-sun-525998_modified.svg", label: "Spectral factor", pos: "b", h: 36, constraint: "on" }
+    EI@{ img: "/icons/noun_global_horizontal_irradiance_new.svg", label: "EI = II + RE + SE", pos: "b", h: 36, constraint: "on" }
+    TE@{ img: "/icons/thermometer.svg", label: "Module temp = f(Tair, wind)", pos: "b", h: 36, constraint: "on" }
+    PP@{ img: "/icons/noun-solar-panel-6862742.svg", label: "PP = EI + TE", pos: "b", h: 36, constraint: "on" }
+    SL@{ img: "/icons/noun-panel-4586042.svg", label: "System loss (SL)", pos: "b", h: 36, constraint: "on" }
+    OUT@{ img: "/icons/noun-solar-energy-853048.svg", label: "Final output ∑PP = PP + SL", pos: "b", h: 36, constraint: "on" }
 
-    5. Calculate the direct horizontal irradiance component for ..
+    II --> RE
+    RE -->|II × Reflectivity| EI
+    II --> SE
+    SE -->|II × Spectral factor| EI
+    EI --> TE
+    TE -->|EI × Efficiency coeffs| PP
+    PP --> SL
+    SL -->|P × System loss| OUT
 
-    6. Calculate the diffuse and reflected irradiance components for the sun above
-    the horizon
-
-    7. Sum the individual irradiance components to derive the global inclined
-    irradiance
-
-    8. Read time series of the ambient temperature, the wind speed and the spectral factor
-
-    9. Derive the conversion efficiency coefficients
-
-    10. Estimate the photovoltaic power as the product of the global irradiance and
-    the efficiency coefficients.
-
+    classDef noBox fill:transparent,stroke:transparent,color:#000000;
+    class II,RE,SE,EI,TE,PP,SL,OUT noBox;
+```
 
 ## Power-rating model
 
-The power-rating model used in PVGIS {cite}`Huld2011`
-is particularly effective for crystalline silicon photovoltaic (PV) modules
-and incorporates various coefficients determined through both indoor and
-outdoor performance data established in [ESTI](https://joint-research-centre.ec.europa.eu/european-solar-test-installation_en).
-
-```python exec="true" html="true"
---8<-- "docs/reference/photovoltaic_performance_diagram.py"
-```
-
-### Icons
-
-- Solar Power by Blangcon from <a href="https://thenounproject.com/browse/icons/term/solar-power/" target="_blank" title="Solar Power Icons">Noun Project</a> (CC BY 3.0)
-
-- solar panel by Arkinasi from <a href="https://thenounproject.com/browse/icons/term/solar-panel/" target="_blank" title="solar panel Icons">Noun Project</a> (CC BY 3.0)
-
-- sun by Jolan Soens from <a href="https://thenounproject.com/browse/icons/term/sun/" target="_blank" title="sun Icons">Noun Project</a> (CC BY 3.0)
-
-- fluorescent by H Alberto Gongora from <a href="https://thenounproject.com/browse/icons/term/fluorescent/" target="_blank" title="fluorescent Icons">Noun Project</a> (CC BY 3.0)
-
-- solar energy by Cocoa Bella from <a href="https://thenounproject.com/browse/icons/term/solar-energy/" target="_blank" title="solar energy Icons">Noun Project</a> (CC BY 3.0)
-
-- reflection by Iconbunny from <a href="https://thenounproject.com/browse/icons/term/reflection/" target="_blank" title="reflection Icons">Noun Project</a> (CC BY 3.0)
-
-- Windsock by Dani Pomal from <a href="https://thenounproject.com/browse/icons/term/windsock/" target="_blank" title="Windsock Icons">Noun Project</a> (CC BY 3.0) 
-
-- electromagnetic by Amethyst Studio from <a href="https://thenounproject.com/browse/icons/term/electromagnetic/" target="_blank" title="electromagnetic Icons">Noun Project</a> (CC BY 3.0)
-
-- Rainbow by VectorRecipe7 from <a href="https://thenounproject.com/browse/icons/term/rainbow/" target="_blank" title="Rainbow Icons">Noun Project</a> (CC BY 3.0)
-
-- millimeter wave by shashank singh from <a href="https://thenounproject.com/browse/icons/term/millimeter-wave/" target="_blank" title="millimeter wave Icons">Noun Project</a> (CC BY 3.0)
-
-- Scattered Material by Stephen Plaster from <a href="https://thenounproject.com/browse/icons/term/scattered-material/" target="_blank" title="Scattered Material Icons">Noun Project</a> (CC BY 3.0)
-
-- User by Aswell Studio from <a href="https://thenounproject.com/browse/icons/term/user/" target="_blank" title="User Icons">Noun Project</a> (CC BY 3.0)
+The power-rating model in PVGIS [@Huld2011] is aimed especially at
+**crystalline silicon** modules. Its coefficients are informed by indoor and
+outdoor campaigns at the
+[European Solar Test Installation (ESTI)](https://joint-research-centre.ec.europa.eu/european-solar-test-installation_en).

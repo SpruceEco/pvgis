@@ -1,7 +1,6 @@
 ---
 icon: simple/spectrum
 title: Spectral effect
-subtitle:
 tags:
   - How-To
   - CLI
@@ -10,18 +9,22 @@ tags:
   - Spectral Mismatch
 ---
 
-!!! danger "Incomplete"
+!!! danger "Under development"
 
-    This section is yet to be completed.
+    **This feature is under development.**
 
-## Spectral Factor
+Use spectral-effect tool to account for the impact of irradiance spectrum on
+photovoltaic performance.
+
+## Spectral factor
+
+Inspect the dedicated command and its options:
 
 ``` bash exec="true" result="ansi" source="above"
 pvgis performance spectral-factor
 ```
 
-## Spectral Mismatch
+## Notes
 
-``` bash exec="true" result="ansi" source="above"
-pvgis power spectral
-```
+- Spectral-effect workflows are evolving and command names may still change.
+- Prefer `--help` output for the most up-to-date arguments and usage details.

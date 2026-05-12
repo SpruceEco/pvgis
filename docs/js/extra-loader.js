@@ -23,6 +23,58 @@ const uml = async className => {
       div.diagram {
         margin: 0;
         overflow: visible;
+      }
+
+      /* Mermaid text/readability defaults inside shadow DOM */
+      .mermaid .label,
+      .mermaid .nodeLabel,
+      .mermaid .edgeLabel,
+      .mermaid text {
+        fill: #1f2937;
+        color: #1f2937;
+      }
+
+      /* Dark mode fixes for Mermaid labels/backgrounds */
+      :host-context([data-md-color-scheme="slate"]) .mermaid .label,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .nodeLabel,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .edgeLabel,
+      :host-context([data-md-color-scheme="slate"]) .mermaid text {
+        fill: #ffffff !important;
+        color: #ffffff !important;
+      }
+
+      :host-context([data-md-color-scheme="slate"]) .mermaid .labelBkg,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .edgeLabel rect {
+        fill: #2b2b2b !important;
+        stroke: rgba(255, 255, 255, 0.28) !important;
+      }
+
+      :host-context([data-md-color-scheme="slate"]) .mermaid .label-container,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .label-container rect,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .nodeLabel > rect,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .edgeLabel > rect,
+      :host-context([data-md-color-scheme="slate"]) .mermaid g.label > rect {
+        fill: #2b2b2b !important;
+        stroke: rgba(255, 255, 255, 0.28) !important;
+      }
+
+      :host-context([data-md-color-scheme="slate"]) .mermaid foreignObject,
+      :host-context([data-md-color-scheme="slate"]) .mermaid foreignObject div,
+      :host-context([data-md-color-scheme="slate"]) .mermaid foreignObject span,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .nodeLabel p {
+        background: #2b2b2b !important;
+        background-color: #2b2b2b !important;
+        color: #ffffff !important;
+      }
+
+      :host-context([data-md-color-scheme="slate"]) .mermaid .label,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .label *,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .nodeLabel,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .nodeLabel *,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .edgeLabel,
+      :host-context([data-md-color-scheme="slate"]) .mermaid .edgeLabel * {
+        color: #ffffff !important;
+        fill: #ffffff !important;
       }`
       shadow.appendChild(style)
     }
@@ -51,10 +103,34 @@ const uml = async className => {
     return text
   }
 
+  const applyDiagramColors = (container, darkMode) => {
+    const textColor = darkMode ? "#ffffff" : "#1f2937"
+    const labelFill = darkMode ? "#2b2b2b" : "#f3f4f6"
+    const labelStroke = darkMode ? "rgba(255, 255, 255, 0.28)" : "rgba(31, 41, 55, 0.25)"
+
+    container.querySelectorAll(".label, .nodeLabel, .edgeLabel, text").forEach(node => {
+      node.style.fill = textColor
+      node.style.color = textColor
+    })
+
+    container.querySelectorAll(
+      ".labelBkg, .edgeLabel rect, .label-container, .label-container rect, .nodeLabel > rect, .edgeLabel > rect, g.label > rect"
+    ).forEach(node => {
+      node.style.fill = labelFill
+      node.style.stroke = labelStroke
+    })
+
+    container.querySelectorAll("foreignObject, foreignObject div, foreignObject span, .nodeLabel p").forEach(node => {
+      node.style.background = labelFill
+      node.style.backgroundColor = labelFill
+      node.style.color = textColor
+    })
+  }
+
   // Provide a default config in case one is not specified
   const defaultConfig = {
     startOnLoad: false,
-    theme: "default",
+    theme: "base",
     flowchart: {
       htmlLabels: false
     },
@@ -72,7 +148,47 @@ const uml = async className => {
   // Load up the config
   mermaid.mermaidAPI.globalReset()
   const config = (typeof mermaidConfig === "undefined") ? defaultConfig : mermaidConfig
-  mermaid.initialize(config)
+  const isDark = document.documentElement.getAttribute("data-md-color-scheme") === "slate"
+  const mergedConfig = {
+    ...config,
+    // Use Mermaid base theme so themeVariables are consistently applied.
+    theme: "base",
+    securityLevel: "loose",
+    flowchart: {
+      ...(config.flowchart || {}),
+      // Force html labels so inline <img> tags are preserved.
+      htmlLabels: true
+    },
+    themeVariables: {
+      ...(config.themeVariables || {}),
+      darkMode: isDark,
+      primaryTextColor: isDark ? "#ffffff" : "#1f2937",
+      secondaryTextColor: isDark ? "#ffffff" : "#1f2937",
+      tertiaryTextColor: isDark ? "#ffffff" : "#1f2937",
+      lineColor: isDark ? "#d1d5db" : "#4b5563",
+      edgeLabelBackground: isDark ? "#2b2b2b" : "#f3f4f6",
+      fontFamily: "Arial"
+    },
+    // Force label colors inside Mermaid's own rendered SVG styles.
+    themeCSS: `
+      .label, .nodeLabel, .edgeLabel, text, tspan {
+        fill: ${isDark ? "#ffffff" : "#1f2937"} !important;
+        color: ${isDark ? "#ffffff" : "#1f2937"} !important;
+      }
+      .labelBkg, .edgeLabel > rect, .edgeLabel rect,
+      .label-container, .label-container rect,
+      .nodeLabel > rect, g.label > rect {
+        fill: ${isDark ? "#2b2b2b" : "#f3f4f6"} !important;
+        stroke: ${isDark ? "rgba(255, 255, 255, 0.28)" : "rgba(31, 41, 55, 0.25)"} !important;
+      }
+      foreignObject, foreignObject div, foreignObject span, .nodeLabel p {
+        background: ${isDark ? "#2b2b2b" : "#f3f4f6"} !important;
+        background-color: ${isDark ? "#2b2b2b" : "#f3f4f6"} !important;
+        color: ${isDark ? "#ffffff" : "#1f2937"} !important;
+      }
+    `
+  }
+  mermaid.initialize(mergedConfig)
 
   // Find all of our Mermaid sources and render them.
   const blocks = document.querySelectorAll(`pre.${className}, diagram-div`)
@@ -101,6 +217,7 @@ const uml = async className => {
       const el = document.createElement("div")
       el.className = className
       el.innerHTML = content
+      applyDiagramColors(el, isDark)
       if (fn) {
         fn(el)
       }

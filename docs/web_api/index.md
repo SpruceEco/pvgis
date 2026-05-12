@@ -6,19 +6,26 @@ tags:
   - Web API
 ---
 
-If you wish to run and test the Web API server, you can follow the instructions in the next sections.
+PVGIS is also offered as a public **HTTPS Web API** hosted by the
+[Joint Research Centre](https://joint-research-centre.ec.europa.eu/index_en) — the same physical results as the CLI, served
+over the network as JSON or CSV. The sections below describe how to
+explore the live endpoints interactively, what data sits behind them,
+and how to call them from your own code.
 
 ## 🌐 Web API Guide
 
+!!! info "Resources"
+    [**Go to resources guide →**](resources.md)  
+    Learn how to use the web API service and its available resources.
 
-???+ info "Install"
-    [**Go to Installation Guide →**](install.md)  
-    Learn how to install the Web API and its dependencies.
+!!! abstract "Data"
+    [**Go to web API data guide →**](data.md)  
+    Learn more about the PVGIS web API data.
 
-???+ success "Run"
-    [**Go to Running Guide →**](run.md)  
-    Learn how to start the Web API server.
-
-???+ example "Examples"
+!!! example "Examples"
     [**Go to Examples →**](examples.md)  
     See real-world examples of API usage.
+
+!!! success "Security & Access"
+    [**Go to Security & Access →**](security_and_access.md)  
+    See access rules, rate limits, and CORS policy details.

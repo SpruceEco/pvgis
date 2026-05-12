@@ -117,7 +117,11 @@ Let's give it a first try with some _reasonable_ input values for `longitude`,
 !!! failure
 
     ``` pycon exec="1" source="console" session="solar-altitude"
-    >>> calculate_solar_altitude_series(8, 45, '2001-01-01 10:00:00', 'UTC')
+    >>> from pydantic import ValidationError
+    >>> try:
+    ...     calculate_solar_altitude_series(8, 45, '2001-01-01 10:00:00', 'UTC')
+    ... except ValidationError as exc:
+    ...     print(exc)
     ```
 
 PVGIS' API is indeed idiomatic and our _reasonable_ inputs won't work !
@@ -138,8 +142,8 @@ Let's import the required modules
 Setting the input parameters
 
 ```pycon exec="1" source="console" session="solar-altitude"
->>> latitude=convert_float_to_radians_if_requested(8, 'radians')
->>> longitude=convert_float_to_radians_if_requested(45, 'radians')
+>>> longitude = convert_float_to_radians_if_requested(8, 'radians')
+>>> latitude = convert_float_to_radians_if_requested(45, 'radians')
 >>> timestamps=Timestamp('2001-01-01 10:00:00+00:00')
 >>> timezone=ZoneInfo('UTC')
 ```

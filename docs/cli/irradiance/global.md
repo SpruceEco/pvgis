@@ -14,13 +14,13 @@ the `irradiance global` sub-commands `inclined`, `horizontal` and `spectral`.
 
 !!! help "`irradiance global`"
 
-    ``` bash exec="true" result="ansi" source="material-block"
+    ``` bash exec="true" result="ansi" source="material-block" width="120"
     pvgis irradiance global
     ```
 
 ## Global inclined
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global inclined \
     8.628 45.812 214 180 35 \
     '2010-01-01 12:00:00' \
@@ -36,15 +36,9 @@ pvgis irradiance global inclined \
     Hence,
     we only need to provide a location and define a series of timestamps.
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global horizontal \
     8.628 45.812 214 \
     '2010-01-01 12:00:00' \
     -vvv
 ```
-
-## Global spectral
-
-!!! danger "Incomplete"
-
-    This section is yet to be completed.

@@ -9,7 +9,7 @@ hide:
   - toc
 ---
 
-## Time series
+## Time-series
 
 To get a time series of solar position parameters over a location,
 you can use the `pvgis position overview` command.

@@ -12,6 +12,6 @@ hide:
 
 Introduction in to solar irradiance.
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance introduction
 ```

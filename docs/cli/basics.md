@@ -12,7 +12,7 @@ tags:
 
 This section introduces the basic structure of the command line interface,
 various commands, required arguments and optional parameters
-as well as some insight into generating arbitrary series of Timestamps.
+as well as some insight into generating arbitrary series of timestamps.
 
 <div class="grid cards" markdown>
 
@@ -67,7 +67,7 @@ The fundamental structure of the command line interface is
 a `command` and a `sub-command`
 _following_ the name of the program **`pvgis`**
 and a series of __required__ _positional_, __optional__ _positional_
-and __named__ _optional_ input parameters. Like so :
+and __named__ _optional_ input parameters. Like so:
 
 ```bash
 pvgis <command> <sub-command> \
@@ -176,7 +176,7 @@ pvgis \
 
 Optional parameters need
 
-1. to be _named_, for example [`--verbose`](verbosity) or its equivalent
+1. to be _named_, for example [`--verbose`](verbosity.md) or its equivalent
    simpler form `-v`.
 
 2. **not** to be given in a specific order, i.e. asking for `-v --uniplot` is
@@ -241,7 +241,7 @@ pvgis <command> <Longitude> <Latitude> <Elevation> <Orientation> <Tilt> <Timesta
 
 Example that works with all positional parameters yet _without_ a timestamp :
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global inclined 8 45 214 170 44
 ```
 
@@ -250,11 +250,11 @@ this command will run with your computer's current local time and zone.
 We can see for example which timestamp the command ran for
 by adding some verbosity :
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global inclined 8 45 214 170 44 -v
 ```
 
-!!! question "Where did this timestamp came from ?"
+!!! question "Where did this timestamp came from?"
 
     The timestamp in the above command
     is the one of this very example's execution time
@@ -264,7 +264,7 @@ pvgis irradiance global inclined 8 45 214 170 44 -v
 
 Example that works with all positional parameters _including_ a timestamp:
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global inclined \
     8 45 214 170 44 \
     '2010-01-27 12:00:00'
@@ -274,7 +274,7 @@ pvgis irradiance global inclined \
 
 Example that works with all positional parameters including multiple timestamps:
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global inclined \
     8 45 214 170 44 \
     '2010-01-27 12:00:00, 2010-01-27 13:30:00, 2010-01-27 17:45:00'
@@ -282,13 +282,13 @@ pvgis irradiance global inclined \
 
 The same as above, with additional verbosity : 
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global inclined 8 45 214 170 44 '2010-01-27 12:00:00, 2010-01-27 13:30:00, 2010-01-27 17:45:00' -v
 ```
 
 ### Mixing optional parameters
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global inclined \
     8 45 214 170 44 \
     '2010-01-27 12:00:00, 2010-01-27 13:30:00, 2010-01-27 17:45:00' \
@@ -298,7 +298,7 @@ pvgis irradiance global inclined \
 
 is the same as
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global inclined \
     8 45 214 170 44 \
     '2010-01-27 12:00:00, 2010-01-27 13:30:00, 2010-01-27 17:45:00' \
@@ -308,7 +308,7 @@ pvgis irradiance global inclined \
 
 One more example _mixing_ the order of options
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis irradiance global inclined \
     8 45 214 170 44 \
     '2010-01-27 12:00:00, 2010-01-27 13:30:00' \
@@ -334,7 +334,7 @@ and ideally should return meaninfgul error messages.
     pvgis irradiance global inclined 8 45 214 170 '2010-01-27 12:00:00'
     ```
 
-    ``` bash exec="true" result="ansi"
+    ``` bash exec="true" result="ansi" returncode="2"
     pvgis irradiance global inclined 8 45 214 170 '2010-01-27 12:00:00' # markdown-exec: hide
     ```
 
@@ -348,7 +348,7 @@ and ideally should return meaninfgul error messages.
     pvgis irradiance global inclined 8 45 214 44 '2010-01-27 12:00:00'
     ```
 
-    ``` bash exec="true" result="ansi" source="material-block"
+    ``` bash exec="true" result="ansi" source="material-block" width="120" returncode="2"
     pvgis irradiance global inclined 8 45 214 44 '2010-01-27 12:00:00'
     ```
 
@@ -361,7 +361,7 @@ and ideally should return meaninfgul error messages.
     pvgis irradiance global inclined 8 45 214 '2010-01-27 12:00:00'
     ```
 
-    ``` bash exec="true" result="ansi" source="material-block"
+    ``` bash exec="true" result="ansi" source="material-block" width="120" returncode="2"
     pvgis irradiance global inclined 8 45 214 '2010-01-27 12:00:00'
     ```
 

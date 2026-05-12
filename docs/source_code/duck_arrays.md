@@ -3,9 +3,10 @@ icon: simple/numpy
 title: Duck Arrays
 ---
 
-!!! danger "Update-Me"
-
-    ...
+!!! danger "Under development"
+    
+    This page is under development! 
+    
 
 !!! seealso "NEP 22 — Duck typing for NumPy arrays – high level overview"
 

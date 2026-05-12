@@ -1,7 +1,6 @@
 ---
-icon: simple/spectrum
+icon: material/lightning-bolt
 title: Photon energy
-subtitle:
 tags:
   - How-To
   - CLI
@@ -9,9 +8,7 @@ tags:
   - Photon Energy
 ---
 
-!!! danger "Incomplete"
-
-    This section is yet to be completed.
+Estimate the average photon energy (APE) with:
 
 ``` bash exec="true" result="ansi" source="above"
 pvgis power photon-energy

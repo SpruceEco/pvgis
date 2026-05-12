@@ -9,10 +9,6 @@ tags:
   - Data Structure
 ---
 
-!!! danger "Unsorted content"
-
-    Following content needs a review and consolidation.
-
 This page overviews some key areas for optimization.
 
 !!! abstract "Performance Optimisation"
@@ -23,19 +19,16 @@ This page overviews some key areas for optimization.
     and implementing modern Python practices
     for asynchronous, concurrent, and parallel executions.
     Additionally,
-    caching strategies and load balancing
-    are essential for enhancing performance and scalability.
+    caching strategies
+    are essential for enhancing performance.
 
 
 ## Status
 
-The current Proof-of-Concept,
-(see commit : 
-[5cca629ea186ff3c7711fbdbd8219841caf4d6b][5cca629ea186ff3c7711fbdbd8219841caf4d6b]
-)
-==includes== among other elements :
+The current version
+==includes== among other elements:
 
-- quite some constants (see [constants.py][constants.py-commit-5cca629ea186ff3c7711fbdbd8219841caf4d6b1])
+- quite some constants (see [constants.py][constants.py])
 - [`print()`][print()] statements for output and support debugging _which is slowing down_ a programs runtime [^0]
 - debugging calls, specifically `debug(locals())` from [`devtools`][devtools]
 - input data validation using [Pydantic][Pydantic]
@@ -57,14 +50,13 @@ The current Proof-of-Concept,
     Hence,
     the margin for optimisation is quite large.
 
-
 ## Profiling
 
 Before optimising,
 however,
 it is important to quantify performance bottlenecks.
 
-Using profiling tools like `cProfile`, `scalene`, `pyinstrument` and more for Python
+Using profiling tools like `cProfile` and more for Python
 we can analyse and understand
 which parts of the code are consuming the most resources.
 
@@ -72,25 +64,18 @@ which parts of the code are consuming the most resources.
 ## Areas for improvement
 
 Out of common/public programmatic experience,
-documented in books, articles, software projects,
-publicly accessible wikis and fora,
-we can list ahead some areas for improvement
+documented in books, articles, software projects and
+publicly accessible wikis we can list ahead some areas for improvement
 and discuss possible optimisation actions.
-
 
 ## Logging
   
 1. Replace print statements and `debug(locals())`
-   with a structured logging framework like :
+   with a structured logging framework like:
 
     - Python's `logging` module
     - `loguru`
     - [`structlog`][structlog]
-
-2. Remove print statements completely
-   and return only JSON or other structured
-   output through the Web API in the production version ?
-
 
 ## Debugging
 
@@ -127,7 +112,7 @@ or removed completely in the production version to reduce overhead.
 
 There are numerous libraries/packages developed in C/C++
 that can be integrated into Python programs. 
-[Numpy][NumPy] and [Scipy][] are prominent examples,
+[Numpy][NumPy] and [Scipy][SciPy] are prominent examples,
 known for their effectiveness in handling large datasets.
 
 Use such libraries to speed-up operations. 
@@ -151,18 +136,9 @@ which then uses a dictionary operation.
 This adds some overhead.
 It is recommended to import functions for optimizing Python code for speed.
 
-
-## Intern Strings in Python
-
-!!! danger
-
-    Explain.-
-
-
 ## Generator expressions
 
 Use generator expressions instead of list comprehensions
-
 
 ## Apply multiple assignements
 
@@ -199,7 +175,7 @@ and boost software performance.
 
 ## Data structure Optimization
 
-Optimize in-advance massive time series data structures :
+Optimize in-advance massive time series data structures:
 
 - to be contiguous time 
 - small chunks of data in space
@@ -271,9 +247,6 @@ and consequently reduce response times and server load significantly.
 
 - For distributed caching,
   consider tools like [Redis][Redis] or [Memcached][Memcached].
-
-- Caching repeatedly requested _final output_ calls at the Web API level ?
-
 
 ## Asynchronous operations
 
@@ -366,6 +339,8 @@ Use vectorized operations and efficient data handling in Pandas.
     df['c'] = df['a'] + df['b']  # Vectorized addition
     ```
 
+Or [Polars][Polars]?
+
 ### Algorithmic Efficiency
 
 Optimizing
@@ -383,7 +358,7 @@ The focus is on :
 - best programming practices like avoiding Python's currently inefficient `for` loop
 
 
-## High Performance Computation with Python ?
+## High Performance Computation with Python?
 
 Explore the great potential
 of using external libraries/frameworks for High Performance Computing
@@ -406,19 +381,6 @@ Cython gives you the combined power of Python and C to let you
     - Pythran: A compiler-like tool that converts Python to optimized C++ code, but also acts as a library.
     - Dace: An framework for data-centric parallel programming with support for Ahead-of-Time (AoT) compilation in addition to JIT.
 
-
-## Load Balancing
-
-!!! note
-
-    A task mainly for and to work collaboratively with the IT support team
-
-- Implement load balancing
-- Distribute API requests evenly across multiple servers
-- Enhance scalability and reliability
-
-- Collaborate with the IT support team for implementing load balancing. This includes distributing API requests across servers and enhancing system scalability and reliability.
-
 [^0]: https://www.codeease.net/programming/python/python-slow-print
 
 [Cython]: https://cython.org/
@@ -431,7 +393,7 @@ Cython gives you the combined power of Python and C to let you
 
 [5cca629ea186ff3c7711fbdbd8219841caf4d6b]: https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis/-/commit/5cca629ea186ff3c7711fbdbd8219841caf4d6b
 
-[constants.py-commit-5cca629ea186ff3c7711fbdbd8219841caf4d6b1]: https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis/-/blob/5cca629ea186ff3c7711fbdbd8219841caf4d6b1/pvgis/constants.py
+[constants.py]: https://code.europa.eu/pvgis/pvgis/-/blob/development/pvgis/constants.py?ref_type=heads
 
 [print()]: https://docs.python.org/3/library/functions.html#print
 
@@ -449,6 +411,7 @@ Cython gives you the combined power of Python and C to let you
 
 [Memcached]: https://www.memcached.org/
 
+[Polars]: https://pola.rs/
 
 # References
 

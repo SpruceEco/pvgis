@@ -26,7 +26,7 @@ tags:
 
 - **Compliant** -- with EU and Member State laws
 
-!!! seealso
+!!! seealso "See also"
 
     Source :  European Commission, Directorate-General for Digital Services, Schmitz, P., European Union Public Licence (EUPL) – Guidelines July 2021, Publications Office, 2021, [https://data.europa.eu/doi/10.2799/77160](https://data.europa.eu/doi/10.2799/77160)
 
@@ -34,12 +34,12 @@ tags:
 
 ## Full text
 
-``` title="LICENSE.txt"
---8<-- "LICENSE.txt"
+``` title="LICENSE"
+--8<-- "LICENSE"
 ```
 
 ## Infographic
 
-![Alt text](license/joinup_eupl3.pdf){ type=application/pdf style="min-height:25vh;width:100%" }
+![Alt text](https://interoperable-europe.ec.europa.eu/sites/default/files/document/2016-02/joinup_eupl3.pdf){ type=application/pdf style="min-height:100vh;width:100%" }
 
 > Source : [https://interoperable-europe.ec.europa.eu](https://interoperable-europe.ec.europa.eu/sites/default/files/document/2016-02/joinup_eupl3.pdf)

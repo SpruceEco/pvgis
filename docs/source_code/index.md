@@ -12,11 +12,33 @@ tags:
 ---
 
 This section documents the source code of PVGIS.
+It is the starting point for developers who want to understand how the core
+models, interfaces, and command-line workflows are implemented.
 
-- [Algorithms](algorithms.md)
-- [API](api.md)
-- [CLI](cli.md)
-- [Web API](web_api.md)
+Use the pages below to navigate from high-level architecture to concrete
+modules and commands.
 
-<!-- - [Class References](classes.md): Detailed documentation of all classes within the API. -->
-<!-- - [Function Index](functions.md): List and descriptions of all functions available in the API. -->
+<div class="grid cards" markdown>
+
+- :material-function-variant: **Algorithms**
+
+    ---
+
+    [**Go to algorithms reference →**](algorithms.md)  
+    Explore the computational modules and model logic used by PVGIS.
+
+- :material-api: **API**
+
+    ---
+
+    [**Go to API reference →**](api.md)  
+    Browse service interfaces, endpoints, and API-focused implementation notes.
+
+- :octicons-command-palette-24: **CLI**
+
+    ---
+
+    [**Go to CLI reference →**](cli.md)  
+    Navigate command groups and command-line workflow implementation details.
+
+</div>

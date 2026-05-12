@@ -27,7 +27,7 @@ tags:
 
     ---
 
-    Which version of the software am I running ?
+    Which version of the software am I running?
 
     ``` bash
     pvgis --version
@@ -37,7 +37,7 @@ tags:
 
     ---
 
-    Auto-completion in the command line ?
+    Auto-completion in the command line?
 
     ``` bash
     pvgis completion --help
@@ -75,10 +75,10 @@ pvgis --help
 
 ## Version :octicons-versions-24:
 
-It might be useful to know which version of the software we have installed :
+It might be useful to know which version of the software we have installed:
 
 
-``` bash exec="true" result="ansi" source="material-block"
+``` bash exec="true" result="ansi" source="material-block" width="120"
 pvgis --version
 ```
 

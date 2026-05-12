@@ -103,3 +103,24 @@ function loadVisibleTermynals() {
 window.addEventListener("scroll", loadVisibleTermynals);
 createTermynals();
 loadVisibleTermynals();
+
+function setDrawerSiteTitle() {
+    const drawerTitle = document.querySelector('.md-nav--primary .md-nav__title[for="__drawer"]');
+    if (!drawerTitle) return;
+
+    const textNodes = Array.from(drawerTitle.childNodes).filter(
+        node => node.nodeType === Node.TEXT_NODE
+    );
+
+    if (textNodes.length > 0) {
+        textNodes[textNodes.length - 1].textContent = " PVGIS";
+    } else {
+        drawerTitle.appendChild(document.createTextNode(" PVGIS"));
+    }
+}
+
+document.addEventListener("DOMContentLoaded", setDrawerSiteTitle);
+if (typeof document$ !== "undefined") {
+    document$.subscribe(setDrawerSiteTitle);
+}
+setDrawerSiteTitle();
