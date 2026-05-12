@@ -36,10 +36,6 @@ pages:
     - python -m pip install --upgrade pip
     - python -m pip install ".[docs]"
     - properdocs build --strict -d public -f properdocs.yml
-    - |
-      if [ -f "public/sitemap.xml" ]; then
-        gzip -k public/sitemap.xml
-      fi
   artifacts:
     paths:
       - public
