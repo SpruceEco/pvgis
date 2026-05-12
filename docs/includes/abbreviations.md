@@ -1,3 +1,5 @@
+*[dataclass]: Python `@dataclass` decorator (`dataclasses.dataclass`)
+*[lru_cache]: `functools.lru_cache` memoization decorator
 *[NetCDF]: Network Common Data Form
 *[CPU]: Central Processing Unit
 *[EUPL]: European Public License

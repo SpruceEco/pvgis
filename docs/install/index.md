@@ -268,8 +268,8 @@ We can verify the installation was successful by running any command (i.e. `pvgi
 
 # After the installation
 
-- Interact with PVIS through the [command line interface (CLI)](cli/index.md).
-- Use the Python [API](api/index.md) in your scripts.
+- Interact with PVIS through the [command line interface (CLI)](../cli/index.md).
+- Use the Python [API](../api/index.md) in your scripts.
 
 # Uninstall
 
