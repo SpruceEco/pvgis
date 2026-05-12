@@ -609,7 +609,8 @@ def calculate_global_inclined_irradiance_series(
                     calculated_direct_inclined_irradiance_series.components[
                         INCIDENCE_COLUMN_NAME
                     ]
-                    if calculated_direct_inclined_irradiance_series.components
+                    if hasattr(calculated_direct_inclined_irradiance_series, "components")
+                    and calculated_direct_inclined_irradiance_series.components
                     else NOT_AVAILABLE
                 ),
                 ALTITUDE_COLUMN_NAME: getattr(
@@ -654,14 +655,16 @@ def calculate_global_inclined_irradiance_series(
                 calculated_direct_inclined_irradiance_series.components[
                     INCIDENCE_ALGORITHM_COLUMN_NAME
                 ]
-                if calculated_direct_inclined_irradiance_series.components
+                if hasattr(calculated_direct_inclined_irradiance_series, "components")
+                and calculated_direct_inclined_irradiance_series.components
                 else NOT_AVAILABLE
             ),
             INCIDENCE_DEFINITION: (
                 calculated_direct_inclined_irradiance_series.components[
                     INCIDENCE_DEFINITION
                 ]
-                if calculated_direct_inclined_irradiance_series.components
+                if hasattr(calculated_direct_inclined_irradiance_series, "components")
+                and calculated_direct_inclined_irradiance_series.components
                 else NOT_AVAILABLE
             ),
             SUN_HORIZON_POSITIONS_NAME: sun_horizon_positions,  # Requested positions
