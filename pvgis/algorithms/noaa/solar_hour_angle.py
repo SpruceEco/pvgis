@@ -58,11 +58,10 @@ def calculate_solar_hour_angle_series_noaa(
     of 15°. Practically, the calculation converts a timestamp into a solar
     time.
 
-    Parameters
-    ----------
-
     Returns
     -------
+    SolarHourAngle
+        Time series of solar hour angles in radians.
 
     Notes
     -----

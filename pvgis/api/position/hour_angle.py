@@ -126,22 +126,36 @@ def calculate_solar_hour_angle_series(
 
     Parameters
     ----------
-
-    solar_time : float
-        The solar time (ST) is a calculation of the passage of time based on the
-        position of the Sun in the sky. It is expected to be decimal hours in a
-        24 hour format and measured internally in seconds.
-
-    output_units: str, optional
-        Angle output units (degrees or radians).
+    longitude : Longitude
+        Observer longitude.
+    timestamps : DatetimeIndex
+        Timestamps for the evaluation grid.
+    timezone : ZoneInfo
+        Local timezone for solar time conversions.
+    solar_position_models : list of SolarPositionModel, optional
+        Solar geometry models to include (default: NOAA).
+    solar_time_model : SolarTimeModel, optional
+        Solar time algorithm feeding hour-angle calculations.
+    angle_output_units : str, optional
+        Units used when extracting hour-angle values from internal series.
+    dtype : str, optional
+        Array dtype.
+    array_backend : str, optional
+        Array backend identifier.
+    verbose : int, optional
+        Verbosity level.
+    log : int, optional
+        Logging level.
+    validate_output : bool, optional
+        Whether to validate model outputs.
+    fingerprint : bool, optional
+        If true, add content hashes to the returned overview table.
 
     Returns
     -------
-
-    Tuple(float, str)
-        Tuple containg (hour_angle, units). Hour angle is the angle (ω) at any
-        instant through which the earth has to turn to bring the meridian of the
-        observer directly in line with the sun's rays measured in radian.
+    dict
+        Overview keyed by ``solar_position_model.name`` with algorithm metadata,
+        timing model, hour-angle values, units, and optional fingerprints.
 
     Notes
     -----
