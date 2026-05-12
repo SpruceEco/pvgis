@@ -91,6 +91,7 @@ dev = [
 ]
 test = ["pytest", "pytest-cov", "pytest-xdist", "bokeh", "openpyxl"]
 docs = [
+  "properdocs",
   "markdown-exec[ansi]",
   "mkdocs-section-index",
   "mkdocs-bibtex",
@@ -100,6 +101,7 @@ docs = [
   "mkdocs-minify-plugin",
   "mkdocs-table-reader-plugin",
   "mkdocstrings[python]",
+  "ruff",
   "mkdocs-mermaid2-plugin",
   "pipdeptree",
   "mkdocs-pagetree-plugin",
