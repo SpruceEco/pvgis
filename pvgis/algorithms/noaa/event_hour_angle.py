@@ -42,32 +42,25 @@ def calculate_event_hour_angle_series_noaa(
     Parameters
     ----------
     latitude : Latitude
-        The geographic latitude for which to calculate the event hour angle.
-
-    timestamp : datetime
-        The date and time for which to calculate the event hour angle.
-
-    refracted_solar_zenith : float, optional
-        The zenith of the sun, adjusted for atmospheric refraction. Defaults to
-        1.5853349194640094 radians, which corresponds to 90.833 degrees. This
-        is the zenith at sunrise or sunset, adjusted for the approximate
-        correction for atmospheric refraction at those times, and the size of
-        the solar disk.
-
-    angle_units : str, optional
-        The unit in which the angles are input. Defaults to 'radians'.
-
-    angle_output_units : str, optional
-        The unit in which the output angle should be returned. Defaults to
-        'radians'.
+        Geographic latitude for the calculation.
+    timestamps : DatetimeIndex
+        Timestamps aligned with ``refracted_solar_zenith``.
+    refracted_solar_zenith : RefractedSolarZenith
+        Refracted solar zenith series (radians). NOAA uses ~90.833° at sunrise/set
+        including refraction and solar disk size.
+    dtype : str, optional
+        Array dtype.
+    array_backend : str, optional
+        Array backend identifier.
+    verbose : int, optional
+        Verbosity level.
+    log : int, optional
+        Logging level.
 
     Returns
     -------
-    event_hour_angle : float
-        The calculated event hour angle.
-
-    angle_output_units : str
-        The unit of the output angle.
+    EventHourAngle
+        Event hour angle time series in radians.
 
     Notes
     -----

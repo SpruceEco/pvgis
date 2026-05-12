@@ -50,11 +50,29 @@ def model_solar_time_series(
 
     Parameters
     ----------
-    input : SolarTimeInput
+    longitude : Longitude
+        Observer longitude.
+    timestamps : DatetimeIndex
+        UTC (or aligned) timestamps for the series.
+    timezone : ZoneInfo
+        Local timezone for solar time conversions.
+    solar_time_model : SolarTimeModel, optional
+        Algorithm to use (default: NOAA).
+    dtype : str, optional
+        Array dtype.
+    array_backend : str, optional
+        Array backend identifier.
+    verbose : int, optional
+        Verbosity level.
+    log : int, optional
+        Logging level.
+    validate_output : bool, optional
+        Whether to validate model outputs.
 
     Returns
     -------
-    SolarTime
+    object
+        Time series object produced by the selected ``solar_time_model`` (minutes-based).
     """
     solar_time_series = None
 
@@ -121,10 +139,30 @@ def calculate_solar_time_series(
 
     Parameters
     ----------
+    longitude : Longitude
+        Observer longitude.
+    timestamps : DatetimeIndex
+        Timestamps for the evaluation grid.
+    timezone : ZoneInfo
+        Local timezone for solar time conversions.
+    solar_time_models : list of SolarTimeModel, optional
+        Models to evaluate (default: NOAA only).
+    dtype : str, optional
+        Array dtype.
+    array_backend : str, optional
+        Array backend identifier.
+    verbose : int, optional
+        Verbosity level.
+    log : int, optional
+        Logging level.
+    validate_output : bool, optional
+        Whether to validate model outputs.
 
     Returns
     -------
-
+    dict
+        Nested overview keyed by model name with timing algorithm, solar time
+        series, and unit metadata.
     """
     results = {}
     # solar_time_models = select_models(SolarTimeModel, solar_time_model)  # Using a callback fails!
