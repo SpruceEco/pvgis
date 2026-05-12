@@ -53,7 +53,7 @@ unit test—the typical integration path is:
 - Reuse **Pydantic** models and helpers already used in that API area for
   inputs and outputs where applicable.
 - Keep public API surfaces **stable and documented** (docstrings and MkDocs
-  API pages generated from the codebase); see also [API](api.md) in this
+  API pages generated from the codebase); see also the [API](../api/index.md)
   section.
 
 ## Command line and beyond
