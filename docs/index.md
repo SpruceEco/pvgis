@@ -96,7 +96,7 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
 
 <div class="grid cards" markdown>
 
-- :material-web: __[Web API →](#web_api/index.md)__
+- :material-web: __[Web API →](web_api/index.md)__
 
     ---
 
@@ -104,7 +104,7 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
 
     Start with our entry level [Web API](web_api/index.md) guide to get up and running quickly.
 
-- :material-console: __[CLI →](#cli/index.md)__
+- :material-console: __[CLI →](cli/index.md)__
 
     ---
 
@@ -112,7 +112,7 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
 
     Check out the [collection of command line tools](cli/index.md)
 
-- :material-language-python: __Python [API →](#api/index.md)__
+- :material-language-python: __Python [API →](api/index.md)__
 
     ---
 
