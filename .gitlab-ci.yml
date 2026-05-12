@@ -1,0 +1,45 @@
+# GitLab Pages: build MkDocs in CI and publish the `public/` directory.
+# Adjust `rules` and `tags` to match your runners and branch policy.
+
+image: python:3.11-alpine
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  # Full history helps mkdocs-git-revision-date-localized-plugin and hatch-vcs version resolution.
+  GIT_DEPTH: "0"
+  # Fetch LFS objects during checkout when the runner supports it; `git lfs pull` below covers the rest.
+  GIT_LFS_SKIP_SMUDGE: "0"
+
+default:
+  tags:
+    - shared-docker
+
+stages:
+  - pages
+
+pages:
+  stage: pages
+  pages: true
+  before_script:
+    # Alpine: Git + LFS so tracked binaries (PNG, CSV, …) are real files before mkdocs build.
+    - apk add --no-cache git git-lfs
+    - git lfs install
+    - git lfs pull
+  rules:
+    # Edit: branches that should publish the docs site
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "documentation"
+  script:
+    - python -m pip install --upgrade pip
+    - python -m pip install ".[docs]"
+    - mkdocs build --strict -d public 2>&1 | tee build.log
+    - |
+      if [ -f "public/sitemap.xml" ]; then
+        gzip -k public/sitemap.xml
+      fi
+  artifacts:
+    paths:
+      - public
+      - build.log
+    when: always
+    expire_in: 1 week
