@@ -358,20 +358,32 @@ def overview(
             verbose=verbose,
         )
     if horizon_uniplot:
-        from numpy import degrees
+        from numpy import abs, degrees, isfinite, nanmax, pi
 
         from pvgis.cli.plot.horizon import plot_horizon_profile_uniplot
 
-        # Check the unit of the horizon_profile
-        unit = horizon_profile.attrs.get(
-            "units", None
-        )  # Adjust the attribute name as necessary
+        # Handle common unit metadata variants and missing units gracefully.
+        unit = (
+            horizon_profile.attrs.get("units")
+            or horizon_profile.attrs.get("unit")
+            or None
+        )
+        if isinstance(unit, str):
+            unit = unit.strip().lower()
 
-        # Convert to degrees if the unit is in radians
-        if unit == "radians":
+        if unit in {"radian", "radians", "rad"}:
             horizon_profile = degrees(horizon_profile)
+        elif unit in {"degree", "degrees", "deg", None}:
+            if unit is None:
+                finite_values = horizon_profile.where(
+                    isfinite(horizon_profile), drop=True
+                )
+                # If metadata is absent, infer likely radians for small magnitudes.
+                if finite_values.size > 0 and nanmax(abs(finite_values)) <= 2 * pi + 1e-6:
+                    horizon_profile = degrees(horizon_profile)
         else:
-            raise ValueError(f"Unknown unit for horizon_profile: {unit}")
+            # Unknown metadata; keep values as-is instead of failing hard.
+            pass
 
         plot_horizon_profile_uniplot(
             solar_position_series=solar_position_series,

@@ -38,40 +38,52 @@ def parse_horizon_profile(
     context_message_alternative += f"\n  - Parameter input : {type(horizon_profile_input)} : {horizon_profile_input}"
 
     try:
-        if isinstance(horizon_profile_input, (str, Path)):
-            path = Path(horizon_profile_input)
-            if not path.exists():
-                raise typer.BadParameter("Path does not exist.")
-
-            elif not path.is_dir():
-                raise typer.BadParameter("Path is not a directory (Zarr store).")
-
-            elif path.exists():
-                context_message += f"\n  < Returning object : {type(path)} : {path}"
-                context_message_alternative += (
-                    f"\n  < Returning object : {type(path)} : {path}"
-                )
-                logger.debug(context_message, alt=context_message_alternative)
-                return path
-
         if isinstance(horizon_profile_input, str):
-            # Add additional logic here for validity as an horizon profile ?
-            horizon_profile_array = fromstring(horizon_profile_input, sep=",")
-            if horizon_profile_array.size > 0:
-                context_message += f"\n  < Returning object : {type(horizon_profile_array)} : {horizon_profile_array}"
-                context_message_alternative += f"\n  < Returning object : {type(horizon_profile_array)} : {horizon_profile_array}"
-                logger.debug(context_message, alt=context_message_alternative)
-                print(f"Handmade horizon profile string {horizon_profile_array}")
+            # Support manual comma-separated horizon heights (in degrees).
+            if "," in horizon_profile_input:
+                horizon_profile_array = fromstring(horizon_profile_input, sep=",")
+                expected_values = [
+                    value.strip()
+                    for value in horizon_profile_input.split(",")
+                    if value.strip()
+                ]
+                if horizon_profile_array.size == len(expected_values):
+                    context_message += f"\n  < Returning object : {type(horizon_profile_array)} : {horizon_profile_array}"
+                    context_message_alternative += f"\n  < Returning object : {type(horizon_profile_array)} : {horizon_profile_array}"
+                    logger.debug(context_message, alt=context_message_alternative)
+                    print(f"Handmade horizon profile string {horizon_profile_array}")
+                    return horizon_profile_array
 
-                return horizon_profile_array
+            path = Path(horizon_profile_input)
+        elif isinstance(horizon_profile_input, Path):
+            path = horizon_profile_input
+        else:
+            raise typer.BadParameter("Invalid horizon profile input.")
 
-            else:
-                logger.error(
-                    "The input string could not be parsed into valid spectral factors."
-                )
-                raise ValueError(
-                    "The input string could not be parsed into valid spectral factors."
-                )
+        if not path.exists():
+            raise typer.BadParameter("Path does not exist.")
+
+        if path.is_dir():
+            # A directory is interpreted as a Zarr store.
+            context_message += f"\n  < Returning object : {type(path)} : {path}"
+            context_message_alternative += (
+                f"\n  < Returning object : {type(path)} : {path}"
+            )
+            logger.debug(context_message, alt=context_message_alternative)
+            return path
+
+        netcdf_suffixes = {".nc", ".nc4", ".cdf", ".netcdf"}
+        if path.is_file() and path.suffix.lower() in netcdf_suffixes:
+            context_message += f"\n  < Returning object : {type(path)} : {path}"
+            context_message_alternative += (
+                f"\n  < Returning object : {type(path)} : {path}"
+            )
+            logger.debug(context_message, alt=context_message_alternative)
+            return path
+
+        raise typer.BadParameter(
+            "Path must be a Zarr directory or NetCDF file (.nc, .nc4, .cdf, .netcdf)."
+        )
     except ValueError as e:
         logger.error(f"Error parsing input: {e}")
         return None
@@ -194,13 +206,13 @@ def validate_horizon_profile(
 
 
 typer_argument_horizon_profile = typer.Argument(
-    help="Digital horizon model or a series of heights that form a horizon profile",
+    help="Digital horizon model (Zarr directory or NetCDF file) or a series of heights that form a horizon profile",
     # rich_help_panel=rich_help_panel_shading,
     parser=parse_horizon_profile,
     callback=horizon_profile_callback,
 )
 typer_option_horizon_profile = typer.Option(
-    help="Digital horizon model or a series of heights that form a horizon profile",
+    help="Digital horizon model (Zarr directory or NetCDF file) or a series of heights that form a horizon profile",
     rich_help_panel=rich_help_panel_shading,
     parser=parse_horizon_profile,
     callback=horizon_profile_callback,
