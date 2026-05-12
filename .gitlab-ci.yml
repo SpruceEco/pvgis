@@ -1,4 +1,4 @@
-# GitLab Pages: build MkDocs in CI and publish the `public/` directory.
+# GitLab Pages: build with ProperDocs in CI and publish the `public/` directory.
 # Adjust `rules` and `tags` to match your runners and branch policy.
 
 # Debian bookworm (glibc): manylinux wheels for llvmlite, pyogrio, etc. (Alpine/musl often lacks them.)
@@ -35,7 +35,7 @@ pages:
   script:
     - python -m pip install --upgrade pip
     - python -m pip install ".[docs]"
-    - mkdocs build --strict -d public 2>&1 | tee build.log
+    - properdocs build --strict -d public -f properdocs.yml
     - |
       if [ -f "public/sitemap.xml" ]; then
         gzip -k public/sitemap.xml
@@ -43,6 +43,5 @@ pages:
   artifacts:
     paths:
       - public
-      - build.log
     when: always
     expire_in: 1 week
