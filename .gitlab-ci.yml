@@ -1,7 +1,9 @@
 # GitLab Pages: build MkDocs in CI and publish the `public/` directory.
 # Adjust `rules` and `tags` to match your runners and branch policy.
 
-image: python:3.11-alpine
+# Debian bookworm (glibc): manylinux wheels for llvmlite, pyogrio, etc. (Alpine/musl often lacks them.)
+# `python:3.11` is the full image; `python:3.11-slim-bookworm` is smaller if you prefer.
+image: python:3.11
 
 variables:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
@@ -21,10 +23,9 @@ pages:
   stage: pages
   pages: true
   before_script:
-    # Git + LFS for tracked assets.
-    # GDAL stack: `pip install .[docs]` pulls geopandas → pyogrio; Alpine has no pyogrio wheel,
-    #   so pip builds from sdist and needs `gdal-config` (from gdal-dev) plus GEOS/PROJ headers.
-    - apk add --no-cache git git-lfs gdal-dev geos-dev proj-dev build-base cmake ninja
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends git git-lfs
+    - rm -rf /var/lib/apt/lists/*
     - git lfs install
     - git lfs pull
   rules:
