@@ -30,8 +30,8 @@ tags:
 
 Using the documentation page you can navigate and play with the currently available endpoints and the respective responses as in the example bellow.
 
-<video style="width:100%" muted="True" controls="" alt="type:video">
-   <source src="/videos/performance_production.mp4" type="video/mp4">
+<video style="width:100%" muted controls playsinline preload="metadata">
+   <source src="../../videos/performance_production.mp4" type="video/mp4">
 </video>
 
 
