@@ -270,6 +270,9 @@ plugins:
           htmlLabels: true
   - bibtex:
       bib_file: "docs/references.bib"
+      # Bare @Key inline cites clash with Python @decorators and `@foo` in prose.
+      # Bracket cites [@Key] still work.
+      enable_inline_citations: false
   - tags: {}
   - table-reader
   - exclude:
