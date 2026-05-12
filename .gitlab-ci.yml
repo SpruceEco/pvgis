@@ -21,8 +21,10 @@ pages:
   stage: pages
   pages: true
   before_script:
-    # Alpine: Git + LFS so tracked binaries (PNG, CSV, …) are real files before mkdocs build.
-    - apk add --no-cache git git-lfs
+    # Git + LFS for tracked assets.
+    # GDAL stack: `pip install .[docs]` pulls geopandas → pyogrio; Alpine has no pyogrio wheel,
+    #   so pip builds from sdist and needs `gdal-config` (from gdal-dev) plus GEOS/PROJ headers.
+    - apk add --no-cache git git-lfs gdal-dev geos-dev proj-dev build-base cmake ninja
     - git lfs install
     - git lfs pull
   rules:
