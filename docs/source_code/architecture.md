@@ -13,31 +13,31 @@ tags:
 ```mermaid
 %%{init: {"themeCSS": ".label, .nodeLabel, .edgeLabel, .label text, .nodeLabel text, .edgeLabel text, text, tspan, foreignObject, foreignObject div, foreignObject span { fill: #000 !important; color: #000 !important; } .edgePath .path, .flowchart-link, path.path, .path, .edge-thickness-normal, .edge-thickness-thick, .edge-pattern-solid, .edge-pattern-dotted, .edge-pattern-dashed { stroke: #000 !important; } marker path, .arrowheadPath, .arrowhead path, .marker { fill: #000 !important; stroke: #000 !important; }"}}%%
 flowchart TB
-    U@{ img: "/icons/user-outline.svg", label: "User", pos: "b", h: 36, constraint: "on" }
-    WEB@{ img: "/icons/noun-transmission-control-protocol-6111114.svg", label: "Web API", pos: "b", h: 36, constraint: "on" }
-    CLI@{ img: "/logos/typer.svg", label: "CLI", pos: "b", h: 36, constraint: "on" }
-    API@{ img: "/icons/files.svg", label: "Core API", pos: "b", h: 36, constraint: "on" }
+    U["<img src='../../icons/user-outline.svg' width='18' height='18'/><br/>User"]
+    WEB["<img src='../../icons/noun-transmission-control-protocol-6111114.svg' width='18' height='18'/><br/>Web API"]
+    CLI["<img src='../../logos/typer.svg' width='18' height='18'/><br/>CLI"]
+    API["<img src='../../icons/files.svg' width='18' height='18'/><br/>Core API"]
 
     subgraph ALGO[Algorithms]
-        SP@{ img: "/icons/sun-angle-outline.svg", label: "Solar Position", pos: "b", h: 36, constraint: "on" }
-        SI@{ img: "/icons/sun-wireless-outline.svg", label: "Solar Irradiance", pos: "b", h: 36, constraint: "on" }
-        MV@{ img: "/icons/weather-partly-cloudy.svg", label: "Meteorological Variables", pos: "b", h: 36, constraint: "on" }
-        PP@{ img: "/icons/noun-solar-panel-6862742.svg", label: "Photovoltaic Performance", pos: "b", h: 36, constraint: "on" }
+        SP["<img src='../../icons/sun-angle-outline.svg' width='18' height='18'/><br/>Solar Position"]
+        SI["<img src='../../icons/sun-wireless-outline.svg' width='18' height='18'/><br/>Solar Irradiance"]
+        MV["<img src='../../icons/weather-partly-cloudy.svg' width='18' height='18'/><br/>Meteorological Variables"]
+        PP["<img src='../../icons/noun-solar-panel-6862742.svg' width='18' height='18'/><br/>Photovoltaic Performance"]
     end
 
     subgraph DATA[Data Inputs]
-        X@{ img: "/logos/Xarray_RGB.svg", label: "Xarray Input Layer", pos: "b", h: 36, constraint: "on" }
-        GHI@{ img: "/icons/noun_global_horizontal_irradiance.svg", label: "Global Horizontal Irradiance", pos: "b", h: 36, constraint: "on" }
-        DHI@{ img: "/icons/noun_direct_horizontal_irradiance.svg", label: "Direct Horizontal Irradiance", pos: "b", h: 36, constraint: "on" }
-        T@{ img: "/icons/thermometer.svg", label: "Temperature", pos: "b", h: 36, constraint: "on" }
-        W@{ img: "/icons/noun-windsock-4502486.svg", label: "Wind Speed", pos: "b", h: 36, constraint: "on" }
+        X["<img src='../../logos/Xarray_RGB.svg' width='18' height='18'/><br/>Xarray Input Layer"]
+        GHI["<img src='../../icons/noun_global_horizontal_irradiance.svg' width='18' height='18'/><br/>Global Horizontal Irradiance"]
+        DHI["<img src='../../icons/noun_direct_horizontal_irradiance.svg' width='18' height='18'/><br/>Direct Horizontal Irradiance"]
+        T["<img src='../../icons/thermometer.svg' width='18' height='18'/><br/>Temperature"]
+        W["<img src='../../icons/noun-windsock-4502486.svg' width='18' height='18'/><br/>Wind Speed"]
     end
 
     subgraph LIBS[Libraries]
-        NP@{ img: "/logos/numpy.svg", label: "NumPy", pos: "b", h: 36, constraint: "on" }
-        PD@{ img: "/logos/pandas.svg", label: "Pandas", pos: "b", h: 36, constraint: "on" }
-        SC@{ img: "/logos/scipy.svg", label: "SciPy", pos: "b", h: 36, constraint: "on" }
-        PYD@{ img: "/logos/pydantic.svg", label: "Pydantic", pos: "b", h: 36, constraint: "on" }
+        NP["<img src='../../logos/numpy.svg' width='18' height='18'/><br/>NumPy"]
+        PD["<img src='../../logos/pandas.svg' width='18' height='18'/><br/>Pandas"]
+        SC["<img src='../../logos/scipy.svg' width='18' height='18'/><br/>SciPy"]
+        PYD["<img src='../../logos/pydantic.svg' width='18' height='18'/><br/>Pydantic"]
     end
 
     U --> WEB

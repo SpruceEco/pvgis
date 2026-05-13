@@ -240,7 +240,11 @@ markdown_extensions:
       custom_fences:
         - name: mermaid
           class: mermaid
-          format: !!python/name:mermaid2.fence_mermaid_custom
+          # Use the standard formatter (not fence_mermaid_custom). With the
+          # custom formatter the mermaid2 plugin only injects `import mermaid`
+          # plus `window.mermaidConfig` and never calls `mermaid.initialize()`
+          # or `mermaid.run()`, so diagrams stay as raw markup in static builds.
+          format: !!python/name:mermaid2.fence_mermaid
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -263,6 +267,11 @@ plugins:
   - pagetree
   - section-index
   - mermaid2:
+      # Pin Mermaid 11.x: needed for the `@{ img: ... }` image-shape syntax
+      # introduced in v11.3.0 (e.g. docs/reference/solar_position.md). The
+      # plugin's bundled default (10.4.0) silently fails to parse it and
+      # leaves the <pre class="mermaid"> block as raw text.
+      javascript: https://unpkg.com/mermaid@11/dist/mermaid.esm.min.mjs
       arguments:
         theme: default
         securityLevel: loose

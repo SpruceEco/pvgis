@@ -70,23 +70,23 @@ produce the final output.
 ```mermaid
 %%{init: {"themeCSS": ".label, .nodeLabel, .edgeLabel, .label text, .nodeLabel text, .edgeLabel text, text, tspan, foreignObject, foreignObject div, foreignObject span { fill: #000 !important; color: #000 !important; } .edgePath .path, .flowchart-link, path.path, .path, .edge-thickness-normal, .edge-thickness-thick, .edge-pattern-solid, .edge-pattern-dotted, .edge-pattern-dashed { stroke: #000 !important; } marker path, .arrowheadPath, .arrowhead path, .marker { fill: #000 !important; stroke: #000 !important; }"}}%%
 flowchart TB
-    II@{ img: "/icons/sun-wireless-outline.svg", label: "In-plane irradiance (II)", pos: "b", h: 36, constraint: "on" }
-    RE@{ img: "/icons/sun-angle-outline.svg", label: "Reflectivity = f(incidence)", pos: "b", h: 36, constraint: "on" }
-    SE@{ img: "/icons/noun-sun-525998_modified.svg", label: "Spectral factor", pos: "b", h: 36, constraint: "on" }
-    EI@{ img: "/icons/noun_global_horizontal_irradiance_new.svg", label: "EI = II + RE + SE", pos: "b", h: 36, constraint: "on" }
-    TE@{ img: "/icons/thermometer.svg", label: "Module temp = f(Tair, wind)", pos: "b", h: 36, constraint: "on" }
-    PP@{ img: "/icons/noun-solar-panel-6862742.svg", label: "PP = EI + TE", pos: "b", h: 36, constraint: "on" }
-    SL@{ img: "/icons/noun-panel-4586042.svg", label: "System loss (SL)", pos: "b", h: 36, constraint: "on" }
-    OUT@{ img: "/icons/noun-solar-energy-853048.svg", label: "Final output ∑PP = PP + SL", pos: "b", h: 36, constraint: "on" }
+    II["<img src='../../icons/sun-wireless-outline.svg' width='18' height='18'/><br/>In-plane irradiance (II)"]
+    RE["<img src='../../icons/sun-angle-outline.svg' width='18' height='18'/><br/>Reflectivity = f(incidence)"]
+    SE["<img src='../../icons/noun-sun-525998_modified.svg' width='18' height='18'/><br/>Spectral factor"]
+    EI["<img src='../../icons/noun_global_horizontal_irradiance_new.svg' width='18' height='18'/><br/>EI = II + RE + SE"]
+    TE["<img src='../../icons/thermometer.svg' width='18' height='18'/><br/>Module temp = f(Tair, wind)"]
+    PP["<img src='../../icons/noun-solar-panel-6862742.svg' width='18' height='18'/><br/>PP = EI + TE"]
+    SL["<img src='../../icons/noun-panel-4586042.svg' width='18' height='18'/><br/>System loss (SL)"]
+    OUT["<img src='../../icons/noun-solar-energy-853048.svg' width='18' height='18'/><br/>Final output sum PP = PP + SL"]
 
     II --> RE
-    RE -->|II × Reflectivity| EI
+    RE -->|II x Reflectivity| EI
     II --> SE
-    SE -->|II × Spectral factor| EI
+    SE -->|II x Spectral factor| EI
     EI --> TE
-    TE -->|EI × Efficiency coeffs| PP
+    TE -->|EI x Efficiency coeffs| PP
     PP --> SL
-    SL -->|P × System loss| OUT
+    SL -->|P x System loss| OUT
 
     classDef noBox fill:transparent,stroke:transparent,color:#000000;
     class II,RE,SE,EI,TE,PP,SL,OUT noBox;

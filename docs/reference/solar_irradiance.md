@@ -81,16 +81,16 @@ Each term corresponds to a distinct physical mechanism:
 ```mermaid
 %%{init: {"themeCSS": ".label, .nodeLabel, .edgeLabel, .label text, .nodeLabel text, .edgeLabel text, text, tspan, foreignObject, foreignObject div, foreignObject span { fill: #000 !important; color: #000 !important; } .edgePath .path, .flowchart-link, path.path, .path, .edge-thickness-normal, .edge-thickness-thick, .edge-pattern-solid, .edge-pattern-dotted, .edge-pattern-dashed { stroke: #000 !important; } marker path, .arrowheadPath, .arrowhead path, .marker { fill: #000 !important; stroke: #000 !important; }"}}%%
 flowchart TB
-    GHI@{ img: "/icons/sun-wireless-outline.svg", label: "Global horizontal irradiance (GHI)", pos: "b", h: 36, constraint: "on" }
-    DII@{ img: "/icons/sun-angle-outline.svg", label: "Direct inclined irradiance (DII)", pos: "b", h: 36, constraint: "on" }
-    SKY@{ img: "/icons/weather-partly-cloudy.svg", label: "Sky-diffuse inclined irradiance", pos: "b", h: 36, constraint: "on" }
-    GRI@{ img: "/icons/noun_global_horizontal_irradiance_new.svg", label: "Ground-reflected diffuse (GRI)", pos: "b", h: 36, constraint: "on" }
-    GII@{ img: "/icons/sun-wireless-outline.svg", label: "Global in-plane irradiance (GII)", pos: "b", h: 36, constraint: "on" }
+    GHI["<img src='../../icons/sun-wireless-outline.svg' width='18' height='18'/><br/>Global horizontal irradiance (GHI)"]
+    DII["<img src='../../icons/sun-angle-outline.svg' width='18' height='18'/><br/>Direct inclined irradiance (DII)"]
+    SKY["<img src='../../icons/weather-partly-cloudy.svg' width='18' height='18'/><br/>Sky-diffuse inclined irradiance"]
+    GRI["<img src='../../icons/noun_global_horizontal_irradiance_new.svg' width='18' height='18'/><br/>Ground-reflected diffuse (GRI)"]
+    GII["<img src='../../icons/sun-wireless-outline.svg' width='18' height='18'/><br/>Global in-plane irradiance (GII)"]
 
-    ALB@{ img: "/icons/noun-sun-525998_modified.svg", label: "Albedo (ρ)", pos: "b", h: 36, constraint: "on" }
-    GVF@{ img: "/icons/radius-outline.svg", label: "Ground view fraction (GVF)", pos: "b", h: 36, constraint: "on" }
-    GVF_EQ["GVF = (1 − cos(β)) / 2"]
-    GRI_EQ["GRI = ρ · GHI · GVF"]
+    ALB["<img src='../../icons/noun-sun-525998_modified.svg' width='18' height='18'/><br/>Albedo (ρ)"]
+    GVF["<img src='../../icons/radius-outline.svg' width='18' height='18'/><br/>Ground view fraction (GVF)"]
+    GVF_EQ["GVF = (1 - cos(β)) / 2"]
+    GRI_EQ["GRI = ρ * GHI * GVF"]
     GII_EQ["GII = DII + SKY + GRI"]
 
     GVF --> GVF_EQ --> GRI_EQ

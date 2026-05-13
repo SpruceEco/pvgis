@@ -43,16 +43,16 @@ both of which are derived from the _timestamp_ of interest.
 ```mermaid
 %%{init: {"themeCSS": ".label, .nodeLabel, .edgeLabel, .label text, .nodeLabel text, .edgeLabel text, text, tspan, foreignObject, foreignObject div, foreignObject span { fill: #000 !important; color: #000 !important; } .edgePath .path, .flowchart-link, path.path, .path, .edge-thickness-normal, .edge-thickness-thick, .edge-pattern-solid, .edge-pattern-dotted, .edge-pattern-dashed { stroke: #000 !important; } marker path, .arrowheadPath, .arrowhead path, .marker { fill: #000 !important; stroke: #000 !important; }"}}%%
 flowchart RL
-    FY@{ img: "/icons/fractional-year.svg", label: "Fractional Year", pos: "b", h: 36, constraint: "on" } --> EOT
-    EOT@{ img: "/icons/noun-clock.svg", label: "Equation of Time", pos: "b", h: 36, constraint: "on" } --> TO
-    TO@{ img: "/icons/map-clock.svg", label: "Time Offset", pos: "b", h: 36, constraint: "on" } --> TST
-    TST@{ img: "/icons/solar-time.svg", label: "True Solar Time", pos: "b", h: 36, constraint: "on" } --> SHA
-    SD@{ img: "/icons/earth_to_sun_angle.svg", label: "Solar Declination", pos: "b", h: 36, constraint: "on" }
-    SZ@{ img: "/icons/solar-zenith.svg", label: "Solar Zenith", pos: "b", h: 36, constraint: "on" }
-    SA@{ img: "/icons/sun-angle-outline.svg", label: "Solar Altitude", pos: "b", h: 36, constraint: "on" }
-    SAZ@{ img: "/icons/sun-compass.svg", label: "Solar Azimuth", pos: "b", h: 36, constraint: "on" }
-    SI@{ img: "/icons/noun_global_horizontal_irradiance_new.svg", label: "Solar Incidence", pos: "b", h: 36, constraint: "on" }
-    SHA@{ img: "/icons/solar-hour-angle.svg", label: "Solar Hour Angle", pos: "b", h: 36, constraint: "on" }
+    FY["<img src='../../icons/fractional-year.svg' width='18' height='18'/><br/>Fractional Year"] --> EOT
+    EOT["<img src='../../icons/noun-clock.svg' width='18' height='18'/><br/>Equation of Time"] --> TO
+    TO["<img src='../../icons/map-clock.svg' width='18' height='18'/><br/>Time Offset"] --> TST
+    TST["<img src='../../icons/solar-time.svg' width='18' height='18'/><br/>True Solar Time"] --> SHA
+    SD["<img src='../../icons/earth_to_sun_angle.svg' width='18' height='18'/><br/>Solar Declination"]
+    SZ["<img src='../../icons/solar-zenith.svg' width='18' height='18'/><br/>Solar Zenith"]
+    SA["<img src='../../icons/sun-angle-outline.svg' width='18' height='18'/><br/>Solar Altitude"]
+    SAZ["<img src='../../icons/sun-compass.svg' width='18' height='18'/><br/>Solar Azimuth"]
+    SI["<img src='../../icons/noun_global_horizontal_irradiance_new.svg' width='18' height='18'/><br/>Solar Incidence"]
+    SHA["<img src='../../icons/solar-hour-angle.svg' width='18' height='18'/><br/>Solar Hour Angle"]
     FY --> SD
     SHA --> SZ
     SD --> SZ
