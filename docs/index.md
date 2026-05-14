@@ -20,10 +20,9 @@ the Photovoltaic Geographic Information System (PVGIS).
 [Photovoltaic Geographic Information System (PVGIS)][PVGIS] is an open [web application][PVGIS Web Application] of the :flag_eu: European Commission. It is developed and maintained in the [Joint Research Centre (JRC)][JRC] for over two decades by the Energy Efficiency and Renewables Unit (Ispra) of the Energy, Transport and Climate directorate.
 
 
-The content is designed to help you navigate through the features, capabilities, and detailed references for the PVGIS command line interface (CLI), its web application programming interface (web API), and its core API.[^web-api-note][^web-api-link]
+The content is designed to help you navigate through the features, capabilities, and detailed references for the PVGIS command line interface (CLI), its web application programming interface (web API), and its core API[^web-api-note][^web-api-link]. **==It applies only to version 6 and later==**. For documentation of version 5.3 and earlier, see the Joint Research Centre resources [here](https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en).
 
 [^web-api-note]: The _web_ API is not the same as the _core_ API. The former _consumes_ the latter to produce a FastAPI-based web API interface.
-
 [^web-api-link]: Visit https://photovoltaic-geographic-information-system.ec.europa.eu/api/ to explore PVGIS' web API interactive resources.
 
 ## Features & Capabilities
