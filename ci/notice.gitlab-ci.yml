@@ -1,11 +1,12 @@
 # Third-party license refresh (``NOTICE`` + ``third_party/``), optionally opening a bot merge request.
 #
-# Runs only on **push** pipelines to ``DEVELOPMENT_BRANCH`` (see GitLab CI/CD variables), **not** on
-# merge-request pipelines: for an MR whose **source** is ``development`` (e.g. into ``main``),
-# ``CI_COMMIT_REF_NAME`` is still ``development``, so an MR-only rule would wrongly run this job and
-# let the bot open an extra MR.
+# Runs only when **all** of the following hold:
 #
-# ``DEVELOPMENT_BRANCH`` is the integration branch (e.g. ``development``); it is not defined in this file.
+# - **Push** pipeline (not merge-request pipelines), so an MR with source ``development`` does not
+#   trigger the bot; see GitLab ``CI_PIPELINE_SOURCE``.
+# - Branch is ``DEVELOPMENT_BRANCH`` (GitLab CI/CD variable, e.g. ``development``).
+# - That push **changes ``pyproject.toml``** (dependency set); any other push to the branch skips
+#   this job so merges and doc-only work do not re-run the license automation.
 #
 # Merge-request target: ``THIRD_PARTY_LICENSES_MR_TARGET`` if set in CI/CD variables, otherwise
 # ``DEVELOPMENT_BRANCH`` (see ``ci/scripts/create_third_party_licenses_mr.py``).
@@ -35,6 +36,8 @@ third_party_licenses:
     - git lfs install
   rules:
     - if: $CI_COMMIT_REF_NAME == $DEVELOPMENT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+      changes:
+        - pyproject.toml
   script:
     - python -m venv .venv
     - .venv/bin/python -m pip install --upgrade pip
