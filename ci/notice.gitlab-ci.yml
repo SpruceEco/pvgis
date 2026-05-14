@@ -1,5 +1,10 @@
-# When ``CI_COMMIT_REF_NAME`` equals ``DEVELOPMENT_BRANCH`` (set in GitLab **Settings → CI/CD → Variables**):
-# update ``NOTICE`` and ``third_party/``, then open a merge request when they differ.
+# Third-party license refresh (``NOTICE`` + ``third_party/``), optionally opening a bot merge request.
+#
+# Runs only on **push** pipelines to ``DEVELOPMENT_BRANCH`` (see GitLab CI/CD variables), **not** on
+# merge-request pipelines: for an MR whose **source** is ``development`` (e.g. into ``main``),
+# ``CI_COMMIT_REF_NAME`` is still ``development``, so an MR-only rule would wrongly run this job and
+# let the bot open an extra MR.
+#
 # ``DEVELOPMENT_BRANCH`` is the integration branch (e.g. ``development``); it is not defined in this file.
 #
 # Merge-request target: ``THIRD_PARTY_LICENSES_MR_TARGET`` if set in CI/CD variables, otherwise
@@ -29,7 +34,7 @@ third_party_licenses:
     - rm -rf /var/lib/apt/lists/*
     - git lfs install
   rules:
-    - if: $CI_COMMIT_REF_NAME == $DEVELOPMENT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $DEVELOPMENT_BRANCH && $CI_PIPELINE_SOURCE == "push"
   script:
     - python -m venv .venv
     - .venv/bin/python -m pip install --upgrade pip
