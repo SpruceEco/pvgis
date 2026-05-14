@@ -4,1763 +4,2295 @@
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/annotated-doc.txt",
-    "name": "annotated-doc"
+    "name": "annotated-doc",
+    "version": "0.0.4"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/annotated-types.txt",
-    "name": "annotated-types"
+    "name": "annotated-types",
+    "version": "0.7.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/anyio.txt",
-    "name": "anyio"
+    "name": "anyio",
+    "version": "4.13.0"
+  },
+  {
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_spdx": "MIT",
+    "license_text_file": "third_party/licenses/argon2-cffi.txt",
+    "name": "argon2-cffi",
+    "version": "25.1.0"
+  },
+  {
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_spdx": "MIT",
+    "license_text_file": "third_party/licenses/argon2-cffi-bindings.txt",
+    "name": "argon2-cffi-bindings",
+    "version": "25.1.0"
+  },
+  {
+    "license": "Apache Software License",
+    "license_file": "LICENSE",
+    "license_spdx": "Apache-2.0",
+    "license_text_file": "third_party/licenses/arrow.txt",
+    "name": "arrow",
+    "version": "1.4.0"
+  },
+  {
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_spdx": "MIT",
+    "license_text_file": "third_party/licenses/ast_serialize.txt",
+    "name": "ast_serialize",
+    "version": "0.3.0"
   },
   {
     "license": "LGPL-2.1-or-later",
     "license_file": "LICENSE",
     "license_spdx": "LGPL-2.1-or-later",
     "license_text_file": "third_party/licenses/astroid.txt",
-    "name": "astroid"
+    "name": "astroid",
+    "version": "4.0.4"
   },
   {
     "license": "Apache 2.0",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/asttokens.txt",
-    "name": "asttokens"
+    "name": "asttokens",
+    "version": "2.4.1"
+  },
+  {
+    "license": "MIT License",
+    "license_file": "LICENSE",
+    "license_spdx": "MIT",
+    "license_text_file": "third_party/licenses/async-lru.txt",
+    "name": "async-lru",
+    "version": "2.3.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/attrs.txt",
-    "name": "attrs"
+    "name": "attrs",
+    "version": "26.1.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/babel.txt",
-    "name": "babel"
+    "name": "babel",
+    "version": "2.18.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/backports.tarfile.txt",
-    "name": "backports.tarfile"
+    "name": "backports.tarfile",
+    "version": "1.2.0"
   },
   {
     "license": "PSF-2.0",
     "license_file": "LICENSE.txt",
     "license_spdx": "PSF-2.0",
     "license_text_file": "third_party/licenses/backports.zstd.txt",
-    "name": "backports.zstd"
+    "name": "backports.zstd",
+    "version": "1.5.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.md",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/backrefs.txt",
-    "name": "backrefs"
+    "name": "backrefs",
+    "version": "7.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/beautifulsoup4.txt",
-    "name": "beautifulsoup4"
+    "name": "beautifulsoup4",
+    "version": "4.14.3"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/black.txt",
-    "name": "black"
+    "name": "black",
+    "version": "26.3.1"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/bleach.txt",
-    "name": "bleach"
+    "name": "bleach",
+    "version": "6.3.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/bokeh.txt",
-    "name": "bokeh"
+    "name": "bokeh",
+    "version": "3.9.0"
   },
   {
     "license": "Simplified BSD",
     "license_file": "LICENSE",
     "license_spdx": "BSD-2-Clause",
     "license_text_file": "third_party/licenses/bottleneck.txt",
-    "name": "Bottleneck"
+    "name": "Bottleneck",
+    "version": "1.6.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/cachetools.txt",
-    "name": "cachetools"
+    "name": "cachetools",
+    "version": "7.1.1"
   },
   {
     "license": "Mozilla Public License 2.0 (MPL 2.0)",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/certifi.txt",
-    "name": "certifi"
+    "name": "certifi",
+    "version": "2026.4.22"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/cffi.txt",
-    "name": "cffi"
+    "name": "cffi",
+    "version": "2.0.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/cfgv.txt",
-    "name": "cfgv"
+    "name": "cfgv",
+    "version": "3.5.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/charset-normalizer.txt",
-    "name": "charset-normalizer"
+    "name": "charset-normalizer",
+    "version": "3.4.7"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.rst",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/click.txt",
-    "name": "click"
+    "name": "click",
+    "version": "8.1.7"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/cloudpickle.txt",
-    "name": "cloudpickle"
+    "name": "cloudpickle",
+    "version": "3.1.2"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/colorama.txt",
-    "name": "colorama"
+    "name": "colorama",
+    "version": "0.4.6"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/comm.txt",
-    "name": "comm"
+    "name": "comm",
+    "version": "0.2.3"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/compress-pickle.txt",
-    "name": "compress-pickle"
+    "name": "compress-pickle",
+    "version": "2.1.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/contourpy.txt",
-    "name": "contourpy"
+    "name": "contourpy",
+    "version": "1.3.3"
   },
   {
     "license": "Apache-2.0",
     "license_file": "LICENSE.txt",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/coverage.txt",
-    "name": "coverage"
+    "name": "coverage",
+    "version": "7.14.0"
   },
   {
     "license": "GNU Lesser General Public License v2 or later (LGPLv2+)",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/crc32c.txt",
-    "name": "crc32c"
+    "name": "crc32c",
+    "version": "2.8"
   },
   {
     "license": "Apache-2.0 OR BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/cryptography.txt",
-    "name": "cryptography"
+    "name": "cryptography",
+    "version": "48.0.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/csscompressor.txt",
-    "name": "csscompressor"
+    "name": "csscompressor",
+    "version": "0.9.5"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/cycler.txt",
-    "name": "cycler"
+    "name": "cycler",
+    "version": "0.12.1"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/dask.txt",
-    "name": "dask"
+    "name": "dask",
+    "version": "2026.3.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/debugpy.txt",
-    "name": "debugpy"
+    "name": "debugpy",
+    "version": "1.8.20"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/decorator.txt",
-    "name": "decorator"
+    "name": "decorator",
+    "version": "5.2.1"
   },
   {
     "license": "Python Software Foundation License",
     "license_file": "LICENSE",
     "license_spdx": "PSF-2.0",
     "license_text_file": "third_party/licenses/defusedxml.txt",
-    "name": "defusedxml"
+    "name": "defusedxml",
+    "version": "0.7.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/devtools.txt",
-    "name": "devtools"
+    "name": "devtools",
+    "version": "0.12.2"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/diagrams.txt",
-    "name": "diagrams"
+    "name": "diagrams",
+    "version": "0.25.1"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/dill.txt",
-    "name": "dill"
+    "name": "dill",
+    "version": "0.4.1"
   },
   {
     "license": "Python Software Foundation License",
     "license_file": "LICENSE.txt",
     "license_spdx": "PSF-2.0",
     "license_text_file": "third_party/licenses/distlib.txt",
-    "name": "distlib"
+    "name": "distlib",
+    "version": "0.4.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/distributed.txt",
-    "name": "distributed"
+    "name": "distributed",
+    "version": "2026.3.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/donfig.txt",
-    "name": "donfig"
+    "name": "donfig",
+    "version": "0.8.1.post1"
   },
   {
     "license": "Python Software Foundation License",
     "license_file": "COPYING",
     "license_spdx": "PSF-2.0",
     "license_text_file": "third_party/licenses/editorconfig.txt",
-    "name": "EditorConfig"
+    "name": "EditorConfig",
+    "version": "0.17.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/ephem.txt",
-    "name": "ephem"
+    "name": "ephem",
+    "version": "4.2.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENCE.python",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/et_xmlfile.txt",
-    "name": "et_xmlfile"
+    "name": "et_xmlfile",
+    "version": "2.0.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/execnet.txt",
-    "name": "execnet"
+    "name": "execnet",
+    "version": "2.1.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/executing.txt",
-    "name": "executing"
+    "name": "executing",
+    "version": "2.2.1"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/fastjsonschema.txt",
-    "name": "fastjsonschema"
+    "name": "fastjsonschema",
+    "version": "2.21.2"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/filelock.txt",
-    "name": "filelock"
+    "name": "filelock",
+    "version": "3.29.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/flake8.txt",
-    "name": "flake8"
+    "name": "flake8",
+    "version": "7.3.0"
   },
   {
     "license": "Apache Software License",
     "license_file": "https://raw.githubusercontent.com/google/flatbuffers/master/LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/flatbuffers.txt",
-    "name": "flatbuffers"
+    "name": "flatbuffers",
+    "version": "25.12.19"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/fonttools.txt",
-    "name": "fonttools"
+    "name": "fonttools",
+    "version": "4.63.0"
+  },
+  {
+    "license": "Mozilla Public License 2.0 (MPL 2.0)",
+    "license_file": "LICENSE",
+    "license_spdx": "NOASSERTION",
+    "license_text_file": "third_party/licenses/fqdn.txt",
+    "name": "fqdn",
+    "version": "1.5.1"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/fsspec.txt",
-    "name": "fsspec"
+    "name": "fsspec",
+    "version": "2026.4.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/geopandas.txt",
-    "name": "geopandas"
+    "name": "geopandas",
+    "version": "1.1.3"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/ghp-import.txt",
-    "name": "ghp-import"
+    "name": "ghp-import",
+    "version": "2.1.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/gitdb.txt",
-    "name": "gitdb"
+    "name": "gitdb",
+    "version": "4.0.12"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/gitpython.txt",
-    "name": "GitPython"
+    "name": "GitPython",
+    "version": "3.1.50"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/graphviz.txt",
-    "name": "graphviz"
+    "name": "graphviz",
+    "version": "0.20.3"
   },
   {
     "license": "ISC",
     "license_file": "LICENSE",
     "license_spdx": "ISC",
     "license_text_file": "third_party/licenses/griffelib.txt",
-    "name": "griffelib"
+    "name": "griffelib",
+    "version": "2.0.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/h11.txt",
-    "name": "h11"
+    "name": "h11",
+    "version": "0.16.0"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/h3.txt",
-    "name": "h3"
+    "name": "h3",
+    "version": "4.4.2"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/h5netcdf.txt",
-    "name": "h5netcdf"
+    "name": "h5netcdf",
+    "version": "1.8.1"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/h5py.txt",
-    "name": "h5py"
+    "name": "h5py",
+    "version": "3.16.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/hatch.txt",
-    "name": "hatch"
+    "name": "hatch",
+    "version": "1.16.5"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/hatchling.txt",
-    "name": "hatchling"
+    "name": "hatchling",
+    "version": "1.29.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/htmlmin2.txt",
-    "name": "htmlmin2"
+    "name": "htmlmin2",
+    "version": "0.1.13"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.md",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/httpcore.txt",
-    "name": "httpcore"
+    "name": "httpcore",
+    "version": "1.0.9"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.md",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/httpx.txt",
-    "name": "httpx"
+    "name": "httpx",
+    "version": "0.28.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/hyperlink.txt",
-    "name": "hyperlink"
+    "name": "hyperlink",
+    "version": "21.0.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/identify.txt",
-    "name": "identify"
+    "name": "identify",
+    "version": "2.6.19"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.md",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/idna.txt",
-    "name": "idna"
+    "name": "idna",
+    "version": "3.15"
   },
   {
     "license": "Apache-2.0",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/importlib_metadata.txt",
-    "name": "importlib_metadata"
+    "name": "importlib_metadata",
+    "version": "9.0.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/iniconfig.txt",
-    "name": "iniconfig"
+    "name": "iniconfig",
+    "version": "2.3.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/ipykernel.txt",
-    "name": "ipykernel"
+    "name": "ipykernel",
+    "version": "7.2.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "COPYING.rst",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/ipython.txt",
-    "name": "ipython"
+    "name": "ipython",
+    "version": "9.13.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/ipython_pygments_lexers.txt",
-    "name": "ipython_pygments_lexers"
+    "name": "ipython_pygments_lexers",
+    "version": "1.1.1"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/ipywidgets.txt",
+    "name": "ipywidgets",
+    "version": "8.1.8"
+  },
+  {
+    "license": "ISC License (ISCL)",
+    "license_file": "LICENSE",
+    "license_spdx": "ISC",
+    "license_text_file": "third_party/licenses/isoduration.txt",
+    "name": "isoduration",
+    "version": "20.11.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/isort.txt",
-    "name": "isort"
+    "name": "isort",
+    "version": "8.0.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jaraco.classes.txt",
-    "name": "jaraco.classes"
+    "name": "jaraco.classes",
+    "version": "3.4.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jaraco.context.txt",
-    "name": "jaraco.context"
+    "name": "jaraco.context",
+    "version": "6.1.2"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jaraco.functools.txt",
-    "name": "jaraco.functools"
+    "name": "jaraco.functools",
+    "version": "4.4.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jedi.txt",
-    "name": "jedi"
+    "name": "jedi",
+    "version": "0.20.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jeepney.txt",
-    "name": "jeepney"
+    "name": "jeepney",
+    "version": "0.9.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/jinja2.txt",
-    "name": "Jinja2"
+    "name": "Jinja2",
+    "version": "3.1.6"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jplephem.txt",
-    "name": "jplephem"
+    "name": "jplephem",
+    "version": "2.24"
   },
   {
     "license": "MIT",
     "license_file": "https://raw.githubusercontent.com/beautifier/js-beautify/main/LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jsbeautifier.txt",
-    "name": "jsbeautifier"
+    "name": "jsbeautifier",
+    "version": "1.15.4"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jsmin.txt",
-    "name": "jsmin"
+    "name": "jsmin",
+    "version": "3.0.1"
+  },
+  {
+    "license": "Apache Software License",
+    "license_file": "LICENSE",
+    "license_spdx": "Apache-2.0",
+    "license_text_file": "third_party/licenses/json5.txt",
+    "name": "json5",
+    "version": "0.14.0"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE.txt",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jsonpointer.txt",
+    "name": "jsonpointer",
+    "version": "3.1.1"
   },
   {
     "license": "MIT",
     "license_file": "COPYING",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jsonschema.txt",
-    "name": "jsonschema"
+    "name": "jsonschema",
+    "version": "4.26.0"
   },
   {
     "license": "MIT",
     "license_file": "COPYING",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jsonschema-specifications.txt",
-    "name": "jsonschema-specifications"
+    "name": "jsonschema-specifications",
+    "version": "2025.9.1"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jupyter.txt",
+    "name": "jupyter",
+    "version": "1.1.1"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jupyter-console.txt",
+    "name": "jupyter-console",
+    "version": "6.6.3"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jupyter-events.txt",
+    "name": "jupyter-events",
+    "version": "0.12.1"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jupyter-lsp.txt",
+    "name": "jupyter-lsp",
+    "version": "2.3.1"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/jupyter_client.txt",
-    "name": "jupyter_client"
+    "name": "jupyter_client",
+    "version": "8.8.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/jupyter_core.txt",
-    "name": "jupyter_core"
+    "name": "jupyter_core",
+    "version": "5.9.1"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jupyter_server.txt",
+    "name": "jupyter_server",
+    "version": "2.18.2"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jupyter_server_terminals.txt",
+    "name": "jupyter_server_terminals",
+    "version": "0.5.4"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jupyterlab.txt",
+    "name": "jupyterlab",
+    "version": "4.5.7"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/jupyterlab_pygments.txt",
-    "name": "jupyterlab_pygments"
+    "name": "jupyterlab_pygments",
+    "version": "0.3.0"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jupyterlab_server.txt",
+    "name": "jupyterlab_server",
+    "version": "2.28.0"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/jupyterlab_widgets.txt",
+    "name": "jupyterlab_widgets",
+    "version": "3.0.16"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/jupytext.txt",
-    "name": "jupytext"
+    "name": "jupytext",
+    "version": "1.19.2"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/keyring.txt",
-    "name": "keyring"
+    "name": "keyring",
+    "version": "25.7.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/kiwisolver.txt",
-    "name": "kiwisolver"
+    "name": "kiwisolver",
+    "version": "1.5.0"
+  },
+  {
+    "license": "MIT License",
+    "license_file": "LICENSE",
+    "license_spdx": "MIT",
+    "license_text_file": "third_party/licenses/lark.txt",
+    "name": "lark",
+    "version": "1.3.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.rst",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/latexcodec.txt",
-    "name": "latexcodec"
+    "name": "latexcodec",
+    "version": "3.0.1"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/librt.txt",
-    "name": "librt"
+    "name": "librt",
+    "version": "0.11.0"
   },
   {
     "license": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/llvmlite.txt",
-    "name": "llvmlite"
+    "name": "llvmlite",
+    "version": "0.47.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/locket.txt",
-    "name": "locket"
+    "name": "locket",
+    "version": "1.0.0"
   },
   {
     "license": "MIT License",
     "license_file": "https://raw.githubusercontent.com/Delgan/loguru/master/LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/loguru.txt",
-    "name": "loguru"
+    "name": "loguru",
+    "version": "0.7.3"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/lxml.txt",
-    "name": "lxml"
+    "name": "lxml",
+    "version": "6.1.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/lz4.txt",
-    "name": "lz4"
+    "name": "lz4",
+    "version": "4.4.5"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.md",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/markdown.txt",
-    "name": "Markdown"
+    "name": "Markdown",
+    "version": "3.10.2"
   },
   {
     "license": "ISC",
     "license_file": "LICENSE",
     "license_spdx": "ISC",
     "license_text_file": "third_party/licenses/markdown-exec.txt",
-    "name": "markdown-exec"
+    "name": "markdown-exec",
+    "version": "1.12.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/markdown-it-py.txt",
-    "name": "markdown-it-py"
+    "name": "markdown-it-py",
+    "version": "4.2.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/markupsafe.txt",
-    "name": "MarkupSafe"
+    "name": "MarkupSafe",
+    "version": "3.0.3"
   },
   {
     "license": "Python Software Foundation License",
     "license_file": "LICENSE",
     "license_spdx": "PSF-2.0",
     "license_text_file": "third_party/licenses/matplotlib.txt",
-    "name": "matplotlib"
+    "name": "matplotlib",
+    "version": "3.10.9"
   },
   {
-    "license": "UNKNOWN",
+    "license": "BSD-3-Clause",
     "license_file": "LICENSE",
-    "license_spdx": "NOASSERTION",
+    "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/matplotlib-inline.txt",
-    "name": "matplotlib-inline"
+    "name": "matplotlib-inline",
+    "version": "0.2.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mccabe.txt",
-    "name": "mccabe"
+    "name": "mccabe",
+    "version": "0.7.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mdit-py-plugins.txt",
-    "name": "mdit-py-plugins"
+    "name": "mdit-py-plugins",
+    "version": "0.6.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mdurl.txt",
-    "name": "mdurl"
+    "name": "mdurl",
+    "version": "0.1.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mergedeep.txt",
-    "name": "mergedeep"
+    "name": "mergedeep",
+    "version": "1.3.4"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/mistune.txt",
-    "name": "mistune"
+    "name": "mistune",
+    "version": "3.2.1"
   },
   {
     "license": "BSD-2-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-2-Clause",
     "license_text_file": "third_party/licenses/mkdocs.txt",
-    "name": "mkdocs"
+    "name": "mkdocs",
+    "version": "1.6.1"
   },
   {
     "license": "ISC",
     "license_file": "LICENSE",
     "license_spdx": "ISC",
     "license_text_file": "third_party/licenses/mkdocs-autorefs.txt",
-    "name": "mkdocs-autorefs"
+    "name": "mkdocs-autorefs",
+    "version": "1.4.4"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-badges.txt",
-    "name": "mkdocs-badges"
+    "name": "mkdocs-badges",
+    "version": "0.5.2"
   },
   {
     "license": "BSD-3-Clause-LBNL",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/mkdocs-bibtex.txt",
-    "name": "mkdocs-bibtex"
+    "name": "mkdocs-bibtex",
+    "version": "4.4.0"
   },
   {
     "license": "ISC",
     "license_file": "LICENSE",
     "license_spdx": "ISC",
     "license_text_file": "third_party/licenses/mkdocs-coverage.txt",
-    "name": "mkdocs-coverage"
+    "name": "mkdocs-coverage",
+    "version": "2.0.0"
   },
   {
     "license": "Apache",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/mkdocs-exclude.txt",
-    "name": "mkdocs-exclude"
+    "name": "mkdocs-exclude",
+    "version": "1.0.2"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.md",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-get-deps.txt",
-    "name": "mkdocs-get-deps"
+    "name": "mkdocs-get-deps",
+    "version": "0.2.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-git-revision-date-localized-plugin.txt",
-    "name": "mkdocs-git-revision-date-localized-plugin"
+    "name": "mkdocs-git-revision-date-localized-plugin",
+    "version": "1.5.2"
   },
   {
     "license": "Apache-2.0",
     "license_file": "LICENSE.txt",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/mkdocs-jupyter.txt",
-    "name": "mkdocs-jupyter"
+    "name": "mkdocs-jupyter",
+    "version": "0.26.3"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-material.txt",
-    "name": "mkdocs-material"
+    "name": "mkdocs-material",
+    "version": "9.7.6"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.md",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-material-extensions.txt",
-    "name": "mkdocs-material-extensions"
+    "name": "mkdocs-material-extensions",
+    "version": "1.3.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-mermaid2-plugin.txt",
-    "name": "mkdocs-mermaid2-plugin"
+    "name": "mkdocs-mermaid2-plugin",
+    "version": "1.2.3"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-minify-plugin.txt",
-    "name": "mkdocs-minify-plugin"
+    "name": "mkdocs-minify-plugin",
+    "version": "0.8.0"
   },
   {
     "license": "MIT License",
     "license_file": "https://raw.githubusercontent.com/tombreit/mkdocs-pagetree-plugin/main/LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-pagetree-plugin.txt",
-    "name": "mkdocs-pagetree-plugin"
+    "name": "mkdocs-pagetree-plugin",
+    "version": "0.0.17"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-pdf.txt",
-    "name": "mkdocs-pdf"
+    "name": "mkdocs-pdf",
+    "version": "0.1.2"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.md",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-section-index.txt",
-    "name": "mkdocs-section-index"
+    "name": "mkdocs-section-index",
+    "version": "0.3.12"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mkdocs-table-reader-plugin.txt",
-    "name": "mkdocs-table-reader-plugin"
+    "name": "mkdocs-table-reader-plugin",
+    "version": "3.1.0"
   },
   {
     "license": "ISC",
     "license_file": "LICENSE",
     "license_spdx": "ISC",
     "license_text_file": "third_party/licenses/mkdocstrings.txt",
-    "name": "mkdocstrings"
+    "name": "mkdocstrings",
+    "version": "1.0.4"
   },
   {
     "license": "ISC",
     "license_file": "LICENSE",
     "license_spdx": "ISC",
     "license_text_file": "third_party/licenses/mkdocstrings-python.txt",
-    "name": "mkdocstrings-python"
+    "name": "mkdocstrings-python",
+    "version": "2.0.3"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/more-itertools.txt",
-    "name": "more-itertools"
+    "name": "more-itertools",
+    "version": "11.0.2"
   },
   {
     "license": "Apache-2.0",
     "license_file": "COPYING",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/msgpack.txt",
-    "name": "msgpack"
+    "name": "msgpack",
+    "version": "1.1.2"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mypy.txt",
-    "name": "mypy"
+    "name": "mypy",
+    "version": "2.1.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/mypy_extensions.txt",
-    "name": "mypy_extensions"
+    "name": "mypy_extensions",
+    "version": "1.1.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.md",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/narwhals.txt",
-    "name": "narwhals"
+    "name": "narwhals",
+    "version": "2.21.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/nbclient.txt",
-    "name": "nbclient"
+    "name": "nbclient",
+    "version": "0.10.4"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/nbconvert.txt",
-    "name": "nbconvert"
+    "name": "nbconvert",
+    "version": "7.17.1"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/nbformat.txt",
-    "name": "nbformat"
+    "name": "nbformat",
+    "version": "5.10.4"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/nest-asyncio.txt",
-    "name": "nest-asyncio"
+    "name": "nest-asyncio",
+    "version": "1.6.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/nodeenv.txt",
-    "name": "nodeenv"
+    "name": "nodeenv",
+    "version": "1.10.0"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/notebook.txt",
+    "name": "notebook",
+    "version": "7.5.6"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/notebook_shim.txt",
+    "name": "notebook_shim",
+    "version": "0.2.4"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/numba.txt",
-    "name": "numba"
+    "name": "numba",
+    "version": "0.65.1"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/numcodecs.txt",
-    "name": "numcodecs"
+    "name": "numcodecs",
+    "version": "0.16.5"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/numpy.txt",
-    "name": "numpy"
+    "name": "numpy",
+    "version": "2.3.5"
   },
   {
     "license": "MIT License",
     "license_file": "LICENCE.rst",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/openpyxl.txt",
-    "name": "openpyxl"
+    "name": "openpyxl",
+    "version": "3.1.5"
   },
   {
     "license": "MPL-2.0 AND (Apache-2.0 OR MIT)",
     "license_file": "LICENSE-APACHE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/orjson.txt",
-    "name": "orjson"
+    "name": "orjson",
+    "version": "3.11.9"
+  },
+  {
+    "license": "Apache License, Version 2.0",
+    "license_file": "LICENSE",
+    "license_spdx": "NOASSERTION",
+    "license_text_file": "third_party/licenses/overrides.txt",
+    "name": "overrides",
+    "version": "7.7.0"
   },
   {
     "license": "Apache-2.0 OR BSD-2-Clause",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/packaging.txt",
-    "name": "packaging"
+    "name": "packaging",
+    "version": "26.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/paginate.txt",
-    "name": "paginate"
+    "name": "paginate",
+    "version": "0.5.7"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/pandas.txt",
-    "name": "pandas"
+    "name": "pandas",
+    "version": "3.0.3"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/pandocfilters.txt",
-    "name": "pandocfilters"
+    "name": "pandocfilters",
+    "version": "1.5.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/parso.txt",
-    "name": "parso"
+    "name": "parso",
+    "version": "0.8.7"
   },
   {
     "license": "BSD",
     "license_file": "LICENSE.txt",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/partd.txt",
-    "name": "partd"
+    "name": "partd",
+    "version": "1.4.2"
   },
   {
     "license": "Mozilla Public License 2.0 (MPL 2.0)",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/pathspec.txt",
-    "name": "pathspec"
+    "name": "pathspec",
+    "version": "1.1.1"
   },
   {
     "license": "ISC License (ISCL)",
     "license_file": "LICENSE",
     "license_spdx": "ISC",
     "license_text_file": "third_party/licenses/pexpect.txt",
-    "name": "pexpect"
+    "name": "pexpect",
+    "version": "4.9.0"
   },
   {
     "license": "MIT-CMU",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/pillow.txt",
-    "name": "pillow"
+    "name": "pillow",
+    "version": "12.2.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pipdeptree.txt",
-    "name": "pipdeptree"
+    "name": "pipdeptree",
+    "version": "2.35.2"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/platformdirs.txt",
-    "name": "platformdirs"
+    "name": "platformdirs",
+    "version": "4.9.6"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pluggy.txt",
-    "name": "pluggy"
+    "name": "pluggy",
+    "version": "1.6.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/polars.txt",
-    "name": "polars"
+    "name": "polars",
+    "version": "1.40.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/polars-runtime-32.txt",
-    "name": "polars-runtime-32"
+    "name": "polars-runtime-32",
+    "version": "1.40.1"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pre_commit.txt",
-    "name": "pre_commit"
+    "name": "pre_commit",
+    "version": "4.6.0"
+  },
+  {
+    "license": "Apache-2.0 AND BSD-2-Clause",
+    "license_file": "LICENSE",
+    "license_spdx": "NOASSERTION",
+    "license_text_file": "third_party/licenses/prometheus_client.txt",
+    "name": "prometheus_client",
+    "version": "0.25.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/prompt_toolkit.txt",
-    "name": "prompt_toolkit"
+    "name": "prompt_toolkit",
+    "version": "3.0.52"
   },
   {
     "license": "BSD-2-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-2-Clause",
     "license_text_file": "third_party/licenses/properdocs.txt",
-    "name": "properdocs"
+    "name": "properdocs",
+    "version": "1.6.7"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/psutil.txt",
-    "name": "psutil"
+    "name": "psutil",
+    "version": "7.2.2"
   },
   {
     "license": "ISC License (ISCL)",
     "license_file": "LICENSE",
     "license_spdx": "ISC",
     "license_text_file": "third_party/licenses/ptyprocess.txt",
-    "name": "ptyprocess"
+    "name": "ptyprocess",
+    "version": "0.7.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pure_eval.txt",
-    "name": "pure_eval"
+    "name": "pure_eval",
+    "version": "0.2.3"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/pvlib.txt",
-    "name": "pvlib"
+    "name": "pvlib",
+    "version": "0.15.1"
   },
   {
     "license": "Apache-2.0",
     "license_file": "LICENSE.txt",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/pyarrow.txt",
-    "name": "pyarrow"
+    "name": "pyarrow",
+    "version": "24.0.0"
   },
   {
     "license": "MIT",
     "license_file": "COPYING",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pybtex.txt",
-    "name": "pybtex"
+    "name": "pybtex",
+    "version": "0.26.1"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pycodestyle.txt",
-    "name": "pycodestyle"
+    "name": "pycodestyle",
+    "version": "2.14.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/pycparser.txt",
-    "name": "pycparser"
+    "name": "pycparser",
+    "version": "3.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pydantic.txt",
-    "name": "pydantic"
+    "name": "pydantic",
+    "version": "2.12.5"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "https://pypi.org/project/pydantic-numpy/",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/pydantic-numpy.txt",
-    "name": "pydantic-numpy"
+    "name": "pydantic-numpy",
+    "version": "9.0.1"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pydantic-settings.txt",
-    "name": "pydantic-settings"
+    "name": "pydantic-settings",
+    "version": "2.14.1"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pydantic_core.txt",
-    "name": "pydantic_core"
+    "name": "pydantic_core",
+    "version": "2.41.5"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pyflakes.txt",
-    "name": "pyflakes"
+    "name": "pyflakes",
+    "version": "3.4.0"
   },
   {
     "license": "BSD-2-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-2-Clause",
     "license_text_file": "third_party/licenses/pygments.txt",
-    "name": "Pygments"
+    "name": "Pygments",
+    "version": "2.20.0"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/pygments-ansi-color.txt",
-    "name": "pygments-ansi-color"
+    "name": "pygments-ansi-color",
+    "version": "0.3.0"
   },
   {
     "license": "GPL-2.0-or-later",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/pylint.txt",
-    "name": "pylint"
+    "name": "pylint",
+    "version": "4.0.5"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.md",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pymdown-extensions.txt",
-    "name": "pymdown-extensions"
+    "name": "pymdown-extensions",
+    "version": "10.21.3"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pyogrio.txt",
-    "name": "pyogrio"
+    "name": "pyogrio",
+    "version": "0.12.1"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pypandoc.txt",
-    "name": "pypandoc"
+    "name": "pypandoc",
+    "version": "1.17"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pyparsing.txt",
-    "name": "pyparsing"
+    "name": "pyparsing",
+    "version": "3.3.2"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pyproj.txt",
-    "name": "pyproj"
+    "name": "pyproj",
+    "version": "3.7.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pyproject_hooks.txt",
-    "name": "pyproject_hooks"
+    "name": "pyproject_hooks",
+    "version": "1.2.0"
   },
   {
     "license": "GNU General Public License (GPL)",
     "license_file": "COPYING",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/pysolar.txt",
-    "name": "pysolar"
+    "name": "pysolar",
+    "version": "0.13"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pytest.txt",
-    "name": "pytest"
+    "name": "pytest",
+    "version": "9.0.3"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pytest-cov.txt",
-    "name": "pytest-cov"
+    "name": "pytest-cov",
+    "version": "7.1.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pytest-xdist.txt",
-    "name": "pytest-xdist"
+    "name": "pytest-xdist",
+    "version": "3.8.0"
   },
   {
     "license": "Apache Software License; BSD License",
     "license_file": "LICENSE",
-    "license_spdx": "NOASSERTION",
+    "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/python-dateutil.txt",
-    "name": "python-dateutil"
+    "name": "python-dateutil",
+    "version": "2.9.0.post0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/python-discovery.txt",
-    "name": "python-discovery"
+    "name": "python-discovery",
+    "version": "1.3.1"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/python-dotenv.txt",
-    "name": "python-dotenv"
+    "name": "python-dotenv",
+    "version": "1.2.2"
+  },
+  {
+    "license": "BSD-2-Clause",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-2-Clause",
+    "license_text_file": "third_party/licenses/python-json-logger.txt",
+    "name": "python-json-logger",
+    "version": "4.1.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pytokens.txt",
-    "name": "pytokens"
+    "name": "pytokens",
+    "version": "0.4.1"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pytz.txt",
-    "name": "pytz"
+    "name": "pytz",
+    "version": "2026.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pyyaml.txt",
-    "name": "PyYAML"
+    "name": "PyYAML",
+    "version": "6.0.3"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/pyyaml_env_tag.txt",
-    "name": "pyyaml_env_tag"
+    "name": "pyyaml_env_tag",
+    "version": "1.1"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.md",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/pyzmq.txt",
-    "name": "pyzmq"
+    "name": "pyzmq",
+    "version": "27.1.0"
   },
   {
     "license": "BSD License; Other/Proprietary License",
     "license_file": "LICENSE",
-    "license_spdx": "NOASSERTION",
+    "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/qrcode.txt",
-    "name": "qrcode"
+    "name": "qrcode",
+    "version": "8.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENCE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/readchar.txt",
-    "name": "readchar"
+    "name": "readchar",
+    "version": "4.2.2"
   },
   {
     "license": "MIT",
     "license_file": "COPYING",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/referencing.txt",
-    "name": "referencing"
+    "name": "referencing",
+    "version": "0.37.0"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/requests.txt",
-    "name": "requests"
+    "name": "requests",
+    "version": "2.34.1"
   },
   {
     "license": "Apache 2.0",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/responses.txt",
-    "name": "responses"
+    "name": "responses",
+    "version": "0.26.0"
+  },
+  {
+    "license": "MIT License",
+    "license_file": "LICENSE",
+    "license_spdx": "MIT",
+    "license_text_file": "third_party/licenses/rfc3339-validator.txt",
+    "name": "rfc3339-validator",
+    "version": "0.1.4"
+  },
+  {
+    "license": "MIT License",
+    "license_file": "LICENSE",
+    "license_spdx": "MIT",
+    "license_text_file": "third_party/licenses/rfc3986-validator.txt",
+    "name": "rfc3986-validator",
+    "version": "0.1.1"
+  },
+  {
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_spdx": "MIT",
+    "license_text_file": "third_party/licenses/rfc3987-syntax.txt",
+    "name": "rfc3987-syntax",
+    "version": "1.1.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/rich.txt",
-    "name": "rich"
+    "name": "rich",
+    "version": "15.0.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/richuru.txt",
-    "name": "richuru"
+    "name": "richuru",
+    "version": "0.1.1"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/rpds-py.txt",
-    "name": "rpds-py"
+    "name": "rpds-py",
+    "version": "0.30.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/ruamel.yaml.txt",
-    "name": "ruamel.yaml"
+    "name": "ruamel.yaml",
+    "version": "0.18.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/ruamel.yaml.clib.txt",
-    "name": "ruamel.yaml.clib"
+    "name": "ruamel.yaml.clib",
+    "version": "0.2.15"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/ruff.txt",
-    "name": "ruff"
+    "name": "ruff",
+    "version": "0.15.12"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/scipy.txt",
-    "name": "scipy"
+    "name": "scipy",
+    "version": "1.17.1"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.md",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/seaborn.txt",
-    "name": "seaborn"
+    "name": "seaborn",
+    "version": "0.13.2"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/secretstorage.txt",
-    "name": "SecretStorage"
+    "name": "SecretStorage",
+    "version": "3.5.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/semver.txt",
-    "name": "semver"
+    "name": "semver",
+    "version": "3.0.4"
+  },
+  {
+    "license": "BSD-3-Clause",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/send2trash.txt",
+    "name": "Send2Trash",
+    "version": "2.1.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/sgp4.txt",
-    "name": "sgp4"
+    "name": "sgp4",
+    "version": "2.25"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/shapely.txt",
-    "name": "shapely"
+    "name": "shapely",
+    "version": "2.1.2"
   },
   {
     "license": "ISC License (ISCL)",
     "license_file": "LICENSE",
     "license_spdx": "ISC",
     "license_text_file": "third_party/licenses/shellingham.txt",
-    "name": "shellingham"
+    "name": "shellingham",
+    "version": "1.5.4"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/six.txt",
-    "name": "six"
+    "name": "six",
+    "version": "1.17.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/skyfield.txt",
-    "name": "skyfield"
+    "name": "skyfield",
+    "version": "1.54"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/smmap.txt",
-    "name": "smmap"
+    "name": "smmap",
+    "version": "5.0.3"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/sortedcontainers.txt",
-    "name": "sortedcontainers"
+    "name": "sortedcontainers",
+    "version": "2.4.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.md",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/soupsieve.txt",
-    "name": "soupsieve"
+    "name": "soupsieve",
+    "version": "2.8.3"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/sparklines.txt",
-    "name": "sparklines"
+    "name": "sparklines",
+    "version": "0.7.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/stack-data.txt",
-    "name": "stack-data"
+    "name": "stack-data",
+    "version": "0.6.3"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/suncalc.txt",
-    "name": "suncalc"
+    "name": "suncalc",
+    "version": "0.1.3"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/tabulate.txt",
-    "name": "tabulate"
+    "name": "tabulate",
+    "version": "0.10.0"
   },
   {
     "license": "BSD-2-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-2-Clause",
     "license_text_file": "third_party/licenses/tblib.txt",
-    "name": "tblib"
+    "name": "tblib",
+    "version": "3.2.2"
   },
   {
     "license": "MIT",
     "license_file": "COPYING.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/termcolor.txt",
-    "name": "termcolor"
+    "name": "termcolor",
+    "version": "3.3.0"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/terminado.txt",
+    "name": "terminado",
+    "version": "0.18.1"
   },
   {
     "license": "The MIT License (MIT)\n\nCopyright (c) 2016 Jannik Michelfeit\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "license_file": "LICENSE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/timezonefinder.txt",
-    "name": "timezonefinder"
+    "name": "timezonefinder",
+    "version": "8.2.4"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/tinycss2.txt",
-    "name": "tinycss2"
+    "name": "tinycss2",
+    "version": "1.4.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/tomli_w.txt",
-    "name": "tomli_w"
+    "name": "tomli_w",
+    "version": "1.2.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/tomlkit.txt",
-    "name": "tomlkit"
+    "name": "tomlkit",
+    "version": "0.15.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/toolz.txt",
-    "name": "toolz"
+    "name": "toolz",
+    "version": "1.1.0"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/tornado.txt",
-    "name": "tornado"
+    "name": "tornado",
+    "version": "6.5.5"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/towncrier.txt",
-    "name": "towncrier"
+    "name": "towncrier",
+    "version": "25.8.0"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/traitlets.txt",
-    "name": "traitlets"
+    "name": "traitlets",
+    "version": "5.15.0"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/trove-classifiers.txt",
-    "name": "trove-classifiers"
+    "name": "trove-classifiers",
+    "version": "2026.5.7.17"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/typer.txt",
-    "name": "typer"
+    "name": "typer",
+    "version": "0.23.1"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/typing-inspection.txt",
-    "name": "typing-inspection"
+    "name": "typing-inspection",
+    "version": "0.4.2"
   },
   {
     "license": "PSF-2.0",
     "license_file": "LICENSE",
     "license_spdx": "PSF-2.0",
     "license_text_file": "third_party/licenses/typing_extensions.txt",
-    "name": "typing_extensions"
+    "name": "typing_extensions",
+    "version": "4.15.0"
+  },
+  {
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_spdx": "Apache-2.0",
+    "license_text_file": "third_party/licenses/tzdata.txt",
+    "name": "tzdata",
+    "version": "2026.2"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/uniplot.txt",
-    "name": "uniplot"
+    "name": "uniplot",
+    "version": "0.21.5"
+  },
+  {
+    "license": "MIT License",
+    "license_file": "LICENSE",
+    "license_spdx": "MIT",
+    "license_text_file": "third_party/licenses/uri-template.txt",
+    "name": "uri-template",
+    "version": "1.3.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/urllib3.txt",
-    "name": "urllib3"
+    "name": "urllib3",
+    "version": "2.7.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/userpath.txt",
-    "name": "userpath"
+    "name": "userpath",
+    "version": "1.9.2"
   },
   {
     "license": "MIT OR Apache-2.0",
     "license_file": "LICENSE-APACHE",
     "license_spdx": "NOASSERTION",
     "license_text_file": "third_party/licenses/uv.txt",
-    "name": "uv"
+    "name": "uv",
+    "version": "0.11.14"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/validators.txt",
-    "name": "validators"
+    "name": "validators",
+    "version": "0.35.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/virtualenv.txt",
-    "name": "virtualenv"
+    "name": "virtualenv",
+    "version": "21.3.3"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/vulture.txt",
-    "name": "vulture"
+    "name": "vulture",
+    "version": "2.16"
   },
   {
     "license": "Apache Software License",
     "license_file": "COPYING",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/watchdog.txt",
-    "name": "watchdog"
+    "name": "watchdog",
+    "version": "6.0.0"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/webcolors.txt",
+    "name": "webcolors",
+    "version": "25.10.0"
   },
   {
     "license": "BSD License",
     "license_file": "https://raw.githubusercontent.com/gsnedders/python-webencodings/master/LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/webencodings.txt",
-    "name": "webencodings"
+    "name": "webencodings",
+    "version": "0.5.1"
+  },
+  {
+    "license": "Apache Software License",
+    "license_file": "LICENSE",
+    "license_spdx": "Apache-2.0",
+    "license_text_file": "third_party/licenses/websocket-client.txt",
+    "name": "websocket-client",
+    "version": "1.9.0"
+  },
+  {
+    "license": "BSD License",
+    "license_file": "LICENSE",
+    "license_spdx": "BSD-3-Clause",
+    "license_text_file": "third_party/licenses/widgetsnbextension.txt",
+    "name": "widgetsnbextension",
+    "version": "4.0.15"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/xarray.txt",
-    "name": "xarray"
+    "name": "xarray",
+    "version": "2025.4.0"
   },
   {
     "license": "Apache Software License",
     "license_file": "LICENSE",
     "license_spdx": "Apache-2.0",
     "license_text_file": "third_party/licenses/xarray_extras.txt",
-    "name": "xarray_extras"
+    "name": "xarray_extras",
+    "version": "0.6.0"
   },
   {
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/xyzservices.txt",
-    "name": "xyzservices"
+    "name": "xyzservices",
+    "version": "2026.3.0"
   },
   {
     "license": "MIT License",
     "license_file": "LICENSE.txt",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/zarr.txt",
-    "name": "zarr"
+    "name": "zarr",
+    "version": "3.0.10"
   },
   {
     "license": "BSD License",
     "license_file": "LICENSE.txt",
     "license_spdx": "BSD-3-Clause",
     "license_text_file": "third_party/licenses/zict.txt",
-    "name": "zict"
+    "name": "zict",
+    "version": "3.0.0"
   },
   {
     "license": "MIT",
     "license_file": "LICENSE",
     "license_spdx": "MIT",
     "license_text_file": "third_party/licenses/zipp.txt",
-    "name": "zipp"
+    "name": "zipp",
+    "version": "3.23.1"
   }
 ]
