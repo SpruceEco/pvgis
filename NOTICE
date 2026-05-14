@@ -1,6 +1,6 @@
 PVGIS - Photovoltaic Geographic Information System
 
-Copyright (C) 2025 European Union
+Copyright (C) 2026 European Union
 
 =======================================================================
 PVGIS Third-Party Software Notice
@@ -15,8 +15,13 @@ Third-Party Components
 - annotated-doc (MIT)
 - annotated-types (MIT License)
 - anyio (MIT)
+- argon2-cffi (MIT)
+- argon2-cffi-bindings (MIT)
+- arrow (Apache Software License)
+- ast_serialize (MIT)
 - astroid (LGPL-2.1-or-later)
 - asttokens (Apache 2.0)
+- async-lru (MIT License)
 - attrs (MIT)
 - babel (BSD License)
 - backports.tarfile (MIT License)
@@ -63,6 +68,7 @@ Third-Party Components
 - flake8 (MIT License)
 - flatbuffers (Apache Software License)
 - fonttools (MIT)
+- fqdn (Mozilla Public License 2.0 (MPL 2.0))
 - fsspec (BSD-3-Clause)
 - geopandas (BSD-3-Clause)
 - ghp-import (Apache Software License)
@@ -87,6 +93,8 @@ Third-Party Components
 - ipykernel (BSD-3-Clause)
 - ipython (BSD-3-Clause)
 - ipython_pygments_lexers (BSD License)
+- ipywidgets (BSD License)
+- isoduration (ISC License (ISCL))
 - isort (MIT)
 - jaraco.classes (MIT License)
 - jaraco.context (MIT)
@@ -97,14 +105,26 @@ Third-Party Components
 - jplephem (MIT)
 - jsbeautifier (MIT)
 - jsmin (MIT License)
+- json5 (Apache Software License)
+- jsonpointer (BSD License)
 - jsonschema (MIT)
 - jsonschema-specifications (MIT)
+- jupyter (BSD License)
+- jupyter-console (BSD License)
+- jupyter-events (BSD License)
+- jupyter-lsp (BSD License)
 - jupyter_client (BSD License)
 - jupyter_core (BSD-3-Clause)
+- jupyter_server (BSD License)
+- jupyter_server_terminals (BSD License)
+- jupyterlab (BSD License)
 - jupyterlab_pygments (BSD License)
+- jupyterlab_server (BSD License)
+- jupyterlab_widgets (BSD License)
 - jupytext (MIT License)
 - keyring (MIT)
 - kiwisolver (BSD License)
+- lark (MIT License)
 - latexcodec (MIT License)
 - librt (MIT)
 - llvmlite (BSD-2-Clause AND Apache-2.0 WITH LLVM-exception)
@@ -117,7 +137,7 @@ Third-Party Components
 - markdown-it-py (MIT License)
 - MarkupSafe (BSD-3-Clause)
 - matplotlib (Python Software Foundation License)
-- matplotlib-inline (UNKNOWN)
+- matplotlib-inline (BSD-3-Clause)
 - mccabe (MIT License)
 - mdit-py-plugins (MIT License)
 - mdurl (MIT License)
@@ -152,11 +172,14 @@ Third-Party Components
 - nbformat (BSD License)
 - nest-asyncio (BSD License)
 - nodeenv (BSD License)
+- notebook (BSD License)
+- notebook_shim (BSD License)
 - numba (BSD License)
 - numcodecs (MIT)
 - numpy (BSD License)
 - openpyxl (MIT License)
 - orjson (MPL-2.0 AND (Apache-2.0 OR MIT))
+- overrides (Apache License, Version 2.0)
 - packaging (Apache-2.0 OR BSD-2-Clause)
 - paginate (MIT License)
 - pandas (BSD License)
@@ -172,6 +195,7 @@ Third-Party Components
 - polars (MIT License)
 - polars-runtime-32 (MIT License)
 - pre_commit (MIT)
+- prometheus_client (Apache-2.0 AND BSD-2-Clause)
 - prompt_toolkit (BSD License)
 - properdocs (BSD-2-Clause)
 - psutil (BSD-3-Clause)
@@ -203,6 +227,7 @@ Third-Party Components
 - python-dateutil (Apache Software License; BSD License)
 - python-discovery (MIT License)
 - python-dotenv (BSD-3-Clause)
+- python-json-logger (BSD-2-Clause)
 - pytokens (MIT License)
 - pytz (MIT License)
 - PyYAML (MIT License)
@@ -213,6 +238,9 @@ Third-Party Components
 - referencing (MIT)
 - requests (Apache Software License)
 - responses (Apache 2.0)
+- rfc3339-validator (MIT License)
+- rfc3986-validator (MIT License)
+- rfc3987-syntax (MIT)
 - rich (MIT License)
 - richuru (MIT)
 - rpds-py (MIT)
@@ -223,6 +251,7 @@ Third-Party Components
 - seaborn (BSD License)
 - SecretStorage (BSD-3-Clause)
 - semver (BSD License)
+- Send2Trash (BSD-3-Clause)
 - sgp4 (MIT License)
 - shapely (BSD License)
 - shellingham (ISC License (ISCL))
@@ -237,7 +266,29 @@ Third-Party Components
 - tabulate (MIT)
 - tblib (BSD-2-Clause)
 - termcolor (MIT)
-- timezonefinder (MIT)
+- terminado (BSD License)
+- timezonefinder (The MIT License (MIT)
+
+Copyright (c) 2016 Jannik Michelfeit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+)
 - tinycss2 (BSD License)
 - tomli_w (MIT License)
 - tomlkit (MIT License)
@@ -249,7 +300,9 @@ Third-Party Components
 - typer (MIT)
 - typing-inspection (MIT)
 - typing_extensions (PSF-2.0)
+- tzdata (Apache-2.0)
 - uniplot (MIT License)
+- uri-template (MIT License)
 - urllib3 (MIT)
 - userpath (MIT)
 - uv (MIT OR Apache-2.0)
@@ -257,7 +310,10 @@ Third-Party Components
 - virtualenv (MIT)
 - vulture (MIT License)
 - watchdog (Apache Software License)
+- webcolors (BSD License)
 - webencodings (BSD License)
+- websocket-client (Apache Software License)
+- widgetsnbextension (BSD License)
 - xarray (Apache Software License)
 - xarray_extras (Apache Software License)
 - xyzservices (BSD-3-Clause)
