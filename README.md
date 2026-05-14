@@ -109,7 +109,7 @@ providing location-specific estimates of power output for systems using various 
 
 📚 Documentation
 
-> Coming soon!
+> Visit the documentation [pages](https://pvgis.pages.code.europa.eu/pvgis/)
 
 ## Installation
 
