@@ -1,0 +1,57 @@
+GroundReflectedIrradiance:
+  value:
+    type: ndarray
+    initial:
+  unit:
+    type: str
+    initial: W/m^2
+  symbol:
+    type: str
+    initial: 
+  description:
+    type: str
+    initial:
+  global_horizontal_irradiance:
+    type: ndarray
+    initial:
+  direct_horizontal_irradiance:
+    type: ndarray
+    initial:
+  diffuse_horizontal_irradiance:
+    type: ndarray
+    initial:
+  ground_view_fraction:
+    type: float | tuple
+    initial: 
+  albedo:
+    type: float
+    initial: 0.2  # The default in PVGIS <= 5.x
+  location:
+    type: Tuple[Longitude, Latitude]
+    description: Geographic coordinates (latitude, longitude) of the PV installation.
+    initial:
+  elevation:
+    type: Elevation
+    initial:
+  surface_orientation:
+    type: SurfaceOrientation
+    initial:
+  surface_tilt:
+    type: SurfaceTilt
+    initial:
+  surface_tilt_threshold:
+    type: float
+    initial: 0.0001
+  solar_positioning_algorithm:
+    type: str
+    initial:
+  solar_timing_algorithm:
+    type: str
+    initial:
+  data_source:
+    type: str
+    description: Source of the solar radiation data
+    initial:
+  components:
+    type: dict
+    initial: {}

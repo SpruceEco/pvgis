@@ -1,0 +1,67 @@
+# Third-party license refresh (``NOTICE`` + ``third_party/``), optionally opening a bot merge request.
+#
+# Runs only when **all** of the following hold:
+#
+# - **Push** pipeline (not merge-request pipelines), so an MR with source ``development`` does not
+#   trigger the bot; see GitLab ``CI_PIPELINE_SOURCE``.
+# - Branch is ``DEVELOPMENT_BRANCH`` (GitLab CI/CD variable, e.g. ``development``).
+# - That push **changes ``pyproject.toml``** (dependency set); any other push to the branch skips
+#   this job so merges and doc-only work do not re-run the license automation.
+#
+# Merge-request target: ``THIRD_PARTY_LICENSES_MR_TARGET`` if set in CI/CD variables, otherwise
+# ``DEVELOPMENT_BRANCH`` (see ``ci/scripts/create_third_party_licenses_mr.py``).
+#
+# Installs the app in an isolated `.venv` with **core dependencies only** (`pip install -e .`, no
+# optional extras), then runs pip-licenses there so artifacts match runtime deps—not docs/dev/test.
+#
+# GitLab: create a project access token (Settings → Access tokens) and add it as a CI/CD variable:
+#   PVGIS_BOT_TOKEN — token value (masked + protected if `development` is protected)
+#   Scopes: `api` (open merge request) and `write_repository` (push branch).
+#   Git over HTTPS allows any non-blank username; this job uses `oauth2` as the username.
+# GitLab creates a non-billable project bot for that token; optional commit attribution:
+#   THIRD_PARTY_LICENSES_GIT_EMAIL, THIRD_PARTY_LICENSES_GIT_NAME (match the bot user if you like)
+# Required CI/CD variable (not set in this file):
+#   DEVELOPMENT_BRANCH — branch name whose pipelines run this job (e.g. ``development``).
+
+variables:
+  PYTHONPATH: tools
+  GIT_DEPTH: "0"
+
+third_party_licenses:
+  stage: notice
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends git git-lfs
+    - rm -rf /var/lib/apt/lists/*
+    - git lfs install
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $DEVELOPMENT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+      changes:
+        - pyproject.toml
+  script:
+    - python -m venv .venv
+    - .venv/bin/python -m pip install --upgrade pip
+    - .venv/bin/python -m pip install -e .[all]
+    - .venv/bin/python -m pip install pip-licenses
+    - PYTHONPATH=tools .venv/bin/python -m pvgis_third_party_licenses
+    - |
+      set -euo pipefail
+      if [ -z "$(git status --porcelain -- NOTICE third_party/)" ]; then
+        echo "Third-party license artifacts already match generated output."
+        exit 0
+      fi
+      if [ -z "${PVGIS_BOT_TOKEN:-}" ]; then
+        echo "ERROR: Set PVGIS_BOT_TOKEN to a project access token (scopes: api + write_repository)." >&2
+        git status -- NOTICE third_party/
+        git diff -- NOTICE third_party/
+        exit 1
+      fi
+      git config user.email "${THIRD_PARTY_LICENSES_GIT_EMAIL:-third-party-licenses@gitlab-ci.invalid}"
+      git config user.name "${THIRD_PARTY_LICENSES_GIT_NAME:-PVGIS bot on GitLab CI (third-party licenses)}"
+      git remote set-url origin "https://oauth2:${PVGIS_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      export BRANCH="ci/third-party-licenses-${CI_PIPELINE_ID}"
+      git checkout -b "${BRANCH}"
+      git add NOTICE third_party/
+      git commit -m "chore(licenses): update NOTICE and third_party artefacts [skip ci]"
+      git push -u origin "${BRANCH}"
+      exec python3 ci/scripts/create_third_party_licenses_mr.py

@@ -1,0 +1,43 @@
+🙏 Acknowledgments
+
+PVGIS is developed and maintained by the Joint Research Centre (JRC) of the European Commission.
+
+Thanks to:
+
+The Energy Efficiency & Renewables Unit team The global PVGIS user community contributors and open-source maintainers scientific algorithm authors and researchers
+
+Specifically and Especially to:
+
+EuroHPC for granting access to the MeluXina supercomputer in which the first experiments of fine-chunked in-space & contiguous in-time large time series were performed.
+
+Joerg Trentmann & Uwe Pfeifroth (DWD) for thoroughly reviewing and discussing together early versions of the source code for fundamental functions in solar irradiance, and invaluable support
+on working with solar irradiance time series from the SARAHx climate records.
+
+Karsten Fennig (DWD) in recognition of his deep technical insight into the nature of SARAH climate records and his thorough discussion of the challenges involved
+in rapidly retrieving large time‑series datasets from compressed files.
+
+Sepand Kashani (previously EPFL | core developer in [pyxu](https://pyxu-org.github.io/)) for early discussions and guidance in shaping a modern high-performance Python-based software architecture that set the technical foundation for PVGIS 6.
+Alexandros Nikolaos Ziogas (ETH Zürich) for early problem-solving insights around high-performance computing with Python and optimization strategies.
+
+Gregor Trefalt & Richard Hochenberger for assistance in selecting the right software stack and basic concepts behind data model structures in Python.
+
+Panagiotis Mavrogiorgos for setting the first seeds for an Open-Source version of PVGIS with the development of internal Python-based tooling for PVGIS version 5.
+Ruben Urraca (JRC) for his exceptional contributions to better understand both theoretical and practical aspects of solar science, critical reviews, and discussions shaping the performance analysis workflow and ensuring scientific rigor.
+Blago Mihaylov & Diego Pavanello (JRC) for support in better understanding and implementing functions for the spectral mismatch effect.
+Martin Durant (Dask, Zarr) for their invaluable time contributig to a developers meeting suggesting problem-solving ideas.
+Adam Jensen & Kevin Anderson (pvlib) for their invaluable time contributig to a developers meeting suggesting problem-solving ideas.
+
+The PVGIS team
+
+Developers:
+
+- Nikos Alexandris - Lead _(former staff)_
+- Alexandros Falangas
+- Olympia Gounari
+- Alba Santos _(former trainee)_
+
+Scientific team:
+
+- Nigel Taylor
+- Ana Martinez
+- Sandor Szabo

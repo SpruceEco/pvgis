@@ -1,0 +1,365 @@
+/* Fonts: https://github.com/squidfunk/mkdocs-material/issues/739#issuecomment-1036027153 */
+:root > * {
+    --md-text-font: "Arial";
+    --md-code-font: "Roboto Mono", "Consolas", "Courier New", monospace;
+}
+
+/* Code blocks: monospace for Pygments / markdown-exec alignment */
+.md-typeset .highlight pre,
+.md-typeset .highlight pre code {
+    font-family: "DejaVu Sans Mono", "Noto Sans Mono", "Roboto Mono", ui-monospace,
+        SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+        monospace !important;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    letter-spacing: normal !important;
+    word-spacing: normal !important;
+    font-kerning: none;
+    font-variant-ligatures: none;
+    font-feature-settings: normal;
+    white-space: pre !important;
+    tab-size: 8;
+}
+
+.md-typeset .highlight pre {
+    overflow-x: auto;
+}
+
+.md-typeset .highlight .__span {
+    letter-spacing: normal !important;
+    word-spacing: normal !important;
+    font-variant-ligatures: none;
+}
+
+/* markdown-exec material-block: unwrap <p> around highlight */
+.md-typeset div.result[markdown] > p {
+    margin: 0;
+}
+
+.md-typeset div.result[markdown] > p:has(.highlight) {
+    display: contents;
+}
+
+.md-typeset div.result[markdown] .highlight pre,
+.md-typeset div.result[markdown] .highlight pre code {
+    font-family: "DejaVu Sans Mono", "Noto Sans Mono", "Roboto Mono", ui-monospace,
+        SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+        monospace !important;
+    font-size: 0.44rem;
+    line-height: 1.2;
+    white-space: pre !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none;
+    letter-spacing: normal !important;
+    word-spacing: normal !important;
+    font-kerning: none;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+    tab-size: 8;
+}
+
+.md-typeset div.result[markdown] .highlight pre {
+    overflow-x: auto;
+}
+
+.md-typeset div.result[markdown] .highlight .__span {
+    font-family: inherit !important;
+    letter-spacing: normal !important;
+    word-spacing: normal !important;
+    font-variant-ligatures: none;
+}
+
+/*
+ * Announce: `data-md-component="announce"` is on the wrapper <div>, not .md-banner.
+ * Override .md-banner__inner + .md-grid centring so the bar is full-width yellow.
+ */
+[data-md-component="announce"] {
+    background-color: #ffd617;
+}
+
+[data-md-component="announce"] .md-banner {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    background-color: #ffd617 !important;
+    color: #000000;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+
+[data-md-component="announce"] .md-banner__inner {
+    max-width: none !important;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0.75rem 1rem !important;
+    box-sizing: border-box;
+    background-color: #ffd617 !important;
+}
+
+[data-md-component="announce"] .md-banner__button {
+    background-color: #ffd617 !important;
+    color: #003776;
+}
+
+[data-md-component="announce"] .md-banner__button:hover,
+[data-md-component="announce"] .md-banner__button:focus {
+    background-color: #ffde39 !important;
+    color: #003776;
+}
+
+.pvgis-announce {
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.pvgis-announce__link {
+    color: #003776;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.pvgis-announce__link:hover,
+.pvgis-announce__link:focus {
+    color: #004494;
+}
+
+/* EC palette — light (https://ec.europa.eu/component-library/) */
+[data-md-color-scheme="default"] {
+    --md-primary-fg-color: #003776;
+    --md-primary-fg-color--light: #4073af;
+    --md-primary-fg-color--lighter: #7fa1c9;
+    --md-primary-bg-color: #ffffff;
+    --md-primary-bg-color--light: rgba(255, 255, 255, 0.7);
+    --md-primary-bg-color--lighter: rgba(255, 255, 255, 0.3);
+    --md-accent-fg-color: #7fa1c9;
+    --md-typeset-a-color: #7fa1c9;
+    --md-default-bg-color: #f5f5f5;
+}
+
+[data-md-color-scheme="default"] .md-typeset a:hover,
+[data-md-color-scheme="default"] .md-typeset a:focus {
+    color: #4073af;
+}
+
+[data-md-color-scheme="default"] .md-nav__link:hover,
+[data-md-color-scheme="default"] .md-nav__link:focus {
+    color: #7fa1c9;
+}
+
+[data-md-color-scheme="default"] .md-nav__link--active {
+    color: #4073af;
+}
+
+[data-md-color-scheme="default"] footer a,
+[data-md-color-scheme="default"] .md-footer a {
+    color: #bfd0e4;
+}
+
+[data-md-color-scheme="default"] footer a:hover,
+[data-md-color-scheme="default"] .md-footer a:hover {
+    color: #ffffff;
+}
+
+[data-md-color-scheme="default"] .md-header .md-search__input,
+[data-md-color-scheme="slate"] .md-header .md-search__input {
+    color: #ffffff;
+}
+
+[data-md-color-scheme="default"] .md-header .md-search__input::placeholder,
+[data-md-color-scheme="slate"] .md-header .md-search__input::placeholder {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+[data-md-color-scheme="default"] .md-header .md-search__icon,
+[data-md-color-scheme="slate"] .md-header .md-search__icon {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+[data-md-color-scheme="default"] .md-search.md-search--focused .md-search__input,
+[data-md-color-scheme="slate"] .md-search.md-search--focused .md-search__input {
+    color: #404040;
+}
+
+[data-md-color-scheme="default"] .md-search.md-search--focused .md-search__input::placeholder,
+[data-md-color-scheme="slate"] .md-search.md-search--focused .md-search__input::placeholder {
+    color: rgba(0, 0, 0, 0.45);
+}
+
+[data-md-color-scheme="default"] .md-search.md-search--focused .md-search__icon,
+[data-md-color-scheme="slate"] .md-search.md-search--focused .md-search__icon {
+    color: rgba(0, 0, 0, 0.55);
+}
+
+/* EC palette — slate */
+[data-md-color-scheme="slate"] {
+    --md-primary-fg-color: #003776;
+    --md-primary-bg-color: #ffffff;
+    --md-accent-fg-color: #7fa1c9;
+    --md-typeset-a-color: #7fa1c9;
+    --md-default-bg-color: #404040;
+    --md-default-fg-color: #ffffff;
+    --md-default-fg-color--light: #ffffff;
+    --md-default-fg-color--lighter: #ffffff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset a:hover,
+[data-md-color-scheme="slate"] .md-typeset a:focus {
+    color: #bfd0e4;
+}
+
+[data-md-color-scheme="slate"] .md-nav__link:hover,
+[data-md-color-scheme="slate"] .md-nav__link:focus {
+    color: #7fa1c9;
+}
+
+[data-md-color-scheme="slate"] .md-nav__link--active {
+    color: #bfd0e4;
+}
+
+[data-md-color-scheme="slate"] footer a,
+[data-md-color-scheme="slate"] .md-footer a {
+    color: #bfd0e4;
+}
+
+[data-md-color-scheme="slate"] footer a:hover,
+[data-md-color-scheme="slate"] .md-footer a:hover {
+    color: #ffffff;
+}
+
+[data-md-color-scheme="slate"] h1,
+[data-md-color-scheme="slate"] h2,
+[data-md-color-scheme="slate"] h3,
+[data-md-color-scheme="slate"] h4,
+[data-md-color-scheme="slate"] h5,
+[data-md-color-scheme="slate"] h6,
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3,
+[data-md-color-scheme="slate"] .md-typeset h4,
+[data-md-color-scheme="slate"] .md-typeset h5,
+[data-md-color-scheme="slate"] .md-typeset h6 {
+    color: #ffffff;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.md-header .md-header__title,
+.md-header .md-header__topic,
+.md-header .md-header__ellipsis {
+    font-weight: 400 !important;
+}
+
+.md-header .md-header__topic strong {
+    font-weight: 400 !important;
+}
+
+header {
+    background-color: #003776;
+    color: #fff;
+    padding: 20px 40px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    letter-spacing: 0.5px;
+    color: #003776;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.md-typeset h1 {
+    font-size: 2.6em;
+    font-weight: bold;
+}
+
+.md-typeset h2 {
+    font-size: 2.2em;
+    font-weight: bold;
+}
+
+.md-typeset h3 {
+    font-size: 2em;
+    font-weight: bold;
+}
+
+.md-typeset h4 {
+    font-size: 1.4em;
+    letter-spacing: -0.01em;
+    margin-top: 2.5em;
+    margin-bottom: 10px;
+}
+
+.md-content p,
+.md-content li {
+    line-height: 1.8;
+    letter-spacing: 0.02em;
+}
+
+.md-nav__title {
+    font-size: 20px;
+}
+
+.md-nav__link {
+    font-size: 16px;
+}
+
+.md-footer {
+    background-color: #003776;
+    color: #ffffff;
+}
+
+.md-footer-meta {
+    background-color: #003776;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.md-copyright {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.md-footer-nav {
+    background-color: #003776;
+}
+
+.md-footer-nav__title {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.md-footer-nav__direction {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.md-footer .md-social__link {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+footer {
+    padding: 30px 10px;
+    font-size: 16px;
+    line-height: 1.5;
+    background-color: #003776;
+    color: #ffffff;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.no-abbreviation abbr {
+    all: unset;
+}

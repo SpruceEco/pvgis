@@ -1,0 +1,237 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pvgis"
+dynamic = ["version"]
+description = "Photovoltaic Geographic Information System"
+readme = { file = "README.md", content-type = "text/markdown" }
+authors = [
+  { name = 'Nikos Alexandris', email = 'Nikos.ALEXANDRIS@ec.europa.eu' },
+  { name = 'Olympia Gounari', email = 'Olympia.GOUNARI@ec.europa.eu' },
+  { name = 'Alexandros Falangas', email = 'Alexandros.FALANGAS@ext.ec.europa.eu' },
+  { name = 'Alba Santos Rodriguez', email = 'albasantosrguez@gmail.com' },
+]
+maintainers = [
+  { name = 'Alexandros Falangas', email = 'Alexandros.FALANGAS@ext.ec.europa.eu' },
+  { name = 'Olympia Gounari', email = 'Olympia.GOUNARI@ec.europa.eu' },
+]
+requires-python = "<3.13,>=3.11"
+dependencies = [
+  "typer",
+  "numpy",
+  "rich",
+  "pandas",
+  "xarray==2025.4.0",
+  "loguru",
+  "richuru",
+  "xarray_extras",
+  "pydantic",
+  "pydantic-numpy",
+  "pvlib",
+  "distributed",
+  "matplotlib",
+  "ephem",
+  "skyfield",
+  "suncalc",
+  "pysolar",
+  "uniplot",
+  "devtools",
+  "cachetools",
+  "orjson",
+  "sparklines",
+  "qrcode",
+  "seaborn>=0.13.2",
+  "polars>=1.9.0",
+  "pyarrow",
+  "pydantic-settings>=2.5.2",
+  "bottleneck",
+  "h5netcdf",
+  "llvmlite",
+  "zarr==3.0.10",
+  "click==8.1.7",
+  "geopandas>=0.14.0",
+  "shapely>=2.0.0",
+]
+classifiers = [
+  'Development Status :: 4 - Beta',
+  'Environment :: Console',
+  'Intended Audience :: Developers',
+  'Intended Audience :: Science/Research',
+  'Natural Language :: English',
+  'Operating System :: OS Independent',
+  'Programming Language :: Python :: 3',
+  'Topic :: Scientific/Engineering :: Information Analysis',
+]
+license = { text = "EUPL-1.2" }
+keywords = [
+  "PVGIS",
+  "Photovoltaic",
+  "Solar resources",
+  "Xarray",
+  "NetCDF",
+  "HDF",
+]
+[project.optional-dependencies]
+dev = [
+  "hatch",
+  "ruff",
+  "vulture",
+  "mypy",
+  "pylint",
+  "black",
+  "devtools",
+  "flake8",
+  "isort",
+  "pre-commit",
+  "pytest",
+  "towncrier",
+  "timezonefinder",
+]
+test = ["pytest", "pytest-cov", "pytest-xdist", "bokeh", "openpyxl"]
+docs = [
+  "properdocs",
+  "markdown-exec[ansi]",
+  "mkdocs-section-index",
+  "mkdocs-bibtex",
+  "mkdocs-exclude",
+  "mkdocs-git-revision-date-localized-plugin",
+  "mkdocs-material",
+  "mkdocs-minify-plugin",
+  "mkdocs-table-reader-plugin",
+  "mkdocstrings[python]",
+  "ruff",
+  "mkdocs-mermaid2-plugin",
+  "pipdeptree",
+  "mkdocs-pagetree-plugin",
+  "mkdocs-badges",
+  "mkdocs-coverage",
+  "diagrams",
+  "mkdocs-jupyter",
+  "mkdocs-pdf",
+  "jupyter",
+]
+all = ["pvgis[dev, test, docs]"]
+
+[project.urls]
+homepage = "https://photovoltaic-geographic-information-system.ec.europa.eu/"
+repository = 'https://code.europa.eu/pvgis/pvgis'
+issues = "https://code.europa.eu/pvgis/pvgis/-/issues"
+
+[project.scripts]
+pvgis = "pvgis.cli.cli:app"
+
+[tool.hatch.version]
+source = "vcs"
+tag-pattern = "v(?P<version>.*)"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.hooks.vcs]
+version-file = "pvgis/_version.py"
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+  "/.gitlab/",
+  "/data/",
+  "/dist/",
+  "/site/",
+  "/tools/pvgis_third_party_licenses/",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["pvgis"]
+
+[tool.towncrier]
+# https://towncrier.readthedocs.io/en/stable/#quick-start
+package = "pvgis"
+package_dir = "pvgis"
+name = "pvgis"
+
+[tool.black]
+line-length = 88
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.hg
+  | \.mypy_cache
+  | \.pytest_cache
+  | \.ruff_cache
+  | \.eggs
+  | \.tox
+  | \.nox
+  | \.venv
+  | \.direnv
+  | _build
+  | buck-out
+  | build
+  | dist
+)/
+'''
+
+[tool.pylint.MASTER]
+# Ensure `duplicate-code` and any other errors that depend on not running in
+# parallel are reported:
+jobs = 1
+enable-all-extensions = true
+output-format = "colorized"
+ignore-paths = [
+  # Managed by tools, best to use `# pylint: disable=...` inline comments for any
+  # other ignores.
+  ".+/version.py",
+  ".*/.+/version.py",
+]
+# Extend linting to usage of trusted extension packages
+extension-pkg-allow-list = ["lxml"]
+
+[tool.pylint.TYPECHECK]
+# Ignore false negatives from external packages
+ignored-classes = ["lxml.etree.QName.localname"]
+# Match Black's defaults
+# https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#pylint
+
+[tool.pylint.format]
+max-line-length = "88"
+
+[tool.pylint."messages control"]
+# Workaround Prospector bug with PyLint:
+# https://github.com/PyCQA/prospector/issues/596#issue-1592499675
+disable = ["relative-beyond-top-level"]
+
+[[tool.mypy.overrides]]
+module = ["argcomplete"]
+ignore_missing_imports = true
+
+[tool.vulture]
+# https://github.com/jendrikseipp/vulture#ignoring-files
+exclude = ["pvgis/_version.py"]
+
+[tool.isort]
+# Match Black's defaults
+# https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#isort
+profile = "black"
+
+[tool.pytest.ini_options]
+addopts = "-ra --verbose --showlocals --tb=short"
+testpaths = ["tests"]
+log_cli = true
+filterwarnings = [
+  'ignore:distutils Version classes are deprecated. Use packaging.version instead:DeprecationWarning',
+  'ignore:Deprecated call to `pkg_resources.declare_namespace:DeprecationWarning',
+]
+
+[tool.ruff]
+extend-exclude = [
+  "pvgis/plot/",
+  "pvgis/algorithms/pvgis/power.py",
+  "pvgis/algorithms/pvgis/average_photon_energy.py",
+  "pvgis/web_api/plot/plot_example.py",
+  "pvgis/algorithms/usno/",
+  "pvgis/api/position/hour_angle.py",
+  "pvgis/cli/position/sunrise.py",
+  "pvgis/api/spark.py",
+]
+force-exclude = true
