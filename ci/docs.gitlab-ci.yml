@@ -1,0 +1,48 @@
+# ProperDocs: separate **build** (artifact `public/`) from **deploy** (GitLab Pages).
+#
+# - ``docs:build`` — runs on ``main``, ``documentation``, merge requests, and when
+#   ``CI_COMMIT_REF_NAME`` equals ``DEVELOPMENT_BRANCH`` (same CI/CD variable as the notice job).
+# - ``pages`` — deploys only from ``main`` using the ``public/`` artifact from ``docs:build``.
+
+variables:
+  GIT_DEPTH: "0"
+  GIT_LFS_SKIP_SMUDGE: "0"
+
+.docs_with_lfs:
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends git git-lfs
+    - rm -rf /var/lib/apt/lists/*
+    - git lfs install
+    - git lfs pull
+
+docs:build:
+  extends: .docs_with_lfs
+  stage: docs
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $DEVELOPMENT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - python -m pip install --upgrade pip
+    - python -m pip install ".[docs]"
+    - properdocs build --strict -d public -f properdocs.yml
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week
+
+pages:
+  stage: pages
+  pages: true
+  needs:
+    - job: docs:build
+      artifacts: true
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+  script:
+    - test -d public
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week

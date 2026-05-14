@@ -1,0 +1,20 @@
+# Root pipeline: shared defaults and includes per concern (docs vs third-party notices).
+# Debian bookworm (glibc): manylinux wheels for llvmlite, pyogrio, etc.
+
+image: python:3.11
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+default:
+  tags:
+    - shared-docker
+
+stages:
+  - notice
+  - docs
+  - pages
+
+include:
+  - local: ci/notice.gitlab-ci.yml
+  - local: ci/docs.gitlab-ci.yml

@@ -29,10 +29,10 @@ The NumPy Style itself follows the standard Python style conventions[^0][^1].
 
 # Git Commit Message
 
-``` mermaid
-    gitGraph
-       commit
-       commit
+```mermaid
+gitGraph
+   commit
+   commit
 ```
 
 ## Messages
@@ -73,14 +73,15 @@ To ensure clarity, consistency, and ease of navigation across different platform
 
 ### Examples
 
-- [129-add-different-panel-orientation-tilt](https://gitlab.jrc.ec.europa.eu/jrc-projects/pvgis/pvgis/-/compare/main...129-add-different-panel-orientation-tilt)`
-- ..
+- 129-add-different-panel-orientation-tilt
 
-``` mermaid
-    gitGraph
-       commit
-       branch 129-add-different-panel-orientation-tilt
-       commit
+The diagram below uses a **quoted** branch name so Mermaid does not treat the leading issue number as an expression.
+
+```mermaid
+gitGraph
+   commit
+   branch "129-add-different-panel-orientation-tilt"
+   commit
 ```
 
 ## Rationale

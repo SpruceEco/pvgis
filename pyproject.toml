@@ -133,7 +133,13 @@ allow-direct-references = true
 version-file = "pvgis/_version.py"
 
 [tool.hatch.build.targets.sdist]
-exclude = ["/.gitlab/", "/data/", "/dist/", "/site/"]
+exclude = [
+  "/.gitlab/",
+  "/data/",
+  "/dist/",
+  "/site/",
+  "/tools/pvgis_third_party_licenses/",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["pvgis"]
