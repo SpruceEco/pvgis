@@ -12,6 +12,7 @@ default:
 
 stages:
   - notice
+  - docs
   - pages
 
 include:
