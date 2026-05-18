@@ -107,9 +107,9 @@ providing location-specific estimates of power output for systems using various 
     - French  | German
     - Spanish | Italian
 
-📚 Documentation
+## 📚 Documentation
 
-> Visit the documentation [pages](https://pvgis.pages.code.europa.eu/pvgis/)
+> Visit the documentation [page](https://pvgis.pages.code.europa.eu/pvgis/).
 
 ## Installation
 
@@ -125,8 +125,9 @@ providing location-specific estimates of power output for systems using various 
         * [Using pip](#using-pip)
         * [Conda](#conda)
     * [Verify](#verify)
-    * [After the installation ..](#after-the-installation-)
-* [Contact and Support](#contact-and-support)
+    * [After the installation](#after-the-installation)
+* [Uninstall](#uninstall)
+* [Contact and Support](#contact--support)
 
 ### Requirements
 
@@ -198,6 +199,8 @@ source .venv/Scripts/activate
 >
 > Find more about `layout python` in [direnv/wiki/Python#venv-stdlib-module][direnv-wiki-python-venv].
 > 
+
+[direnv]: https://github.com/direnv/direnv/
 
 [direnv-wiki-python]: https://github.com/direnv/direnv/wiki/Python
 
@@ -431,7 +434,7 @@ pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --e
 <img src="docs/images/pvgis6_example_of_performance_analysis_qr_code.png" alt="QR-Code" width="200"/>
 
 
-# Uninstall
+## Uninstall
 
 You can uninstall `pvgis` with `pip`:
 
@@ -445,7 +448,7 @@ This removes the `pvgis` package from your current environment.
 
 
 
-# Contact & Support
+## Contact & Support
 
 > **⚠️ Important! Security vulnerabilities in the web service.**
 > For security concerns or breaches, please contact us directly through the mailbox. Please be as explicit as possible, describing all steps and providing example code to reproduce the issue.
@@ -461,7 +464,7 @@ This removes the `pvgis` package from your current environment.
     > I-21027 Ispra (VA)
     > Italy
 
-# 📜 License
+## 📜 License
 
 PVGIS is released under the **European Union Public Licence (EUPL) v1.2**.
 This ensures the software remains open and freely available
@@ -478,11 +481,11 @@ See:
 > and **Contribute Back**
 > whenever you reuse or extend the source code.
 
-# 🙏 Acknowledgments
+## 🙏 Acknowledgments
 
 The development of the Photovoltaic Geographic Information System (PVGIS) owes much to the collaboration and generosity of several key individuals. Beside the support from the PVGIS Team itself and staff of the Renewable Energies Unit, expert insights on a voluntary basis enhanced significantly the project's scope and impact. For an analyitc list please visit [ACKNOWLEDGEMENTS](ACKNOWLEDGEMENTS)
 
-# References
+## References
 
 [1] Jenco, M. (1992). Distribution of direct solar radiation on georelief and its modelling by means of complex digital model of terrain (in Slovak). *Geograficky casopis*, 44, 342-355.
 
