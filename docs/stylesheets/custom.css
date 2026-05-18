@@ -179,19 +179,31 @@
     color: rgba(255, 255, 255, 0.9);
 }
 
-[data-md-color-scheme="default"] .md-search.md-search--focused .md-search__input,
-[data-md-color-scheme="slate"] .md-search.md-search--focused .md-search__input {
+/* Material 9+ opens search via [data-md-toggle=search]:checked, not .md-search--focused */
+[data-md-color-scheme="default"] [data-md-toggle="search"]:checked ~ .md-header .md-search__input {
     color: #404040;
 }
 
-[data-md-color-scheme="default"] .md-search.md-search--focused .md-search__input::placeholder,
-[data-md-color-scheme="slate"] .md-search.md-search--focused .md-search__input::placeholder {
+[data-md-color-scheme="default"] [data-md-toggle="search"]:checked ~ .md-header .md-search__input::placeholder {
     color: rgba(0, 0, 0, 0.45);
 }
 
-[data-md-color-scheme="default"] .md-search.md-search--focused .md-search__icon,
-[data-md-color-scheme="slate"] .md-search.md-search--focused .md-search__icon {
+[data-md-color-scheme="default"] [data-md-toggle="search"]:checked ~ .md-header .md-search__input + .md-search__icon,
+[data-md-color-scheme="default"] [data-md-toggle="search"]:checked ~ .md-header .md-search__options .md-search__icon {
     color: rgba(0, 0, 0, 0.55);
+}
+
+[data-md-color-scheme="slate"] [data-md-toggle="search"]:checked ~ .md-header .md-search__input {
+    color: #ffffff;
+}
+
+[data-md-color-scheme="slate"] [data-md-toggle="search"]:checked ~ .md-header .md-search__input::placeholder {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+[data-md-color-scheme="slate"] [data-md-toggle="search"]:checked ~ .md-header .md-search__input + .md-search__icon,
+[data-md-color-scheme="slate"] [data-md-toggle="search"]:checked ~ .md-header .md-search__options .md-search__icon {
+    color: rgba(255, 255, 255, 0.9);
 }
 
 /* EC palette — slate */
