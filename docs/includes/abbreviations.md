@@ -18,3 +18,4 @@
 *[pip]: Python Package Manager
 *[SaaS]: Software as a Service
 *[CORS]: Cross-Origin Resource Sharing
+*[API]: Application Programming Interface
