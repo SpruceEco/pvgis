@@ -294,8 +294,9 @@ You can install PVGIS in an [editable mode][editable-installs].
 
 > PVGIS is under development so for the time being you may want to install
 > either _all_ dependencies or the _dev_ ones.  For the latter option, you can do
+>
 > ``` bash
-> pip install .[dev]`.
+> pip install ."[dev]"
 > ```
 >
 > This will install _all_ of : the core API and the CLI.

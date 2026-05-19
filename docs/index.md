@@ -47,7 +47,7 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
     - :material-sun-wireless-outline: Solar Radiation
     - :material-thermometer: Temperature
     - :wind_blowing_face: Wind Speed 
-    - :material-weather-partly-cloudy: Typical Meteorological Year for 9 climate variables
+    - :material-weather-partly-cloudy: Typical Meteorological Year ==_(Planned)_==
     
 - :material-map:{ .lg .middle } __Coverage & Maps__
 
@@ -61,7 +61,7 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
     ---
 
     - Supported by the 🇪🇺 European Commission
-    - :material-currency-eur-off: Cost free
+    - :material-currency-eur-off: Free to use
     - :material-lock-off: Open access
     - :material-search-web: [> 50K Web API requests / week]
 
@@ -77,19 +77,21 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
     - :material-open-source-initiative: Open Source [License](license.md) EUPL-1.2
 
 
-- :material-translate:{ .lg .middle } __Languages__
+- :material-translate:{ .lg .middle } __Languages__[^PVGIS_UI]
 
     ---
 
     ![](images/languages-in-pvgis.svg){align=right height=100px width=100px}
 
     - English
-    - French
-    - German
-    - Spanish
-    - Italian
+    - French ==_(Not available yet)_==
+    - German ==_(Not available yet)_==
+    - Spanish ==_(Not available yet)_==
+    - Italian ==_(Not available yet)_==
 
 </div>
+
+[^PVGIS_UI]: The language options listed above refer to the PVGIS web application UI at https://photovoltaic-geographic-information-system.ec.europa.eu/.
 
 ## Components
 
