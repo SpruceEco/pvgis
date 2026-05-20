@@ -86,8 +86,8 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
     - English
     - French ==_(Not available yet)_==
     - German ==_(Not available yet)_==
-    - Spanish ==_(Not available yet)_==
     - Italian ==_(Not available yet)_==
+    - Spanish ==_(Not available yet)_==
 
 </div>
 

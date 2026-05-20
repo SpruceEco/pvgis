@@ -66,11 +66,11 @@ series of timestamps. These are :
 - `--end-time` : an ending timestamp
 - `--periods` : the number of timestamps within a time range starting with the
   `start_time` and ending with the `end_time` timestamp.
-- `--frequency` :
+- `--frequency` : Pandas frequency. Check here the [documentation](https://pandas.pydata.org/pandas-docs/stable/user_guide/timeseries.html#offset-aliases).
 
-!!! seealso "Source code of..."
+!!! danger "Frequency"
 
-    **Update-Me**
+    When data are used their frequency is being guessed and respected by the CLI.
 
 ## Examples
 
