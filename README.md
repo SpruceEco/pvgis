@@ -99,13 +99,15 @@ providing location-specific estimates of power output for systems using various 
     - Open access
     - > 50K Web API requests / week[^4]
 
--  __Languages__[^1]
+-  __Languages__[^1][^7]
 
     ![](docs/images/languages-in-pvgis.svg){align=right height=100px width=100px}
 
     - English
-    - French  | German
-    - Spanish | Italian
+    - French _(Not available yet)_
+    - German _(Not avaialble yet)_
+    - Italian _(Not available yet)_
+    - Spanish _(Note available yet)_
 
 ## 📚 Documentation
 
@@ -518,6 +520,8 @@ _Consider checking the “Think Before Printing” guide before printing this RE
 [^5]: Printing ? [:thinking: https://thinkbeforeprinting.org/](https://thinkbeforeprinting.org/)
 
 [^6]: Refers to the open SaaS offered to users
+
+[^7]: The language options listed above refer to the PVGIS web application UI at https://photovoltaic-geographic-information-system.ec.europa.eu/.
 
 <!--Links-->
 [JRC]: https://joint-research-centre.ec.europa.eu/index_en
