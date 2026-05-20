@@ -6,7 +6,7 @@
 
 ## In a nutshell
 
-_**P**hotovoltaic **G**eographic **I**nformation **S**ystem_[^1][^2][^3] is the European Commission's public web service for estimating photovoltaic ⚡ energy production and 🔆 solar radiation.
+_**P**hotovoltaic **G**eographic **I**nformation **S**ystem_ [^1][^2][^3] is the European Commission's public web service for estimating photovoltaic ⚡ energy production and 🔆 solar radiation.
 
 ### Who is PVGIS for?
 
@@ -35,9 +35,9 @@ _**P**hotovoltaic **G**eographic **I**nformation **S**ystem_[^1][^2][^3] is the 
 
 This project is built exclusively from open-source components and aligns with the [European Open Source Strategy](https://commission.europa.eu/about/departments-and-executive-agencies/digital-services/open-source-software-strategy_en).
 
-### Public code & SaaS
+### Public code & SaaS [^6]
 
-This repository hosts **PVGIS 6**, a brand-new all-Python & NumPy implementation of _PVGIS_ [^1]. It is a prototype meant to replace the legacy C/C++ engine behind the current public web service. **Expect regular updates at this stage of the project!**
+This repository hosts **PVGIS 6**, a brand-new all-Python & NumPy implementation of _PVGIS_ [^1][^6]. It is a prototype meant to replace the legacy C/C++ engine behind the current public web service. **Expect regular updates at this stage of the project!**
 Visit the service API landing page [here](https://photovoltaic-geographic-information-system.ec.europa.eu/api/).
 
 Other available documentation resources for developers are:
@@ -92,14 +92,14 @@ providing location-specific estimates of power output for systems using various 
     - Locally:
         - Depends entirely on your dataset.
 
-- __Public Service__[^1]
+- __Public Service__ [^1][^6]
 
     - Supported by the 🇪🇺 European Commission
     - Cost free
     - Open access
-    - > 50K Web API requests / week[^4]
+    - > 50K Web API requests / week [^4]
 
--  __Languages__[^1][^7]
+-  __Languages__ [^1][^7]
 
     ![](docs/images/languages-in-pvgis.svg){align=right height=100px width=100px}
 
@@ -505,7 +505,7 @@ The development of the Photovoltaic Geographic Information System (PVGIS) owes m
 
 > **Made by the European Commission for the global solar community**.
 
-_Consider checking the “Think Before Printing” guide before printing this README[^5]_
+_Consider checking the “Think Before Printing” guide before printing this README_ [^5]
 
 <!--Shortcuts and References-->
 
