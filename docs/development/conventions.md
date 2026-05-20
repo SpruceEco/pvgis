@@ -62,20 +62,16 @@ To ensure clarity, consistency, and ease of navigation across different platform
 ### Format
 
 ```
-<issue number>-gitlab-<describe issue>
+<issue number>-<short-description>
 ```
 
 - **Issue Number**: Prefixing the branch name with the issue number directly links the branch to its corresponding issue. This practice facilitates automatic referencing in GitLab and aids developers in quickly locating and associating branches with their respective issues.
 
-- **Git Host Name**: Including a service-specific name (e.g., `gitlab`) after the issue number, references the Git-based hosting platform of the issue. This is useful in case of migrating repositories between services, such as from GitLab to GitHub.
-
-- **Issue Description**: Following the _issue number_ and _git host name_ with a short keyword-style description of the issue, should give an insight into the purpose of the branch.
+- **Issue Description**: Following the _issue number_ a short keyword-style description of the issue, should give an insight into the purpose of the branch.
 
 ### Examples
 
-- 129-add-different-panel-orientation-tilt
-
-The diagram below uses a **quoted** branch name so Mermaid does not treat the leading issue number as an expression.
+- Example branch 129-add-different-panel-orientation-tilt
 
 ```mermaid
 gitGraph
@@ -86,7 +82,7 @@ gitGraph
 
 ## Rationale
 
-The adopted naming convention offers :
+The adopted naming convention offers:
 
 - **Readability and Understandability**: Clear and descriptive branch names improve navigation and comprehension for all team members, regardless of their familiarity with the issue tracker.
 
