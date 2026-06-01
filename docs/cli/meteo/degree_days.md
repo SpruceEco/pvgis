@@ -13,7 +13,7 @@ tags:
 You can compute cooling and heating degree days with the PVGIS CLI:
 
 ```bash exec="true" result="ansi" source="above"
-pvgis meteo degree-days
+pvgis meteo degree-days --help
 ```
 
 You can select different modes and adjust thresholds.

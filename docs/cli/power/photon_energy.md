@@ -11,5 +11,5 @@ tags:
 Estimate the average photon energy (APE) with:
 
 ``` bash exec="true" result="ansi" source="above"
-pvgis power photon-energy
+pvgis power photon-energy --help
 ```

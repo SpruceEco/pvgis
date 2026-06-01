@@ -15,7 +15,7 @@ To begin with,
 let's see the available command by running:
 
 ``` bash exec="true" result="ansi" source="material-block" width="120"
-pvgis irradiance reflected
+pvgis irradiance reflected --help
 ```
 
 ## Ground-reflected irradiance

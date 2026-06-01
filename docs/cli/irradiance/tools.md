@@ -36,5 +36,5 @@ there are many parameters at your fingertips.
 We can see the list of available subcommands for `irradiance` by running
 
 ``` bash exec="true" result="ansi" source="above"
-pvgis irradiance
+pvgis irradiance --help
 ```

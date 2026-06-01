@@ -25,17 +25,17 @@ Bellow a quick presentation of the available series analysis tools.
 ## Select data over a location and time
 
 ``` bash exec="true" result="ansi" source="material-block" width="120"
-pvgis series select
+pvgis series select --help
 ```
 
 ## Save result into a plot
 
 ``` bash exec="true" result="ansi" source="material-block" width="120"
-pvgis series plot
+pvgis series plot --help
 ```
 
 ## Print results into the terminal
 
 ``` bash exec="true" result="ansi" source="material-block" width="120"
-pvgis series uniplot
+pvgis series uniplot --help
 ```

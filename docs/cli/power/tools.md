@@ -29,11 +29,11 @@ tags:
 
 
 ``` bash exec="true" result="ansi" source="material-block" width="120"
-pvgis power
+pvgis power --help
 ```
 
 And to calculate the performace:
 
 ``` bash exec="true" result="ansi" source="material-block" width="120"
-pvgis performance
+pvgis performance --help
 ```

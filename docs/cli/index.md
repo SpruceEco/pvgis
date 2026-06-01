@@ -33,5 +33,5 @@ PVGIS is _also_ a collection of command-line tools. Follow this guide to become 
 Run the following command and have a look in the collection:
 
 ``` bash exec="true" result="ansi" source="material-block" width="120"
-pvgis
+pvgis --help
 ```
