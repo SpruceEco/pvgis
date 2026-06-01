@@ -457,7 +457,7 @@ This removes the `pvgis` package from your current environment.
 > For security concerns or breaches, please contact us directly through the mailbox. Please be as explicit as possible, describing all steps and providing example code to reproduce the issue.
 
 - Questions and comments can be sent to our mailbox: [JRC-PVGIS@ec.europa.eu](JRC-PVGIS@ec.europa.eu).
-- Start a discussion or report a bug at [Issues](https://code.europa.eu/pvgis/pvgis/-/work_items).
+- Start a discussion or report a bug at [Issues](https://code.europa.eu/pvgis/pvgis/-/work_items) — see [CONTRIBUTING.md](CONTRIBUTING.md) for templates and workflow.
 - [Email a new issue to this project](incoming+pvgis-pvgis-1570-glimt-46o46s66pp6mjzvmx8bep2oo9-issue@code.europa.eu).
 - __Postal Address__:
 
