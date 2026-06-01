@@ -59,6 +59,7 @@ from pvgis.log import log_function_call
 
 @log_function_call
 def photovoltaic_efficiency_series(
+    ctx: typer.Context,
     irradiance_series: Annotated[List[float], typer_argument_irradiance_series],
     spectral_factor_series: Annotated[
         SpectralFactorSeries, typer_argument_spectral_factor_series
@@ -96,7 +97,6 @@ def photovoltaic_efficiency_series(
     log: Annotated[int, typer_option_log] = LOG_LEVEL_DEFAULT,
     fingerprint: Annotated[bool, typer_option_fingerprint] = FINGERPRINT_FLAG_DEFAULT,
     metadata: Annotated[bool, typer_option_command_metadata] = False,
-    ctx: typer.Context = typer.Context,
 ):
     photovoltaic_efficiency_series = calculate_pv_efficiency_series(
         irradiance_series=irradiance_series,
@@ -154,11 +154,10 @@ def photovoltaic_efficiency_series(
 
         print_finger_hash(dictionary=photovoltaic_efficiency_series.components)
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
     # Call write_irradiance_csv() last : it modifies the input dictionary !
     # if csv:
     #     write_irradiance_csv(

@@ -94,6 +94,7 @@ from pvgis.api.series.models import MethodForInexactMatches
 
 
 def degree_days(
+    ctx: typer.Context,
     temperature_series: Annotated[
         TemperatureSeries, typer_argument_temperature_series
     ] = TEMPERATURE_DEFAULT,
@@ -454,11 +455,10 @@ def degree_days(
         print_finger_hash(dictionary=results)
 
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
 
     if csv:
         import csv as csv_module

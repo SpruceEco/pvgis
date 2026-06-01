@@ -3,6 +3,8 @@ CLI module to calculate the direct inclined irradiance component over a
 location for a period in time.
 """
 
+import typer
+
 from pvgis.log import logger
 from datetime import datetime
 from pathlib import Path
@@ -133,6 +135,7 @@ from pvgis.log import log_function_call
 
 @log_function_call
 def get_direct_inclined_irradiance_series(
+    ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude],
     latitude: Annotated[float, typer_argument_latitude],
     elevation: Annotated[float, typer_argument_elevation],
@@ -330,11 +333,10 @@ def get_direct_inclined_irradiance_series(
 
         print_finger_hash(dictionary=direct_inclined_irradiance_series.components)
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
     # Call write_irradiance_csv() last : it modifies the input dictionary !
     if csv:
         from pvgis.cli.write import write_irradiance_csv

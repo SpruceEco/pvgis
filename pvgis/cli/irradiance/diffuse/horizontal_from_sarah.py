@@ -3,6 +3,8 @@ CLI module to calculate the diffuse horizontal irradiance component over a
 location for a period in time based on external solar irradiance time series.
 """
 
+import typer
+
 from zoneinfo import ZoneInfo
 
 from pvgis.core.arrays import create_array
@@ -93,6 +95,7 @@ from pandas import Timestamp
 
 @log_function_call
 def get_diffuse_horizontal_from_global_and_direct_irradiance(
+    ctx: typer.Context,
     shortwave: Annotated[Path, typer_argument_global_horizontal_irradiance],
     direct: Annotated[Path, typer_argument_direct_horizontal_irradiance],
     longitude: Annotated[float, typer_argument_longitude_in_degrees],
@@ -260,11 +263,10 @@ def get_diffuse_horizontal_from_global_and_direct_irradiance(
 
         print_finger_hash(dictionary=diffuse_horizontal_irradiance_series.components)
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
     # Call write_irradiance_csv() last : it modifies the input dictionary !
     if csv:
         from pvgis.cli.write import write_irradiance_csv

@@ -1,3 +1,5 @@
+import typer
+
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated
@@ -71,6 +73,7 @@ from pvgis.log import log_function_call
 
 @log_function_call
 def get_extraterrestrial_normal_irradiance_series(
+    ctx: typer.Context,
     timestamps: Annotated[DatetimeIndex, typer_argument_timestamps] = str(
         now_utc_datetimezone()
     ),
@@ -177,11 +180,10 @@ def get_extraterrestrial_normal_irradiance_series(
             dictionary=extraterrestrial_normal_irradiance_series.components
         )
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
     # Call write_irradiance_csv() last : it modifies the input dictionary !
     if csv:
         from pvgis.cli.write import write_irradiance_csv

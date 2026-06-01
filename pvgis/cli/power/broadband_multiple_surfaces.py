@@ -192,6 +192,7 @@ from pvgis.api.irradiance.diffuse.horizontal_from_sarah import (
 
 @log_function_call
 def photovoltaic_power_output_series_from_multiple_surfaces(
+    ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude],
     latitude: Annotated[float, typer_argument_latitude],
     elevation: Annotated[float, typer_argument_elevation],
@@ -535,11 +536,10 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
 
         print_finger_hash(dictionary=photovoltaic_power_output_series.components)
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
     # Call write_irradiance_csv() last : it modifies the input dictionary !
     if csv:
         from pvgis.cli.write import write_irradiance_csv
