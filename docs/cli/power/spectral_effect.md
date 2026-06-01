@@ -21,7 +21,7 @@ photovoltaic performance.
 Inspect the dedicated command and its options:
 
 ``` bash exec="true" result="ansi" source="above"
-pvgis performance spectral-factor
+pvgis performance spectral-factor --help
 ```
 
 ## Notes

@@ -15,7 +15,7 @@ To begin with,
 let's see the available subcommands by running
 
 ``` bash exec="true" result="ansi" source="material-block" width="120"
-pvgis irradiance direct
+pvgis irradiance direct --help
 ```
 
 ## Direct inclined

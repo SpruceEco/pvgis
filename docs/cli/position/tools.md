@@ -39,5 +39,5 @@ tags:
 We can see the list of available subcommands for `position` by running:
 
 ``` bash exec="true" result="ansi" source="above"
-pvgis position
+pvgis position --help
 ```

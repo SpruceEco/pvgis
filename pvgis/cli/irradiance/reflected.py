@@ -3,6 +3,8 @@ CLI module to calculate the reflected irradiance component over a
 location for a period in time.
 """
 
+import typer
+
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated
@@ -124,6 +126,7 @@ from pvgis.log import logger
 
 
 def get_ground_reflected_inclined_irradiance_series(
+    ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude],
     latitude: Annotated[float, typer_argument_latitude],
     elevation: Annotated[float, typer_argument_elevation],
@@ -327,11 +330,10 @@ def get_ground_reflected_inclined_irradiance_series(
             dictionary=ground_reflected_inclined_irradiance_series.components
         )
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
     # Call write_irradiance_csv() last : it modifies the input dictionary !
     if csv:
         from pvgis.cli.write import write_irradiance_csv

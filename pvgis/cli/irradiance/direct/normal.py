@@ -3,6 +3,8 @@ CLI module to calculate the direct normal irradiance component over a
 location for a period in time.
 """
 
+import typer
+
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated
@@ -78,6 +80,7 @@ from pvgis.log import log_function_call
 
 @log_function_call
 def get_direct_normal_irradiance_series(
+    ctx: typer.Context,
     timestamps: Annotated[DatetimeIndex | None, typer_argument_timestamps] = str(
         Timestamp.now("UTC")
     ),
@@ -192,11 +195,10 @@ def get_direct_normal_irradiance_series(
 
         print_finger_hash(dictionary=direct_normal_irradiance_series.components)
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
     # Call write_irradiance_csv() last : it modifies the input dictionary !
     if csv:
         from pvgis.cli.write import write_irradiance_csv

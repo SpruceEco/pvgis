@@ -31,5 +31,5 @@ available to customize your analysis.
 We can see the list of available subcommands for `meteo` by running:
 
 ``` bash exec="true" result="ansi" source="above"
-pvgis meteo
+pvgis meteo --help
 ```

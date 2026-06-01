@@ -14,7 +14,7 @@ To start with,
 let us check the interface of the `irradiance` commands:
 
 ``` bash exec="true" result="ansi" source="material-block" width="200"
-pvgis irradiance 
+pvgis irradiance --help
 ```
 
 We can simulate all components of solar radiation: *direct*, *diffuse*, *reflected* and *global*. Let us begin, however, with the **global** and **direct** components. These are, after all, the ones we will compare against the SARAH-3 satellite-based observations.
@@ -36,7 +36,7 @@ pvgis irradiance global horizontal \
     For the above command, we can get the help via:
 
     ``` bash exec="true" result="ansi" source="material-block" width="200"
-    pvgis irradiance global horizontal
+    pvgis irradiance global horizontal --help
     ```
 
 

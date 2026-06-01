@@ -158,6 +158,7 @@ from pvgis.cli.typer.time_series import (
 
 @log_function_call
 def spectral_factor(
+    ctx: typer.Context,
     irradiance: Annotated[
         Path,
         typer_argument_spectrally_resolved_irradiance,
@@ -500,11 +501,10 @@ def spectral_factor(
             terminal_width_fraction=terminal_width_fraction,
         )
     if metadata:
-        import click
 
         from pvgis.cli.print import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
     if fingerprint and not analysis:
         from pvgis.cli.print.fingerprint import print_finger_hash
 

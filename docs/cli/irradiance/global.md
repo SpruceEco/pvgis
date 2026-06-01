@@ -15,7 +15,7 @@ the `irradiance global` sub-commands `inclined`, `horizontal` and `spectral`.
 !!! help "`irradiance global`"
 
     ``` bash exec="true" result="ansi" source="material-block" width="120"
-    pvgis irradiance global
+    pvgis irradiance global --help
     ```
 
 ## Global inclined

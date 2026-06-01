@@ -242,6 +242,7 @@ def introduction():
     no_args_is_help=True,
 )
 def optimal_surface_position(
+    ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude],
     latitude: Annotated[float, typer_argument_latitude],
     elevation: Annotated[float, typer_argument_elevation],
@@ -533,11 +534,10 @@ def optimal_surface_position(
                 rounding_places=rounding_places,
             )
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
 
     if fingerprint:
         from pvgis.cli.print.fingerprint import print_finger_hash

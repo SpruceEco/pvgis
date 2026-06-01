@@ -13,7 +13,7 @@ tags:
 Similarly to the previous [command](broadband.md), the total power over multiple surfaces can be calculated with:
 
 ``` bash exec="true" result="ansi" source="material-block" width="120"
-pvgis power broadband-multi
+pvgis power broadband-multi --help
 ```
 
 ## Example & differences

@@ -114,6 +114,7 @@ def tmy_weighting(
 
 
 def tmy(
+    ctx: typer.Context,
     time_series: Annotated[Path, typer_argument_time_series],
     meteorological_variable: Annotated[
         MeteorologicalVariable,
@@ -404,11 +405,10 @@ def tmy(
 
         # print_finger_hash(dictionary=tmy[list(tmy.data_vars)[0]])
     if metadata:
-        import click
 
         from pvgis.cli.print.metadata import print_command_metadata
 
-        print_command_metadata(context=click.get_current_context())
+        print_command_metadata(context=ctx)
     # Call write_irradiance_csv() last : it modifies the input dictionary !
     if csv:
         print(f"[code]csv[/code] {NOT_IMPLEMENTED_CLI}")
