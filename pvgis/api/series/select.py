@@ -210,15 +210,10 @@ def select_time_series(
                 and location_time_series.time.size > 1
             ):
                 if location_time_series.indexes["time"].duplicated().any():
-                    logger.error(
+                    logger.warning(
                         f"Duplicate timestamps detected in location_time_series.",
                         alt=f"[red]Duplicate timestamps detected in location_time_series![/red]",
                     )
-                    if (
-                        not remap_to_month_start
-                        and location_time_series.indexes["time"].duplicated().any()
-                    ):
-                        raise ValueError("Duplicate timestaps detected!")
                 logger.debug(
                     f"Selected timestamps from location time series : {location_time_series}",
                     alt=f"[bold]Selected[/bold] [blue]timestamps[/blue] from [brown]location[/brown] time series : {location_time_series}",
@@ -480,15 +475,10 @@ def select_time_series_from_array_or_set(
                 and location_time_series.time.size > 1
             ):
                 if location_time_series.indexes["time"].duplicated().any():
-                    logger.error(
+                    logger.warning(
                         f"Duplicate timestamps detected in location_time_series.",
                         alt=f"[red]Duplicate timestamps detected in location_time_series![/red]",
                     )
-                    if (
-                        not remap_to_month_start
-                        and location_time_series.indexes["time"].duplicated().any()
-                    ):
-                        raise ValueError("Duplicate timestaps detected!")
                 logger.debug(
                     f"Selected timestamps from location time series : {location_time_series}",
                     alt=f"[bold]Selected[/bold] [blue]timestamps[/blue] from [brown]location[/brown] time series : {location_time_series}",
