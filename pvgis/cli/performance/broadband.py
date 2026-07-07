@@ -23,6 +23,7 @@ from pvgis import (
 from pvgis.api.irradiance.diffuse.horizontal_from_sarah import (
     read_horizontal_irradiance_components_from_sarah,
 )
+from pvgis.api.statistics.energy import effective_irradiance_to_energy_wh_per_timestep
 from pvgis.api.irradiance.models import (
     MethodForInexactMatches,
     ModuleTemperatureAlgorithm,
@@ -40,6 +41,7 @@ from pvgis.api.position.models import (
 from pvgis.api.power.broadband import (
     calculate_photovoltaic_power_output_series,
 )
+from pvgis.core.labels import is_individual_surface_component
 from pvgis.api.power.broadband_multiple_surfaces import (
     calculate_photovoltaic_power_output_series_from_multiple_surfaces,
 )
@@ -520,7 +522,12 @@ def photovoltaic_power_output_series(
         print_series_statistics(
             data_array=photovoltaic_power_output_series.value,
             data_units=POWER_UNIT,
-            energy_array=photovoltaic_power_output_series.value * peak_power,
+            energy_array=effective_irradiance_to_energy_wh_per_timestep(
+                photovoltaic_power_output_series.value,
+                timestamps,
+                peak_power,
+                photovoltaic_power_output_series.components,
+            ),
             energy_units=ENERGY_UNIT,
             irradiance_array=(
                 photovoltaic_power_output_series.components[
@@ -551,10 +558,6 @@ def photovoltaic_power_output_series(
             timezone=timezone,
             dictionary=photovoltaic_power_output_series.components,
             rounding_places=1,
-            index=index,
-            surface_orientation=True,
-            surface_tilt=True,
-            horizon_profile=horizon_profile,
             version=version,
             fingerprint=fingerprint,
             verbose=verbose,
@@ -909,14 +912,20 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
             photovoltaic_power_output_series.value.shape
         )
         for component in photovoltaic_power_output_series.components:
-            if component.startswith("Surface #"):
+            if is_individual_surface_component(component):
+                surface_peak_power = photovoltaic_power_output_series.components[
+                    component
+                ][PEAK_POWER_COLUMN_NAME]
+                surface_power = photovoltaic_power_output_series.components[component][
+                    PHOTOVOLTAIC_POWER_COLUMN_NAME
+                ]
                 sum_of_photovoltaic_power_output_series += (
-                    photovoltaic_power_output_series.components[component][
-                        PHOTOVOLTAIC_POWER_COLUMN_NAME
-                    ]
-                    * photovoltaic_power_output_series.components[component][
-                        PEAK_POWER_COLUMN_NAME
-                    ]
+                    effective_irradiance_to_energy_wh_per_timestep(
+                        surface_power,
+                        timestamps,
+                        surface_peak_power,
+                        photovoltaic_power_output_series.components,
+                    )
                 )
         print_series_statistics(
             data_array=photovoltaic_power_output_series.value,
@@ -945,11 +954,7 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
             elevation=elevation,
             timestamps=timestamps,
             dictionary=photovoltaic_power_output_series.components,
-            # title=photovoltaic_power_output_series['Title'] + f" series {POWER_UNIT}",
-            rounding_places=1,  # minimalism
-            index=index,
-            surface_orientation=True,
-            surface_tilt=True,
+            rounding_places=1,
             fingerprint=fingerprint,
             verbose=verbose,
         )
