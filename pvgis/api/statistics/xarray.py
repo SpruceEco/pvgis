@@ -44,6 +44,7 @@ from pvgis.api.statistics.fields import (
 )
 from pvgis.constants import (
     ENERGY_UNIT,
+    ENERGY_PER_PEAK_POWER_UNIT,
     GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     SPECTRAL_FACTOR_COLUMN_NAME,
 )
@@ -223,8 +224,12 @@ def generate_series_statistics(
         },  # if verbose > 2 else {},
         "Coordinates": lambda: (
             {
-                LONGITUDE_OF_MAXIMUM_STAT_NAME: data_xarray.argmax("lon", skipna=True).item(),
-                LATITUDE_OF_MAXIMUM_STAT_NAME: data_xarray.argmax("lat", skipna=True).item(),
+                LONGITUDE_OF_MAXIMUM_STAT_NAME: data_xarray.argmax(
+                    "lon", skipna=True
+                ).item(),
+                LATITUDE_OF_MAXIMUM_STAT_NAME: data_xarray.argmax(
+                    "lat", skipna=True
+                ).item(),
             }
             if "longitude" in data_xarray.dims and "latitude" in data_xarray.dims
             else {}
@@ -264,7 +269,9 @@ def group_series_statistics(
         energy_means_key = grouped_energy_means_key(frequency_label, group_label)
         energy_summary_key = grouped_energy_summary_key(frequency_label, group_label)
         make_grouped_stat_display_name(frequency_label, "energy", "means", group_label)
-        make_grouped_stat_display_name(frequency_label, "energy", "summary", group_label)
+        make_grouped_stat_display_name(
+            frequency_label, "energy", "summary", group_label
+        )
         if groupby in ["Y", "YE", "M", "ME", "S", "h", "H"]:
             statistics[energy_means_key] = {
                 "value": (
@@ -369,7 +376,9 @@ def group_series_statistics(
             "units": data_xarray_units,
         }
         if irradiance_xarray is not None:
-            statistics[grouped_resample_irradiance_means_key(frequency_label, groupby)] = {
+            statistics[
+                grouped_resample_irradiance_means_key(frequency_label, groupby)
+            ] = {
                 "value": irradiance_xarray.resample(time=groupby).mean().values,
                 "units": irradiance_xarray_units,
             }
@@ -387,7 +396,7 @@ def calculate_series_statistics(
     data_array: numpy.ndarray,
     energy_array: numpy.ndarray | None = None,
     irradiance_array: numpy.ndarray | None = None,
-    data_units: str = ENERGY_UNIT,
+    data_units: str = ENERGY_PER_PEAK_POWER_UNIT,
     energy_units: str = ENERGY_UNIT,
     irradiance_units: str = "Wh/m²",
     temperature_array: numpy.ndarray | None = None,
