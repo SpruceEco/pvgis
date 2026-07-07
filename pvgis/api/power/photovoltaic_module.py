@@ -25,8 +25,6 @@ class PhotovoltaicModuleModel(StrEnum):
     CSI_INTEGRATED_2025 = "cSi:Integrated 2025"
     CSI_FREE_STANDING = "cSi:Free standing"
     CSI_INTEGRATED = "cSi:Integrated"
-    OLD_CSI_FREE_STANDING = "Old cSi:Free standing"
-    OLD_CSI_INTEGRATED = "Old cSi:Integrated"
     CIS_FREE_STANDING = "CIS:Free standing"
     CIS_INTEGRATED = "CIS:Integrated"
     CDTE_FREE_STANDING = "CdTe:Free standing"
