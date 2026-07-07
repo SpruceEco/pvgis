@@ -16,6 +16,17 @@ A function for each case. Is it necessary???
 """
 
 
+def _surface_angle_scalars(
+    surface_angle,
+    mode: SurfacePositionOptimizerMode,
+) -> float | tuple[float, float]:
+    """Convert SciPy optimizer vectors to Python float scalars."""
+    values = np.asarray(surface_angle, dtype=float).ravel()
+    if mode == SurfacePositionOptimizerMode.Orientation_and_Tilt:
+        return values[0].item(), values[1].item()
+    return values[0].item()
+
+
 def calculate_mean_negative_photovoltaic_power_output(
     surface_angle: tuple,
     objective_function_arguments: dict,
@@ -46,21 +57,24 @@ def calculate_mean_negative_photovoltaic_power_output(
         The mean negative photovoltaic power output.
     """
     if mode == SurfacePositionOptimizerMode.Tilt:
+        surface_tilt = _surface_angle_scalars(surface_angle, mode)
         photovoltaic_power_output_series = calculate_photovoltaic_power_output_series(
-            surface_tilt=surface_angle,
+            surface_tilt=surface_tilt,
             **objective_function_arguments,
         )
 
     if mode == SurfacePositionOptimizerMode.Orientation:
+        surface_orientation = _surface_angle_scalars(surface_angle, mode)
         photovoltaic_power_output_series = calculate_photovoltaic_power_output_series(
-            surface_orientation=surface_angle,
+            surface_orientation=surface_orientation,
             **objective_function_arguments,
         )
 
     if mode == SurfacePositionOptimizerMode.Orientation_and_Tilt:
+        surface_orientation, surface_tilt = _surface_angle_scalars(surface_angle, mode)
         photovoltaic_power_output_series = calculate_photovoltaic_power_output_series(
-            surface_orientation=surface_angle[0],
-            surface_tilt=surface_angle[1],
+            surface_orientation=surface_orientation,
+            surface_tilt=surface_tilt,
             **objective_function_arguments,
         )
 

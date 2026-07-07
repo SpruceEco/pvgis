@@ -4,6 +4,7 @@ from typing import Tuple, List
 from zoneinfo import ZoneInfo
 
 from numpy import datetime64 as numpy_datetime64
+import numpy as np
 from pandas import DatetimeIndex, Timestamp
 from pydantic import BaseModel, ConfigDict, confloat, field_validator
 from xarray import DataArray
@@ -404,14 +405,18 @@ class SurfaceTiltModel(BaseModel):
         description="""Surface tilt (or slope) (β) is the angle between the inclined surface (slope) and the horizontal plane.""",
     )
 
-    @field_validator("surface_tilt")
+    @field_validator("surface_tilt", mode="before")
+    @classmethod
     def validate_surface_tilt(cls, input) -> SurfaceTilt:
         if isinstance(input, SurfaceTilt):
             return input
-        elif isinstance(input, float):
-            return SurfaceTilt(value=input, unit=RADIANS)
-        else:
-            raise ValueError(f"{MESSAGE_UNSUPPORTED_TYPE} `surface_tilt`")
+        if isinstance(input, np.ndarray):
+            return SurfaceTilt(value=float(np.asarray(input, dtype=float)), unit=RADIANS)
+        if isinstance(input, np.generic):
+            return SurfaceTilt(value=float(np.asarray(input, dtype=float)), unit=RADIANS)
+        if isinstance(input, (float, int)):
+            return SurfaceTilt(value=float(np.asarray(input, dtype=float)), unit=RADIANS)
+        raise ValueError(f"{MESSAGE_UNSUPPORTED_TYPE} `surface_tilt`")
 
 
 class SurfaceOrientationModel(BaseModel):
@@ -420,14 +425,24 @@ class SurfaceOrientationModel(BaseModel):
         description="""Surface orientation (also known as aspect or azimuth) is the projected angle measured clockwise from true north"""
     )
 
-    @field_validator("surface_orientation")
+    @field_validator("surface_orientation", mode="before")
+    @classmethod
     def validate_surface_orientation(cls, input) -> SurfaceOrientation:
         if isinstance(input, SurfaceOrientation):
             return input
-        elif isinstance(input, float):
-            return SurfaceOrientation(value=input, unit=RADIANS)
-        else:
-            raise ValueError(f"{MESSAGE_UNSUPPORTED_TYPE} `surface_orientation`")
+        if isinstance(input, np.ndarray):
+            return SurfaceOrientation(
+                value=float(np.asarray(input, dtype=float)), unit=RADIANS
+            )
+        if isinstance(input, np.generic):
+            return SurfaceOrientation(
+                value=float(np.asarray(input, dtype=float)), unit=RADIANS
+            )
+        if isinstance(input, (float, int)):
+            return SurfaceOrientation(
+                value=float(np.asarray(input, dtype=float)), unit=RADIANS
+            )
+        raise ValueError(f"{MESSAGE_UNSUPPORTED_TYPE} `surface_orientation`")
 
 
 class HorizonProfileModel(BaseModel):

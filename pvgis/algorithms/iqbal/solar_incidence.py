@@ -287,7 +287,7 @@ def calculate_solar_incidence_series_iqbal(
     )  # Using a callback fails!
     # and keep track of the position of the sun relative to the horizon
     sun_horizon_position_series = create_array(
-        timestamps.shape, dtype="object", init_method="empty", backend=array_backend
+        timestamps.shape, dtype="object", init_method="none", backend=array_backend
     )
     mask_below_horizon = create_array(
         timestamps.shape, dtype="bool", init_method="empty", backend=array_backend
@@ -302,9 +302,9 @@ def calculate_solar_incidence_series_iqbal(
     # For sun below the horizon
     if SunHorizonPositionModel.below in sun_horizon_positions:
         mask_below_horizon = solar_zenith_series.value > pi / 2
-        sun_horizon_position_series[mask_below_horizon] = [
+        sun_horizon_position_series[mask_below_horizon] = (
             SunHorizonPositionModel.below.value
-        ]
+        )
 
     # For very low sun angles
     if SunHorizonPositionModel.low_angle in sun_horizon_positions:
@@ -324,9 +324,9 @@ def calculate_solar_incidence_series_iqbal(
             (solar_zenith_series.value < pi / 2),
             sun_horizon_position_series == None,  # operate only on unset elements
         )
-        sun_horizon_position_series[mask_above_horizon] = [
+        sun_horizon_position_series[mask_above_horizon] = (
             SunHorizonPositionModel.above.value
-        ]
+        )
 
     # `surface_in_shade_series` can be omitted by callers.
     if surface_in_shade_series is None:

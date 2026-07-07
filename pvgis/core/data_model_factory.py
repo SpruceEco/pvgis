@@ -289,6 +289,10 @@ def _custom_getattr(self, attribute_name):
         )
 
 
+def _custom_setattr(self, attribute_name, value):
+    BaseModel.__setattr__(self, attribute_name, value)
+
+
 class DataModelFactory:
     _cache = {}
 
@@ -488,6 +492,7 @@ class DataModelFactory:
         base_model = NumpyModel if use_numpy_model else BaseModel
         model_attributes = {
             "__getattr__": _custom_getattr,
+            "__setattr__": _custom_setattr,
             "__annotations__": annotations,
             "__module__": __package__.split(".")[0],
             "__qualname__": data_model_name,

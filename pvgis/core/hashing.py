@@ -12,6 +12,13 @@ def ndarray_to_list(obj):
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
 
+def orjson_default(obj):
+    try:
+        return ndarray_to_list(obj)
+    except TypeError:
+        return obj.__dict__
+
+
 def generate_hash(output, person=b"PVGIS"):
     hash_object = hashlib.blake2b(
         digest_size=32,
@@ -39,7 +46,7 @@ def generate_hash(output, person=b"PVGIS"):
         # For dictionaries, convert to a JSON string and then to bytes
         output_bytes = orjson.dumps(
             output,
-            default=lambda object: object.__dict__,
+            default=orjson_default,
             option=orjson.OPT_NON_STR_KEYS | orjson.OPT_SERIALIZE_NUMPY,
         )
     elif hasattr(output, "__hash__") and callable(output.__hash__):
@@ -52,7 +59,7 @@ def generate_hash(output, person=b"PVGIS"):
         # For xarray objects, convert to JSON and then to bytes
         output_bytes = orjson.dumps(
             output.to_dict(),
-            default=lambda object: object.__dict__,
+            default=orjson_default,
             option=orjson.OPT_NON_STR_KEYS | orjson.OPT_SERIALIZE_NUMPY,
         )
     else:
