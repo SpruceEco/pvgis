@@ -11,6 +11,7 @@ from pvgis import (
 )
 from pvgis.api.power.photovoltaic_module import PhotovoltaicModuleType
 from pvgis.api.utilities.conversions import round_float_values
+from pvgis.cli.formatting import get_display_column_name
 from pvgis.constants import (
     SPECTRAL_FACTOR_COLUMN_NAME,
     ALTITUDE_COLUMN_NAME,
@@ -29,7 +30,10 @@ from pvgis.constants import (
     NOT_AVAILABLE,
     POSITION_ALGORITHM_COLUMN_NAME,
     POSITION_ALGORITHM_NAME,
+    LOCAL_TIME_COLUMN_NAME,
     ROUNDING_PLACES_DEFAULT,
+    TITLE_KEY_NAME,
+    TIME_COLUMN_NAME,
     SHADING_STATES_COLUMN_NAME,
     SUN_HORIZON_POSITIONS_NAME,
     SURFACE_ORIENTATION_COLUMN_NAME,
@@ -38,9 +42,10 @@ from pvgis.constants import (
     SURFACE_TILT_NAME,
     TIME_ALGORITHM_COLUMN_NAME,
     TIME_ALGORITHM_NAME,
-    UNIT_NAME,
-    UNITLESS,
+    TIME_COLUMN_NAME,
+    TITLE_KEY_NAME,
     UNITS_COLUMN_NAME,
+    UNITLESS,
     ZENITH_COLUMN_NAME,
     ZENITH_NAME,
 )
@@ -154,7 +159,7 @@ def write_irradiance_csv(
     data and location.
     """
     # remove 'Title' and 'Fingerprint' : we don't want repeated values ! ----
-    dictionary.pop("Title", NOT_AVAILABLE)
+    dictionary.pop(TITLE_KEY_NAME, NOT_AVAILABLE)
     fingerprint = dictionary.pop(FINGERPRINT_COLUMN_NAME, None)
     if not fingerprint:
         fingerprint = Timestamp.now().isoformat(timespec="seconds")
@@ -170,12 +175,12 @@ def write_irradiance_csv(
     if index:
         header.insert(0, "Index")
     if longitude:
-        header.append("Longitude")
+        header.append(get_display_column_name(LONGITUDE_COLUMN_NAME))
     if latitude:
-        header.append("Latitude")
+        header.append(get_display_column_name(LATITUDE_COLUMN_NAME))
 
-    header.append("Time")
-    header.extend(dictionary.keys())
+    header.append(get_display_column_name(TIME_COLUMN_NAME))
+    header.extend(get_display_column_name(key) for key in dictionary.keys())
 
     # Convert single float or int values to arrays of the same length as timestamps
     for key, value in dictionary.items():
@@ -244,37 +249,39 @@ def write_solar_position_series_csv(
     if index:
         header.append("Index")
     if longitude is not None:
-        header.append(LONGITUDE_COLUMN_NAME)
+        header.append(get_display_column_name(LONGITUDE_COLUMN_NAME))
     if latitude is not None:
-        header.append(LATITUDE_COLUMN_NAME)
+        header.append(get_display_column_name(LATITUDE_COLUMN_NAME))
     if timestamps is not None:
-        header.append("Time")
+        header.append(get_display_column_name(TIME_COLUMN_NAME))
     if timezone is not None:
         header.append("Zone")
     if user_requested_timestamps is not None and user_requested_timezone is not None:
-        header.extend(["Local Time", "Local Zone"])
+        header.extend(
+            [
+                get_display_column_name(LOCAL_TIME_COLUMN_NAME),
+                "Local Zone",
+            ]
+        )
     if timing is not None:
-        header.append(TIME_ALGORITHM_COLUMN_NAME)
+        header.append(get_display_column_name(TIME_ALGORITHM_COLUMN_NAME))
     if declination is not None:
-        header.append(DECLINATION_COLUMN_NAME)
+        header.append(get_display_column_name(DECLINATION_COLUMN_NAME))
     if hour_angle is not None:
-        header.append(HOUR_ANGLE_COLUMN_NAME)
+        header.append(get_display_column_name(HOUR_ANGLE_COLUMN_NAME))
     if any(quantity is not None for quantity in quantities):
-        header.append(POSITION_ALGORITHM_COLUMN_NAME)
+        header.append(get_display_column_name(POSITION_ALGORITHM_COLUMN_NAME))
     if zenith is not None:
-        header.append(ZENITH_COLUMN_NAME)
+        header.append(get_display_column_name(ZENITH_COLUMN_NAME))
     if altitude is not None:
-        header.append(ALTITUDE_COLUMN_NAME)
+        header.append(get_display_column_name(ALTITUDE_COLUMN_NAME))
     if azimuth is not None:
-        header.append(AZIMUTH_COLUMN_NAME)
+        header.append(get_display_column_name(AZIMUTH_COLUMN_NAME))
     if incidence is not None:
-        header.append(SURFACE_ORIENTATION_COLUMN_NAME)
-        header.append(SURFACE_TILT_COLUMN_NAME)
-        header.append(INCIDENCE_COLUMN_NAME)
-    header.append(UNITS_COLUMN_NAME)
-    import re
-
-    header = [re.sub(r"[^A-Za-z0-9 ]+", "", h) for h in header]
+        header.append(get_display_column_name(SURFACE_ORIENTATION_COLUMN_NAME))
+        header.append(get_display_column_name(SURFACE_TILT_COLUMN_NAME))
+        header.append(get_display_column_name(INCIDENCE_COLUMN_NAME))
+    header.append(get_display_column_name(UNITS_COLUMN_NAME))
 
     rows = []
     # Iterate over each timestamp and its corresponding result
@@ -322,7 +329,7 @@ def write_solar_position_series_csv(
                 if incidence
                 else None
             )
-            units = safe_get_value(model_result, UNIT_NAME, UNITLESS)
+            units = safe_get_value(model_result, UNITS_COLUMN_NAME, UNITLESS)
 
             row = []
             if index:
@@ -409,11 +416,11 @@ def write_spectral_factor_csv(
     if index:
         header.append("Index")
     if longitude:
-        header.append("Longitude")
+        header.append(get_display_column_name(LONGITUDE_COLUMN_NAME))
     if latitude:
-        header.append("Latitude")
+        header.append(get_display_column_name(LATITUDE_COLUMN_NAME))
     
-    header.append("Time")
+    header.append(get_display_column_name(TIME_COLUMN_NAME))
 
     # Prepare the data for each spectral factor model and module type
     data_rows = []
@@ -426,7 +433,17 @@ def write_spectral_factor_csv(
                 spectral_factor_series = full(len(timestamps), spectral_factor_series)
 
             # Add the header for this particular module type and spectral factor model
-            header.append(f"{module_type.value} ({spectral_factor_model.name})")
+            module_label = (
+                module_type
+                if isinstance(module_type, str)
+                else getattr(module_type, "value", getattr(module_type, "name", module_type))
+            )
+            model_label = (
+                spectral_factor_model
+                if isinstance(spectral_factor_model, str)
+                else getattr(spectral_factor_model, "name", spectral_factor_model)
+            )
+            header.append(f"{module_label} ({model_label})")
 
             # Prepare the rows
             for idx, timestamp in enumerate(timestamps):
@@ -462,7 +479,7 @@ def write_surface_position_csv(
     """
     """
     # remove 'Title' and 'Fingerprint' : we don't want repeated values ! ----
-    dictionary.pop("Title", NOT_AVAILABLE)
+    dictionary.pop(TITLE_KEY_NAME, NOT_AVAILABLE)
     fingerprint = dictionary.pop(FINGERPRINT_COLUMN_NAME, None)
     if not fingerprint:
         fingerprint = Timestamp.now().isoformat(timespec="seconds")
@@ -475,14 +492,14 @@ def write_surface_position_csv(
     if index:
         header.insert(0, "Index")
     if longitude:
-        header.append("Longitude")
+        header.append(get_display_column_name(LONGITUDE_COLUMN_NAME))
     if latitude:
-        header.append("Latitude")
+        header.append(get_display_column_name(LATITUDE_COLUMN_NAME))
 
     header.append("Start Time")
     header.append("End Time")
     header.append("Timezone")
-    header.extend(dictionary.keys())
+    header.extend(get_display_column_name(key) for key in dictionary.keys())
 
 
     # Convert special types to strings

@@ -1,4 +1,4 @@
-from math import pi
+from math import pi, radians
 
 import numpy as np
 
@@ -8,10 +8,9 @@ from pvgis.constants import (
     REAR_SIDE_SURFACE_TILT_DEFAULT_IN_RADIANS,
 )
 from pvgis.log import log_function_call
-from pvgis.constants import ANGLE_OUTPUT_UNITS_DEFAULT, DEGREES
+from pvgis.constants import ANGLE_OUTPUT_UNITS_DEFAULT, DEGREES, RADIANS
 from pvgis.log import logger
 
-from pvgis.api.utilities.conversions import convert_to_radians_if_requested
 from pvgis.core.caching import custom_cached
 
 
@@ -25,6 +24,7 @@ def calculate_rear_side_surface_position(
     surface_tilt: SurfaceTilt = SurfaceTilt(
         value=REAR_SIDE_SURFACE_TILT_DEFAULT_IN_RADIANS, unit=ANGLE_OUTPUT_UNITS_DEFAULT
     ),
+    angle_output_units: str = ANGLE_OUTPUT_UNITS_DEFAULT,
 ):
     """Calculate the rear side surface position of a bifacial photovoltaic module.
 
@@ -69,27 +69,27 @@ def calculate_rear_side_surface_position(
     >>> print(f"Rear tilt: {rear_tilt.value:.2f} rad")
     """
     # NOTE THIS HAS TO CHANGE IN THE FUTURE, as the arguments should be SurfaceOrientation and SurfaceTilt objects ALWAYS!
-    if isinstance(surface_orientation, float):
+    if isinstance(surface_orientation, (float, int)):
         surface_orientation = SurfaceOrientation(
-            value=surface_orientation,
-            unit=ANGLE_OUTPUT_UNITS_DEFAULT,
+            value=float(surface_orientation),
+            unit=angle_output_units,
         )
-    if isinstance(surface_tilt, float):
+    if isinstance(surface_tilt, (float, int)):
         surface_tilt = SurfaceTilt(
-            value=surface_tilt,
-            unit=ANGLE_OUTPUT_UNITS_DEFAULT,
+            value=float(surface_tilt),
+            unit=angle_output_units,
         )
 
     # NOTE Handle arrays here. This occurs with the optimizer.
     if isinstance(surface_orientation, np.ndarray):
         surface_orientation = SurfaceOrientation(
             value=surface_orientation.item(),
-            unit=ANGLE_OUTPUT_UNITS_DEFAULT,
+            unit=angle_output_units,
         )
     if isinstance(surface_tilt, np.ndarray):
         surface_tilt = SurfaceTilt(
             value=surface_tilt.item(),
-            unit=ANGLE_OUTPUT_UNITS_DEFAULT,
+            unit=angle_output_units,
         )
 
     if surface_orientation.unit == DEGREES or surface_tilt.unit == DEGREES:
@@ -97,12 +97,12 @@ def calculate_rear_side_surface_position(
             "i [bold]Converting[/bold] the [magenta]surface orientation and tilt[/magenta] to [magenta]radians[/magenta]..."
         )
         surface_orientation = SurfaceOrientation(
-            value=convert_to_radians_if_requested(surface_orientation),
-            unit=ANGLE_OUTPUT_UNITS_DEFAULT,
+            value=radians(surface_orientation.value),
+            unit=RADIANS,
         )
         surface_tilt = SurfaceTilt(
-            value=convert_to_radians_if_requested(surface_tilt),
-            unit=ANGLE_OUTPUT_UNITS_DEFAULT,
+            value=radians(surface_tilt.value),
+            unit=RADIANS,
         )
 
     rear_side_surface_orientation = surface_orientation.value + pi

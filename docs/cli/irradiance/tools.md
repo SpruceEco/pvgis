@@ -26,7 +26,7 @@ there are many parameters at your fingertips.
     | :octicons-command-palette-24: [**`global`**](global.md)                            | ⸾ Calculate the global irradiance                             |
     | :octicons-command-palette-24: [**`direct`**](direct.md)                            | ⇣ Calculate the direct irradiance                             |
     | :octicons-command-palette-24: [**`diffuse`**](diffuse.md)                          | 🗤 Calculate the diffuse irradiance                            |
-    | :octicons-command-palette-24: [**`reflected`**](reflected.md)                      | ☈ Calculate the clear-sky ground reflected irradiance         |
+    | :octicons-command-palette-24: [**`ground-reflected`**](ground_reflected.md)                      | ☈ Calculate the clear-sky ground reflected irradiance         |
     | :octicons-command-palette-24: [**`extraterrestrial`**](others.md#extraterrestrial) | ☀ Calculate the extraterrestrial normal irradiance            |
     | :octicons-command-palette-24: [**`reflectivity`**](others.md#loss)                 | ⦟ Calculate the reflectivity loss factor. Yet not implemented! |
     | :octicons-command-palette-24: [**`limits`**](others.md#limits)                     | [] Calculate physically possible irradiance limits            |

@@ -70,9 +70,9 @@ from pvgis.constants import (
     POSITION_ALGORITHM_COLUMN_NAME,
     RADIANS,
     RADIATION_MODEL_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE,
-    REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
     REFLECTIVITY_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFLECTIVITY_PERCENTAGE_COLUMN_NAME,
@@ -265,9 +265,9 @@ def calculate_ground_reflected_inclined_irradiance_series(
             )
 
     components_container = {
-        REFLECTED_INCLINED_IRRADIANCE: lambda: {
-            TITLE_KEY_NAME: REFLECTED_INCLINED_IRRADIANCE,
-            REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: ground_reflected_inclined_irradiance_series,
+        GROUND_REFLECTED_INCLINED_IRRADIANCE: lambda: {
+            TITLE_KEY_NAME: GROUND_REFLECTED_INCLINED_IRRADIANCE,
+            GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: ground_reflected_inclined_irradiance_series,
             RADIATION_MODEL_COLUMN_NAME: HOFIERKA_2002,
         },
         "Reflectivity effect": lambda: (
@@ -298,7 +298,7 @@ def calculate_ground_reflected_inclined_irradiance_series(
                     is not None
                     else None
                 ),
-                REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: (
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: (
                     ground_reflected_inclined_irradiance_before_reflectivity_series
                     if ground_reflected_inclined_irradiance_before_reflectivity_series
                     is not None
@@ -333,7 +333,7 @@ def calculate_ground_reflected_inclined_irradiance_series(
         ),
         "Irradiance Metadata": lambda: (
             {
-                TITLE_KEY_NAME: REFLECTED_INCLINED_IRRADIANCE
+                TITLE_KEY_NAME: GROUND_REFLECTED_INCLINED_IRRADIANCE
                 + " & horizontal components",
                 DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME: calculated_ground_reflected_inclined_irradiance_series.direct_horizontal_irradiance,
                 DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME: calculated_ground_reflected_inclined_irradiance_series.diffuse_horizontal_irradiance,
@@ -485,6 +485,7 @@ def calculate_rear_side_ground_reflected_inclined_irradiance_series(
     _, rear_side_surface_tilt = calculate_rear_side_surface_position(
         surface_orientation=surface_orientation,
         surface_tilt=surface_tilt,
+        angle_output_units=angle_output_units,
     )
     if (
         global_horizontal_irradiance_series is None
@@ -601,9 +602,9 @@ def calculate_rear_side_ground_reflected_inclined_irradiance_series(
         )
 
     components_container = {
-        REFLECTED_INCLINED_IRRADIANCE: lambda: {
-            TITLE_KEY_NAME: REFLECTED_INCLINED_IRRADIANCE,
-            REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_ground_reflected_inclined_irradiance_series,
+        GROUND_REFLECTED_INCLINED_IRRADIANCE: lambda: {
+            TITLE_KEY_NAME: GROUND_REFLECTED_INCLINED_IRRADIANCE,
+            GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_ground_reflected_inclined_irradiance_series,
             RADIATION_MODEL_COLUMN_NAME: "VOGT",
         },
         "Reflectivity effect": lambda: (
@@ -634,7 +635,7 @@ def calculate_rear_side_ground_reflected_inclined_irradiance_series(
                     is not None
                     else None
                 ),
-                REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: (
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: (
                     rear_side_ground_reflected_inclined_irradiance_before_reflectivity_series
                     if rear_side_ground_reflected_inclined_irradiance_before_reflectivity_series
                     is not None
@@ -669,7 +670,7 @@ def calculate_rear_side_ground_reflected_inclined_irradiance_series(
         ),
         "Irradiance Metadata": lambda: (
             {
-                TITLE_KEY_NAME: REFLECTED_INCLINED_IRRADIANCE
+                TITLE_KEY_NAME: GROUND_REFLECTED_INCLINED_IRRADIANCE
                 + " & horizontal components",
                 DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME: calculated_rear_side_ground_reflected_inclined_irradiance_series.direct_horizontal_irradiance,
                 DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME: calculated_rear_side_ground_reflected_inclined_irradiance_series.diffuse_horizontal_irradiance,

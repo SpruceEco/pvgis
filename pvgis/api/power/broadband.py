@@ -18,6 +18,7 @@ from pvgis import (
     TemperatureSeries,
     WindSpeedSeries,
 )
+from pvgis.api.datetime.frequency import resolve_frequency_from_data
 from pvgis.api.irradiance.diffuse.inclined import (
     calculate_diffuse_inclined_irradiance_series,
 )
@@ -28,7 +29,7 @@ from pvgis.api.irradiance.models import (
     MethodForInexactMatches,
     ModuleTemperatureAlgorithm,
 )
-from pvgis.api.irradiance.reflected import (
+from pvgis.api.irradiance.ground_reflected import (
     calculate_ground_reflected_inclined_irradiance_series,
 )
 from pvgis.api.performance.models import PhotovoltaicModulePerformanceModel
@@ -84,11 +85,12 @@ from pvgis.constants import (
     EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
     EFFECTIVE_DIRECT_IRRADIANCE_COLUMN_NAME,
     EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME,
-    EFFECTIVE_REFLECTED_IRRADIANCE_COLUMN_NAME,
+    EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
     EFFICIENCY_COLUMN_NAME,
     EFFICIENCY_FACTOR_DEFAULT,
     FINGERPRINT_COLUMN_NAME,
     FINGERPRINT_FLAG_DEFAULT,
+    FREQUENCY_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     HASH_AFTER_THIS_VERBOSITY_LEVEL,
@@ -105,6 +107,7 @@ from pvgis.constants import (
     NOT_AVAILABLE,
     PEAK_POWER_COLUMN_NAME,
     PEAK_POWER_DEFAULT,
+    PEAK_POWER_UNIT_COLUMN_NAME,
     PEAK_POWER_UNIT_NAME,
     PEAK_POWER_UNIT,
     PERIGEE_OFFSET,
@@ -118,9 +121,9 @@ from pvgis.constants import (
     POWER_UNIT,
     RADIANS,
     RADIATION_CUTOFF_THRESHHOLD,
-    REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
     REFLECTIVITY_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
@@ -143,13 +146,13 @@ from pvgis.constants import (
     SURFACE_TILT_DEFAULT_IN_RADIANS,
     SYSTEM_EFFICIENCY_COLUMN_NAME,
     SYSTEM_EFFICIENCY_DEFAULT,
-    TECHNOLOGY_NAME,
+    TECHNOLOGY_COLUMN_NAME,
     TEMPERATURE_COLUMN_NAME,
     TEMPERATURE_DEFAULT,
     TIME_ALGORITHM_COLUMN_NAME,
     TITLE_KEY_NAME,
     TOLERANCE_DEFAULT,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VERBOSE_LEVEL_DEFAULT,
     WIND_SPEED_COLUMN_NAME,
     WIND_SPEED_DEFAULT,
@@ -166,16 +169,16 @@ from pvgis.constants import (
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME,
-    REAR_SIDE_EFFECTIVE_REFLECTED_IRRADIANCE_COLUMN_NAME,
+    REAR_SIDE_EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_EFFICIENCY_COLUMN_NAME,
     REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_PHOTOVOLTAIC_POWER_COLUMN_NAME,
     REAR_SIDE_PHOTOVOLTAIC_POWER_NAME,
     REAR_SIDE_PHOTOVOLTAIC_POWER_WITHOUT_SYSTEM_LOSS_COLUMN_NAME,
-    REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_EFFECT_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_EFFECT_PERCENTAGE_COLUMN_NAME,
@@ -416,7 +419,7 @@ def calculate_photovoltaic_power_output_series(
     )  # Using a callback fails!
     # and keep track of the position of the sun relative to the horizon
     sun_horizon_position_series = create_array(
-        timestamps.shape, dtype="object", init_method="empty", backend=array_backend
+        timestamps.shape, dtype="object", init_method="none", backend=array_backend
     )
 
     # Following, create masks based on the solar altitude series --------
@@ -424,9 +427,9 @@ def calculate_photovoltaic_power_output_series(
     # For sun below the horizon
     if SunHorizonPositionModel.below in sun_horizon_positions:
         mask_below_horizon = solar_altitude_series.value < 0
-        sun_horizon_position_series[mask_below_horizon] = [
+        sun_horizon_position_series[mask_below_horizon] = (
             SunHorizonPositionModel.below.value
-        ]
+        )
         if numpy.any(mask_below_horizon):
             logger.debug(
                 f"Positions of the sun below horizon :\n{sun_horizon_position_series}",
@@ -444,9 +447,9 @@ def calculate_photovoltaic_power_output_series(
             < 0.04,  # FIXME: Is 0.04 in radians or degrees ?
             sun_horizon_position_series == None,  # operate only on unset elements
         )
-        sun_horizon_position_series[mask_low_angle] = [
+        sun_horizon_position_series[mask_low_angle] = (
             SunHorizonPositionModel.low_angle.value
-        ]
+        )
         direct_inclined_irradiance_series[mask_low_angle] = (
             0  # Direct radiation is negligible
         )
@@ -456,16 +459,15 @@ def calculate_photovoltaic_power_output_series(
             solar_altitude_series.value > 0,
             sun_horizon_position_series == None,  # operate only on unset elements
         )
-        sun_horizon_position_series[mask_above_horizon] = [
+        sun_horizon_position_series[mask_above_horizon] = (
             SunHorizonPositionModel.above.value
-        ]
+        )
 
         # For sun above horizon and not in shade
         mask_not_in_shade = ~surface_in_shade_series.value
         mask_above_horizon_not_in_shade = numpy.logical_and(
             mask_above_horizon,
             mask_not_in_shade,
-            sun_horizon_position_series == None,
         )
         if numpy.any(mask_above_horizon_not_in_shade):
             # sun_horizon_position_series[mask_above_horizon_not_in_shade] = [SunHorizonPositionModel.above.name]
@@ -641,7 +643,7 @@ def calculate_photovoltaic_power_output_series(
             )  # .value is the ground reflected irradiance series
             ground_reflected_inclined_irradiance_before_reflectivity_series = (
                 calculated_ground_reflected_inclined_irradiance_series.components.get(
-                    REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                    GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
                     ground_reflected_inclined_irradiance_before_reflectivity_series,
                 )
             )
@@ -683,7 +685,7 @@ def calculate_photovoltaic_power_output_series(
         from pvgis.api.surface.bifacial import (
             calculate_rear_side_surface_position,
         )
-        from pvgis.api.irradiance.reflected import (
+        from pvgis.api.irradiance.ground_reflected import (
             calculate_rear_side_ground_reflected_inclined_irradiance_series,
         )
 
@@ -753,17 +755,17 @@ def calculate_photovoltaic_power_output_series(
         sun_horizon_positions = select_models(
             SunHorizonPositionModel, sun_horizon_position
         )  # Using a callback fails!
-        # and keep track of the position of the sun relative to the horizon
-        sun_horizon_position_series = create_array(
-            timestamps.shape, dtype="object", init_method="empty", backend=array_backend
+        # Fresh series for rear-side masks (must not reuse front-side labels)
+        rear_side_sun_horizon_position_series = create_array(
+            timestamps.shape, dtype="object", init_method="none", backend=array_backend
         )
 
         # For sun below the horizon
         if SunHorizonPositionModel.below in sun_horizon_positions:
             mask_below_horizon = solar_altitude_series.value < 0
-            sun_horizon_position_series[mask_below_horizon] = [
+            rear_side_sun_horizon_position_series[mask_below_horizon] = (
                 SunHorizonPositionModel.below.value
-            ]
+            )
             if numpy.any(mask_below_horizon):
                 logger.debug(
                     f"Positions of the sun below horizon :\n{sun_horizon_position_series}",
@@ -781,11 +783,11 @@ def calculate_photovoltaic_power_output_series(
                 solar_altitude_series.value >= 0,
                 solar_altitude_series.value
                 < 0.04,  # FIXME: Is 0.04 in radians or degrees ?
-                sun_horizon_position_series == None,  # operate only on unset elements
+                rear_side_sun_horizon_position_series == None,  # operate only on unset elements
             )
-            sun_horizon_position_series[mask_low_angle] = [
+            rear_side_sun_horizon_position_series[mask_low_angle] = (
                 SunHorizonPositionModel.low_angle.value
-            ]
+            )
             rear_side_direct_inclined_irradiance_series[mask_low_angle] = (
                 0  # Direct radiation is negligible
             )
@@ -793,19 +795,17 @@ def calculate_photovoltaic_power_output_series(
         if SunHorizonPositionModel.above in sun_horizon_positions:
             mask_above_horizon = numpy.logical_and(
                 solar_altitude_series.value > 0,
-                sun_horizon_position_series == None,  # operate only on unset elements
+                rear_side_sun_horizon_position_series == None,  # operate only on unset elements
             )
-            sun_horizon_position_series[mask_above_horizon] = [
+            rear_side_sun_horizon_position_series[mask_above_horizon] = (
                 SunHorizonPositionModel.above.value
-            ]
+            )
 
             # For sun above horizon and not in shade
             mask_not_in_shade = ~surface_in_shade_series.value
-            # mask_above_horizon_not_in_shade = numpy.logical_and.reduce(mask_above_horizon, mask_not_in_shade)
             mask_above_horizon_not_in_shade = numpy.logical_and(
                 mask_above_horizon,
                 mask_not_in_shade,
-                sun_horizon_position_series == None,
             )
             if numpy.any(mask_above_horizon_not_in_shade):
                 # sun_horizon_position_series[mask_above_horizon_not_in_shade] = [SunHorizonPositionModel.above.name]
@@ -967,7 +967,7 @@ def calculate_photovoltaic_power_output_series(
                     mask_above_horizon
                 ]  # .value is the ground reflected irradiance series
                 rear_side_ground_reflected_inclined_irradiance_before_reflectivity_series = rear_side_calculated_ground_reflected_inclined_irradiance_series.components.get(
-                    REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                    GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
                     numpy.array([]),
                 )
                 rear_side_ground_reflected_inclined_reflectivity_factor_series = rear_side_calculated_ground_reflected_inclined_irradiance_series.components.get(
@@ -1129,9 +1129,9 @@ def calculate_photovoltaic_power_output_series(
             TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME,
             PHOTOVOLTAIC_POWER_COLUMN_NAME: photovoltaic_power_output_series,
             PHOTOVOLTAIC_MODULE_TYPE_NAME: photovoltaic_module_type.value,
-            TECHNOLOGY_NAME: photovoltaic_module.value,
+            TECHNOLOGY_COLUMN_NAME: photovoltaic_module.value,
             PEAK_POWER_COLUMN_NAME: peak_power,
-            PEAK_POWER_UNIT_NAME: PEAK_POWER_UNIT,
+            PEAK_POWER_UNIT_COLUMN_NAME: PEAK_POWER_UNIT,
             POWER_MODEL_COLUMN_NAME: (
                 power_model.value if power_model else NOT_AVAILABLE
             ),
@@ -1157,7 +1157,7 @@ def calculate_photovoltaic_power_output_series(
                 EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME: effective_global_inclined_irradiance_series,
                 EFFECTIVE_DIRECT_IRRADIANCE_COLUMN_NAME: effective_direct_inclined_irradiance_series,
                 EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME: effective_diffuse_inclined_irradiance_series,
-                EFFECTIVE_REFLECTED_IRRADIANCE_COLUMN_NAME: effective_ground_reflected_inclined_irradiance_series,
+                EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME: effective_ground_reflected_inclined_irradiance_series,
                 SPECTRAL_EFFECT_COLUMN_NAME: effective_global_irradiance_series.components.get(
                     SPECTRAL_EFFECT_COLUMN_NAME, numpy.array([])
                 ),
@@ -1178,7 +1178,7 @@ def calculate_photovoltaic_power_output_series(
                 # REFLECTIVITY_FACTOR_COLUMN_NAME: global_reflectivity_factor_series if global_reflectivity_factor_series.size > 1 else NOT_AVAILABLE,
                 DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: direct_inclined_reflectivity_factor_series,
                 DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: diffuse_inclined_reflectivity_factor_series,
-                REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_reflectivity_factor_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_reflectivity_factor_series,
             }
             if verbose > 6 and apply_reflectivity_factor
             else {}
@@ -1189,7 +1189,7 @@ def calculate_photovoltaic_power_output_series(
                 REAR_SIDE_REFLECTIVITY_COLUMN_NAME: rear_side_global_inclined_reflectivity_series,
                 REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: rear_side_direct_inclined_reflectivity_factor_series,
                 REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: rear_side_diffuse_inclined_reflectivity_factor_series,
-                REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: rear_side_ground_reflected_inclined_reflectivity_factor_series,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: rear_side_ground_reflected_inclined_reflectivity_factor_series,
             }
             if verbose > 6
             and apply_reflectivity_factor
@@ -1201,7 +1201,7 @@ def calculate_photovoltaic_power_output_series(
                 GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME: global_inclined_irradiance_series,
                 DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME: direct_inclined_irradiance_series,
                 DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME: diffuse_inclined_irradiance_series,
-                REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: ground_reflected_inclined_irradiance_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: ground_reflected_inclined_irradiance_series,
             }
             if verbose > 4
             else {}
@@ -1212,7 +1212,7 @@ def calculate_photovoltaic_power_output_series(
                 REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_global_inclined_irradiance_series,
                 REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_direct_inclined_irradiance_series,
                 REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_diffuse_inclined_irradiance_series,
-                REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_ground_reflected_inclined_irradiance_series,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_ground_reflected_inclined_irradiance_series,
             }
             if verbose > 4
             and photovoltaic_module_type == PhotovoltaicModuleType.Bifacial
@@ -1225,7 +1225,7 @@ def calculate_photovoltaic_power_output_series(
                 GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: global_inclined_irradiance_before_reflectivity_series,
                 DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: direct_inclined_irradiance_before_reflectivity_series,
                 DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: diffuse_inclined_irradiance_before_reflectivity_series,
-                REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_irradiance_before_reflectivity_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_irradiance_before_reflectivity_series,
             }
             if verbose > 5 and apply_reflectivity_factor
             else {}
@@ -1236,7 +1236,7 @@ def calculate_photovoltaic_power_output_series(
                 REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: rear_side_global_inclined_irradiance_before_reflectivity_series,
                 REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: rear_side_direct_inclined_irradiance_before_reflectivity_series,
                 REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: rear_side_diffuse_inclined_irradiance_before_reflectivity_series,
-                REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: rear_side_ground_reflected_inclined_irradiance_before_reflectivity_series,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: rear_side_ground_reflected_inclined_irradiance_before_reflectivity_series,
             }
             if verbose > 5
             and apply_reflectivity_factor
@@ -1266,7 +1266,7 @@ def calculate_photovoltaic_power_output_series(
                 TEMPERATURE_COLUMN_NAME: temperature_series.value,
                 WIND_SPEED_COLUMN_NAME: wind_speed_series.value,
             }
-            if verbose > 7
+            if verbose > 6
             else {}
         ),
         "Solar position": lambda: (
@@ -1284,7 +1284,6 @@ def calculate_photovoltaic_power_output_series(
                     solar_altitude_series, angle_output_units
                 ),
                 AZIMUTH_COLUMN_NAME: getattr(solar_azimuth_series, angle_output_units),
-                SUN_HORIZON_POSITION_COLUMN_NAME: sun_horizon_position_series,
                 **generate_dictionary_of_surface_in_shade_series(
                     surface_in_shade_series,
                     angle_output_units,
@@ -1314,12 +1313,13 @@ def calculate_photovoltaic_power_output_series(
         "Surface position": lambda: (
             {
                 SURFACE_IN_SHADE_COLUMN_NAME: surface_in_shade_series.value,
+                SUN_HORIZON_POSITION_COLUMN_NAME: sun_horizon_position_series.tolist(),
             }
             if verbose > 1
             else {}
         ),
         "Solar Position Metadata": lambda: {
-            UNIT_NAME: angle_output_units,
+            UNITS_COLUMN_NAME: angle_output_units,
             INCIDENCE_ALGORITHM_COLUMN_NAME: (
                 calculated_direct_inclined_irradiance_series.components[
                     INCIDENCE_ALGORITHM_COLUMN_NAME
@@ -1356,6 +1356,9 @@ def calculate_photovoltaic_power_output_series(
     components = {}
     for _, component in components_container.items():
         components.update(component())
+
+    data_frequency, _ = resolve_frequency_from_data(timestamps, None)
+    components[FREQUENCY_COLUMN_NAME] = data_frequency
 
     # Overwrite the direct irradiance 'components' with the global ones !
     # components = components | calculated_direct_inclined_irradiance_series.components

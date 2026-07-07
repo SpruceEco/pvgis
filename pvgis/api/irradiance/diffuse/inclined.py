@@ -102,7 +102,7 @@ from pvgis.constants import (
     TERM_N_COLUMN_NAME,
     TIME_ALGORITHM_COLUMN_NAME,
     TITLE_KEY_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VALIDATE_OUTPUT_DEFAULT,
     VERBOSE_LEVEL_DEFAULT,
     ZERO_NEGATIVE_INCIDENCE_ANGLE_DEFAULT,
@@ -277,13 +277,17 @@ def calculate_diffuse_inclined_irradiance_series(
         verbose=verbose,
         log=log,
     )
+    surface_tilt_radians = np.asarray(
+        surface_tilt.radians if isinstance(surface_tilt, SurfaceTilt) else surface_tilt,
+        dtype=float,
+    ).item()
     diffuse_inclined_irradiance_series = (
         calculate_diffuse_inclined_irradiance_series_pvgis(
             longitude=longitude,
             latitude=latitude,
             elevation=elevation,
             surface_orientation=surface_orientation,
-            surface_tilt=surface_tilt,
+            surface_tilt=surface_tilt_radians,
             timestamps=timestamps,
             timezone=timezone,
             global_horizontal_irradiance_series=global_horizontal_irradiance,
@@ -405,7 +409,7 @@ def calculate_diffuse_inclined_irradiance_series(
             else {}
         ),
         "Solar Position Metadata": lambda: {
-            UNIT_NAME: angle_output_units,
+            UNITS_COLUMN_NAME: angle_output_units,
             INCIDENCE_ALGORITHM_COLUMN_NAME: solar_incidence_model,
             # SUN_HORIZON_POSITIONS_NAME: sun_horizon_positions,
             AZIMUTH_ORIGIN_COLUMN_NAME: getattr(solar_azimuth_series, "origin"),

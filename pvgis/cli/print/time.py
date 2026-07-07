@@ -1,6 +1,13 @@
 from rich.panel import Panel
 from rich.table import Table
 
+from pvgis.constants import (
+    END_TIME_COLUMN_NAME_WITH_SYMBOL,
+    FREQUENCY_COLUMN_NAME_WITH_SYMBOL,
+    START_TIME_COLUMN_NAME_WITH_SYMBOL,
+    TIMEZONE_NAME,
+)
+
 
 def build_time_table() -> Table:
     """ """
@@ -11,10 +18,12 @@ def build_time_table() -> Table:
         show_edge=False,
         pad_edge=False,
     )
-    time_table.add_column("Start", justify="left", style="bold")
-    time_table.add_column("Every", justify="left", style="dim bold")
-    time_table.add_column("End", justify="left", style="dim bold")
-    time_table.add_column("Zone", justify="left", style="dim bold")
+    time_table.add_column(START_TIME_COLUMN_NAME_WITH_SYMBOL, justify="left", style="bold")
+    time_table.add_column(
+        FREQUENCY_COLUMN_NAME_WITH_SYMBOL, justify="left", style="dim bold"
+    )
+    time_table.add_column(END_TIME_COLUMN_NAME_WITH_SYMBOL, justify="left", style="dim bold")
+    time_table.add_column(TIMEZONE_NAME, justify="left", style="dim bold")
 
     return time_table
 

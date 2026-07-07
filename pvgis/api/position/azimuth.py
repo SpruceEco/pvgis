@@ -59,7 +59,7 @@ from pvgis.constants import (
     RADIANS,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
     TIME_ALGORITHM_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
 )
@@ -293,7 +293,7 @@ def calculate_solar_azimuth_series(
                     if solar_azimuth_series
                     else NOT_AVAILABLE
                 ),
-                UNIT_NAME: angle_output_units,
+                UNITS_COLUMN_NAME: angle_output_units,
             }
             if fingerprint and solar_azimuth_series is not None:
                 model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(azimuth_values)

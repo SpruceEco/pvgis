@@ -4,10 +4,14 @@ from pvgis.cli.print.getters import (
     get_value_or_default,
     get_scalar,
 )
-from pvgis.cli.print.helpers import infer_frequency_from_timestamps
+from pvgis.cli.print.helpers import (
+    format_time_frequency_display,
+    resolve_frequency_from_data,
+)
 from pvgis.cli.print.time import build_time_table, build_time_panel
 from pvgis.cli.print.caption import build_caption
 from pvgis.cli.print.panels import build_version_and_fingerprint_columns
+from pvgis.cli.formatting import get_symbolized_column_name
 from typing import Sequence
 from numpy import datetime64
 from rich.table import Table
@@ -224,6 +228,7 @@ def print_solar_position_series_table(
         first_model = rounded_table[next(iter(rounded_table))]
 
         columns = []
+        visible_column_names: list[str] = []
         if index:
             columns.append("Index")
         if user_requested_timestamps is not None:
@@ -235,7 +240,8 @@ def print_solar_position_series_table(
                 time_column_name = LOCAL_TIME_COLUMN_NAME
             else:
                 time_column_name = TIME_COLUMN_NAME
-            columns.append(time_column_name)
+            columns.append(get_symbolized_column_name(time_column_name))
+            visible_column_names.append(time_column_name)
 
         for parameter in position_parameters:
             # Assuming all "models" contain the same keys ! ----------------------
@@ -245,9 +251,11 @@ def print_solar_position_series_table(
             ):
                 column = SOLAR_POSITION_PARAMETER_COLUMN_NAMES[parameter]
                 if isinstance(column, list):
-                    columns.extend(column)
+                    visible_column_names.extend(column)
+                    columns.extend(get_symbolized_column_name(name) for name in column)
                 else:
-                    columns.append(column)
+                    visible_column_names.append(column)
+                    columns.append(get_symbolized_column_name(column))
 
         # Caption
 
@@ -317,6 +325,7 @@ def print_solar_position_series_table(
             legend = build_legend_table(
                 dictionary=model_result,
                 caption=model_caption,
+                column_names=visible_column_names,
                 show_header=False,
                 box=None,
             )
@@ -543,10 +552,14 @@ def print_solar_position_series_table(
             console.print(table_obj)
             # Create Panels for time, caption and legend
             time_table = build_time_table()
-            frequency, frequency_label = infer_frequency_from_timestamps(timestamps)
+            time_step_frequency, time_step_frequency_label = resolve_frequency_from_data(
+                timestamps
+            )
             time_table.add_row(
                 str(timestamps.strftime("%Y-%m-%d %H:%M").values[0]),
-                str(frequency) if frequency and frequency != "Single" else "-",
+                format_time_frequency_display(
+                    time_step_frequency, time_step_frequency_label
+                ),
                 str(timestamps.strftime("%Y-%m-%d %H:%M").values[-1]),
                 str(timezone),
             )
@@ -575,8 +588,6 @@ def print_solar_position_series_table(
                 fingerprint=fingerprint,
             )
             # Use Columns to place them side-by-side
-            from rich.columns import Columns
-
             console.print(Columns(reference_columns))
             if version_and_fingerprint_and_column is not None:
                 console.print(version_and_fingerprint_and_column)

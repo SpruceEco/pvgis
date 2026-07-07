@@ -39,6 +39,7 @@ from pvgis.cli.typer.wind_speed import typer_option_wind_speed_series
 from pvgis.constants import (
     CSV_PATH_DEFAULT,
     EFFICIENCY_COLUMN_NAME,
+    TITLE_KEY_NAME,
     FINGERPRINT_FLAG_DEFAULT,
     GROUPBY_DEFAULT,
     INDEX_IN_TABLE_OUTPUT_FLAG_DEFAULT,
@@ -115,7 +116,7 @@ def photovoltaic_efficiency_series(
 
             print_quantity_table(
                 dictionary=photovoltaic_efficiency_series,
-                title=photovoltaic_efficiency_series["Title"],
+                title=photovoltaic_efficiency_series[TITLE_KEY_NAME],
                 main_key=EFFICIENCY_COLUMN_NAME,
                 rounding_places=rounding_places,
                 index=index,

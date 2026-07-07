@@ -26,7 +26,7 @@ from pvgis.api.irradiance.limits import (
     UPPER_PHYSICALLY_POSSIBLE_LIMIT,
 )
 from pvgis.api.irradiance.models import MethodForInexactMatches
-from pvgis.api.irradiance.reflected import (
+from pvgis.api.irradiance.ground_reflected import (
     calculate_ground_reflected_inclined_irradiance_series,
 )
 
@@ -89,9 +89,9 @@ from pvgis.constants import (
     POSITION_ALGORITHM_COLUMN_NAME,
     RADIANS,
     RADIATION_MODEL_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
     REFLECTIVITY_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
@@ -109,7 +109,7 @@ from pvgis.constants import (
     TIME_ALGORITHM_COLUMN_NAME,
     TITLE_KEY_NAME,
     TOLERANCE_DEFAULT,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VALIDATE_OUTPUT_DEFAULT,
     VERBOSE_LEVEL_DEFAULT,
     ZERO_NEGATIVE_INCIDENCE_ANGLE_DEFAULT,
@@ -261,7 +261,7 @@ def calculate_global_inclined_irradiance_series(
     )  # Using a callback fails!
     # and keep track of the position of the sun relative to the horizon
     sun_horizon_position_series = create_array(
-        timestamps.shape, dtype="object", init_method="empty", backend=array_backend
+        timestamps.shape, dtype="object", init_method="none", backend=array_backend
     )
 
     # Following, create masks based on the solar altitude series --------
@@ -269,9 +269,9 @@ def calculate_global_inclined_irradiance_series(
     # For sun below the horizon
     if SunHorizonPositionModel.below in sun_horizon_positions:
         mask_below_horizon = solar_altitude_series.value < 0
-        sun_horizon_position_series[mask_below_horizon] = [
+        sun_horizon_position_series[mask_below_horizon] = (
             SunHorizonPositionModel.below.value
-        ]
+        )
         if numpy.any(mask_below_horizon):
             logger.debug(
                 f"Positions of the sun below horizon :\n{sun_horizon_position_series}",
@@ -289,9 +289,9 @@ def calculate_global_inclined_irradiance_series(
             < 0.04,  # FIXME: Is 0.04 in radians or degrees ?
             sun_horizon_position_series == None,  # operate only on unset elements
         )
-        sun_horizon_position_series[mask_low_angle] = [
+        sun_horizon_position_series[mask_low_angle] = (
             SunHorizonPositionModel.low_angle.value
-        ]
+        )
         direct_inclined_irradiance_series[mask_low_angle] = (
             0  # Direct radiation is negligible
         )
@@ -302,16 +302,15 @@ def calculate_global_inclined_irradiance_series(
             solar_altitude_series.value > 0,
             sun_horizon_position_series == None,  # operate only on unset elements
         )
-        sun_horizon_position_series[mask_above_horizon] = [
+        sun_horizon_position_series[mask_above_horizon] = (
             SunHorizonPositionModel.above.value
-        ]
+        )
 
         # For sun above horizon and not in shade
         mask_not_in_shade = ~surface_in_shade_series.value
         mask_above_horizon_not_in_shade = numpy.logical_and(
             mask_above_horizon,
             mask_not_in_shade,
-            sun_horizon_position_series == None,
         )
 
         if numpy.any(mask_above_horizon_not_in_shade):
@@ -488,7 +487,7 @@ def calculate_global_inclined_irradiance_series(
             )  # .value is the ground reflected irradiance series
             ground_reflected_inclined_irradiance_before_reflectivity_series = (
                 calculated_ground_reflected_inclined_irradiance_series.components.get(
-                    REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                    GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
                     ground_reflected_inclined_irradiance_before_reflectivity_series,
                 )
             )
@@ -555,7 +554,7 @@ def calculate_global_inclined_irradiance_series(
             {
                 DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME: direct_inclined_irradiance_series,
                 DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME: diffuse_inclined_irradiance_series,
-                REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: ground_reflected_inclined_irradiance_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: ground_reflected_inclined_irradiance_series,
             }
             if verbose > 2
             else {}
@@ -567,7 +566,7 @@ def calculate_global_inclined_irradiance_series(
                 # REFLECTIVITY_FACTOR_COLUMN_NAME: global_reflectivity_factor_series if global_reflectivity_factor_series.size > 1 else NOT_AVAILABLE,
                 DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: direct_inclined_reflectivity_factor_series,
                 DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: diffuse_inclined_reflectivity_factor_series,
-                REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_reflectivity_factor_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_reflectivity_factor_series,
             }
             if verbose > 6 and apply_reflectivity_factor
             else {}
@@ -577,7 +576,7 @@ def calculate_global_inclined_irradiance_series(
                 GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME: global_inclined_irradiance_series,
                 DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME: direct_inclined_irradiance_series,
                 DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME: diffuse_inclined_irradiance_series,
-                REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: ground_reflected_inclined_irradiance_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: ground_reflected_inclined_irradiance_series,
             }
             if verbose > 4
             else {}
@@ -589,7 +588,7 @@ def calculate_global_inclined_irradiance_series(
                 GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: global_inclined_irradiance_before_reflectivity_series,
                 DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: direct_inclined_irradiance_before_reflectivity_series,
                 DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: diffuse_inclined_irradiance_before_reflectivity_series,
-                REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_irradiance_before_reflectivity_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_irradiance_before_reflectivity_series,
             }
             if verbose > 5 and apply_reflectivity_factor
             else {}
@@ -617,7 +616,6 @@ def calculate_global_inclined_irradiance_series(
                     solar_altitude_series, angle_output_units
                 ),
                 # AZIMUTH_COLUMN_NAME: getattr(solar_azimuth_series, angle_output_units),
-                SUN_HORIZON_POSITION_COLUMN_NAME: sun_horizon_position_series,
             }
             if verbose > 9
             else {}
@@ -645,12 +643,13 @@ def calculate_global_inclined_irradiance_series(
         "Surface position": lambda: (
             {
                 SURFACE_IN_SHADE_COLUMN_NAME: surface_in_shade_series.value,
+                SUN_HORIZON_POSITION_COLUMN_NAME: sun_horizon_position_series.tolist(),
             }
             if verbose > 1
             else {}
         ),
         "Solar Position Metadata": lambda: {
-            UNIT_NAME: angle_output_units,
+            UNITS_COLUMN_NAME: angle_output_units,
             INCIDENCE_ALGORITHM_COLUMN_NAME: (
                 calculated_direct_inclined_irradiance_series.components[
                     INCIDENCE_ALGORITHM_COLUMN_NAME

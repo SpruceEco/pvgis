@@ -3,7 +3,7 @@ from pvgis.cli.irradiance.introduction import solar_irradiance_introduction
 from pvgis.cli.irradiance.shortwave.shortwave import app as global_irradiance
 from pvgis.cli.irradiance.direct.direct import app as direct_irradiance
 from pvgis.cli.irradiance.diffuse.diffuse import app as diffuse_irradiance
-from pvgis.cli.irradiance.reflected import (
+from pvgis.cli.irradiance.ground_reflected import (
     get_ground_reflected_inclined_irradiance_series,
 )
 from pvgis.cli.irradiance.extraterrestrial import (
@@ -28,8 +28,8 @@ from pvgis.constants import (
     EXTRATERRESTRIAL_IRRADIANCE_TYPER_HELP_SHORT,
     GLOBAL_IRRADIANCE_TYPER_HELP,
     GLOBAL_IRRADIANCE_TYPER_HELP_SHORT,
-    REFLECTED_IRRADIANCE_TYPER_HELP,
-    REFLECTED_IRRADIANCE_TYPER_HELP_SHORT,
+    GROUND_REFLECTED_IRRADIANCE_TYPER_HELP,
+    GROUND_REFLECTED_IRRADIANCE_TYPER_HELP_SHORT,
     SYMBOL_IRRADIANCE_LIMITS,
 )
 
@@ -71,9 +71,9 @@ app.add_typer(
     rich_help_panel=rich_help_panel_irradiance_series,
 )
 app.command(
-    name="reflected",
-    help=REFLECTED_IRRADIANCE_TYPER_HELP,
-    short_help=REFLECTED_IRRADIANCE_TYPER_HELP_SHORT,
+    name="ground-reflected",
+    help=GROUND_REFLECTED_IRRADIANCE_TYPER_HELP,
+    short_help=GROUND_REFLECTED_IRRADIANCE_TYPER_HELP_SHORT,
     no_args_is_help=True,
     rich_help_panel=rich_help_panel_irradiance_series,
 )(get_ground_reflected_inclined_irradiance_series)

@@ -1,23 +1,26 @@
 from xarray import DataArray
-from pvgis.algorithms.pelland.spectral_mismatch import calculate_spectral_mismatch_pelland
-from pvgis.algorithms.mihaylov.spectral_mismatch import calculate_spectral_mismatch_factor_mihaylow
-from pvgis import Latitude, Longitude, Elevation
+from pvgis.algorithms.pelland.spectral_effect import calculate_spectral_factor_pelland
+from pvgis import Elevation, Latitude, Longitude
 from pvgis.log import log_function_call, log_data_fingerprint
 from devtools import debug
 from typing import Dict, List
 from zoneinfo import ZoneInfo
 from pandas import DataFrame, DatetimeIndex, Series
+
 # from pvlib.spectrum import calc_spectral_mismatch_field
 
 from pvgis import SpectralFactorSeries
 from pvgis.api.position.models import select_models
-from pvgis.api.spectrum.models import PhotovoltaicModuleSpectralResponsivityModel, SpectralMismatchModel
+from pvgis.api.spectrum.models import (
+    PhotovoltaicModuleSpectralResponsivityModel,
+    SpectralMismatchModel,
+)
 from pvgis.api.spectrum.constants import (
     MAX_WAVELENGTH,
     MIN_WAVELENGTH,
 )
 from pvgis.constants import (
-        UNIT_NAME,
+    UNITS_COLUMN_NAME,
     DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
     IRRADIANCE_COLUMN_NAME,
     IRRADIANCE_SOURCE_COLUMN_NAME,
@@ -74,8 +77,7 @@ def model_spectral_mismatch(
     log: int = LOG_LEVEL_DEFAULT,
     fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ):
-    """
-    """
+    """ """
     spectral_mismatch = None
 
     if spectral_mismatch_model.value == SpectralMismatchModel.pvlib:
@@ -95,18 +97,9 @@ def model_spectral_mismatch(
 
     if spectral_mismatch_model.value == SpectralMismatchModel.pelland:
 
-        spectral_mismatch = calculate_spectral_mismatch_pelland(
+        spectral_mismatch = calculate_spectral_factor_pelland(
             irradiance=irradiance,
             responsivity=responsivity.T,
-            reference_spectrum=reference_spectrum,
-        )
-
-    if spectral_mismatch_model.value == SpectralMismatchModel.mihaylov:
-
-        spectral_mismatch = calculate_spectral_mismatch_factor_mihaylow(
-            irradiance=irradiance,
-            average_irradiance_density=average_irradiance_density,
-            responsivity=responsivity,
             reference_spectrum=reference_spectrum,
         )
 
@@ -127,10 +120,14 @@ def calculate_spectral_mismatch(
     # in_memory: bool = False,
     # responsivity: Series,
     responsivity: Dict[str, Series],  # Dictionary to hold responsivity for each type
-    photovoltaic_module_type: List[PhotovoltaicModuleSpectralResponsivityModel] = [PhotovoltaicModuleSpectralResponsivityModel.cSi],
+    photovoltaic_module_type: List[PhotovoltaicModuleSpectralResponsivityModel] = [
+        PhotovoltaicModuleSpectralResponsivityModel.cSi
+    ],
     reference_spectrum: Series = None,  # AM15G_IEC60904_3_ED4,
     integrate_reference_spectrum: bool = False,
-    spectral_mismatch_models: List[SpectralMismatchModel] = [SpectralMismatchModel.pvlib],
+    spectral_mismatch_models: List[SpectralMismatchModel] = [
+        SpectralMismatchModel.pvlib
+    ],
     min_wavelength: float = MIN_WAVELENGTH,
     max_wavelength: float = MAX_WAVELENGTH,
     # dtype: Annotated[str, typer_option_dtype] = DATA_TYPE_DEFAULT,
@@ -146,13 +143,12 @@ def calculate_spectral_mismatch(
     log: int = LOG_LEVEL_DEFAULT,
     fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ) -> Dict:
-    """Calculate an overview of solar position parameters for a time series.
-    """
+    """Calculate an overview of solar position parameters for a time series."""
     results = {}
     # ctx.params.get() does not return a list !
     photovoltaic_module_types = select_models(
         PhotovoltaicModuleSpectralResponsivityModel, photovoltaic_module_type
-        )# Using a callback fails!
+    )  # Using a callback fails!
     for spectral_mismatch_model in spectral_mismatch_models:
         if (
             spectral_mismatch_model != SpectralMismatchModel.all
@@ -179,14 +175,16 @@ def calculate_spectral_mismatch(
                     log=log,
                 )
                 components_container = {
-                    "Metadata": lambda: {
-                        RESPONSIVITY_COLUMN_NAME: responsivity[module_type.value],
-                        IRRADIANCE_COLUMN_NAME: irradiance,
-                        IRRADIANCE_SOURCE_COLUMN_NAME: 'UpdateMe',
-                        REFERENCE_SPECTRUM_COLUMN_NAME: 'See constant AM15G_IEC60904_3_ED4',
-                    }
-                    if verbose > 2
-                    else {},
+                    "Metadata": lambda: (
+                        {
+                            RESPONSIVITY_COLUMN_NAME: responsivity[module_type.value],
+                            IRRADIANCE_COLUMN_NAME: irradiance,
+                            IRRADIANCE_SOURCE_COLUMN_NAME: "UpdateMe",
+                            REFERENCE_SPECTRUM_COLUMN_NAME: "See constant AM15G_IEC60904_3_ED4",
+                        }
+                        if verbose > 2
+                        else {}
+                    ),
                     "Spectral factor": lambda: {
                         TITLE_KEY_NAME: SPECTRAL_FACTOR_NAME,
                         SPECTRAL_FACTOR_COLUMN_NAME: spectral_mismatch_series.value,
@@ -195,14 +193,18 @@ def calculate_spectral_mismatch(
                             spectral_mismatch_model
                             if spectral_mismatch_model
                             else NOT_AVAILABLE
-                            ),
-                        UNIT_NAME: UNITLESS,
+                        ),
+                        UNITS_COLUMN_NAME: UNITLESS,
                     },  # if verbose > 0 else {},
-                    "fingerprint": lambda: {
-                        FINGERPRINT_COLUMN_NAME: generate_hash(spectral_mismatch_series),
-                    }
-                    if fingerprint
-                    else {},
+                    "fingerprint": lambda: (
+                        {
+                            FINGERPRINT_COLUMN_NAME: generate_hash(
+                                spectral_mismatch_series
+                            ),
+                        }
+                        if fingerprint
+                        else {}
+                    ),
                 }
 
                 components = {}
@@ -213,7 +215,7 @@ def calculate_spectral_mismatch(
                 model_results[module_type] = components
                 results[spectral_mismatch_model] = model_results
                 # results = results | spectral_mismatch_model_overview
-    
+
     if verbose > DEBUG_AFTER_THIS_VERBOSITY_LEVEL:
         debug(locals())
 
@@ -223,6 +225,6 @@ def calculate_spectral_mismatch(
     #     hash_after_this_verbosity_level=HASH_AFTER_THIS_VERBOSITY_LEVEL,
     # )
     return SpectralFactorSeries(
-            # value=spectral_mismatch_series,
-            components=results,
-            )
+        # value=spectral_mismatch_series,
+        components=results,
+    )

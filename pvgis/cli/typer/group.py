@@ -12,7 +12,7 @@ class OrderCommands(TyperGroup):
             "global",
             "direct",
             "diffuse",
-            "reflected",
+            "ground-reflected",
             "extraterrestrial",
         ]
         ordered_commands = [command for command in order if command in self.commands]

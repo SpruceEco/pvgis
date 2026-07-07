@@ -30,7 +30,7 @@ from pvgis.constants import (
     POSITION_ALGORITHM_NAME,
     RADIANS,
     TIME_ALGORITHM_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VERBOSE_LEVEL_DEFAULT,
     ZENITH_NAME,
     VALIDATE_OUTPUT_DEFAULT,
@@ -266,7 +266,7 @@ def calculate_solar_zenith_series(
                 ),
                 POSITION_ALGORITHM_NAME: solar_position_model.value,
                 ZENITH_NAME: zenith_values,
-                UNIT_NAME: None,
+                UNITS_COLUMN_NAME: None,
             }
             if fingerprint and solar_zenith_series is not None:
                 model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(zenith_values)

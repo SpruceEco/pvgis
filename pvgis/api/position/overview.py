@@ -111,7 +111,7 @@ from pvgis.constants import (
     SURFACE_ORIENTATION_NAME,
     SURFACE_TILT_DEFAULT,
     SURFACE_TILT_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VERBOSE_LEVEL_DEFAULT,
     ZERO_NEGATIVE_INCIDENCE_ANGLE_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
@@ -815,7 +815,7 @@ def calculate_solar_position_overview_series(
                         sun_horizon_position if sun_horizon_position else NOT_AVAILABLE
                     ),
                     SolarPositionParameter.sun_horizon: (  # Series of sun-horizon position
-                        sun_horizon_position_series
+                        sun_horizon_position_series.tolist()
                         if sun_horizon_position_series is not None
                         else NOT_AVAILABLE
                     ),
@@ -844,7 +844,7 @@ def calculate_solar_position_overview_series(
                         )
                         else {}
                     ),
-                    UNIT_NAME: angle_output_units,
+                    UNITS_COLUMN_NAME: angle_output_units,
                     FINGERPRINT_COLUMN_NAME: (
                         generate_hash(solar_incidence_series)
                         if fingerprint
