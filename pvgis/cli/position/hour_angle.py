@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Annotated, List
 from zoneinfo import ZoneInfo
 
+import typer
 from pandas import DatetimeIndex
 
 from pvgis.api.datetime.now import now_utc_datetimezone
@@ -73,6 +74,7 @@ from pvgis.log import log_function_call, logger
 
 @log_function_call
 def hour_angle(
+    ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude],
     timestamps: Annotated[DatetimeIndex, typer_argument_timestamps] = str(
         now_utc_datetimezone()
@@ -223,3 +225,7 @@ def hour_angle(
             terminal_width_fraction=terminal_width_fraction,
             verbose=verbose,
         )
+    if metadata:
+        from pvgis.cli.print.metadata import print_command_metadata
+
+        print_command_metadata(context=ctx)

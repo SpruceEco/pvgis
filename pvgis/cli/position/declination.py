@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Annotated, List
 from zoneinfo import ZoneInfo
 
+import typer
 from pandas import DatetimeIndex
 
 from pvgis.api.datetime.conversion import convert_timestamps_to_utc
@@ -76,6 +77,7 @@ from pvgis.log import log_function_call, logger
 
 @log_function_call
 def declination(
+    ctx: typer.Context,
     timestamps: Annotated[DatetimeIndex, typer_argument_timestamps] = str(
         now_utc_datetimezone()
     ),
@@ -225,3 +227,7 @@ def declination(
             terminal_width_fraction=terminal_width_fraction,
             verbose=verbose,
         )
+    if metadata:
+        from pvgis.cli.print.metadata import print_command_metadata
+
+        print_command_metadata(context=ctx)

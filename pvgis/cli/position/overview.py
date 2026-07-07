@@ -401,3 +401,7 @@ def overview(
             angle_output_units=angle_output_units,
             save_path="horizon_profile.png",
         )
+    if metadata:
+        from pvgis.cli.print.metadata import print_command_metadata
+
+        print_command_metadata(context=ctx)
