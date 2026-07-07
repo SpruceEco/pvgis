@@ -580,7 +580,7 @@ def photovoltaic_power_output_series(
         )
     if metadata:
 
-        from pvgis.cli.print import print_command_metadata
+        from pvgis.cli.print.metadata import print_command_metadata
 
         print_command_metadata(context=ctx)
     if fingerprint and not analysis:
@@ -998,7 +998,7 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
         print_finger_hash(dictionary=photovoltaic_power_output_series.components)
     if metadata:
 
-        from pvgis.cli.print import print_command_metadata
+        from pvgis.cli.print.metadata import print_command_metadata
 
         print_command_metadata(context=ctx)
     # Call write_irradiance_csv() last : it modifies the input dictionary !
