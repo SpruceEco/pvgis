@@ -488,6 +488,13 @@ See:
 
 The development of the Photovoltaic Geographic Information System (PVGIS) owes much to the collaboration and generosity of several key individuals. Beside the support from the PVGIS Team itself and staff of the Renewable Energies Unit, expert insights on a voluntary basis enhanced significantly the project's scope and impact. For an analyitc list please visit [ACKNOWLEDGEMENTS](ACKNOWLEDGEMENTS)
 
+The core development team,
+
+- Nikos Alexandris - Lead _(former staff)_
+- Alexandros Falangas
+- Olympia Gounari
+- Alba Santos _(former trainee)_
+
 ## References
 
 [1] Jenco, M. (1992). Distribution of direct solar radiation on georelief and its modelling by means of complex digital model of terrain (in Slovak). *Geograficky casopis*, 44, 342-355.
