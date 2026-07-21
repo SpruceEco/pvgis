@@ -69,7 +69,9 @@ def generate_quick_response_code(
         "ME": "month",
         "W": "week",
         "D": "day",
+        "3h": "3-hours",
         "3H": "3-hours",
+        "h": "hour",
         "H": "hour",
     }
     data_time_groupings = {
@@ -96,9 +98,9 @@ def generate_quick_response_code(
     elif timestamps.day.unique().size > 1:
         frequency = "D"
     elif timestamps.hour.unique().size < 24:
-        frequency = "H"
+        frequency = "h"
     else:
-        frequency = "3H"
+        frequency = "3h"
 
     # Get data_frequency from timestamps, with fallback to calculated frequency
     data_frequency = timestamps.freqstr
@@ -123,7 +125,9 @@ def generate_quick_response_code(
         create_array(**array_parameters),
     )
     inclined_irradiance_mean = calculate_mean_of_series_per_time_unit(
-        inclined_irradiance_series, timestamps=timestamps, frequency=frequency
+        inclined_irradiance_series,
+        timestamps=timestamps,
+        frequency=frequency,
     )
     photovoltaic_power_without_system_loss_series = dictionary.get(
         PHOTOVOLTAIC_POWER_WITHOUT_SYSTEM_LOSS_COLUMN_NAME,
@@ -141,7 +145,9 @@ def generate_quick_response_code(
         PHOTOVOLTAIC_POWER_COLUMN_NAME, create_array(**array_parameters)
     )
     photovoltaic_power_mean = calculate_mean_of_series_per_time_unit(
-        photovoltaic_power_series, timestamps=timestamps, frequency=frequency
+        photovoltaic_power_series,
+        timestamps=timestamps,
+        frequency=frequency,
     )
     system_efficiency_series = dictionary.get(
         SYSTEM_EFFICIENCY_COLUMN_NAME, create_array(**array_parameters)

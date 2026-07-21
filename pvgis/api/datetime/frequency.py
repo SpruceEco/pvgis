@@ -41,6 +41,13 @@ _TIMEDELTA_TO_FREQUENCY = {
     Timedelta(weeks=1): "W",
 }
 
+# Pandas 2.2+ rejects legacy uppercase intraday aliases (H, 3H, T, …).
+_LEGACY_PANDAS_FREQUENCY_ALIASES = {
+    "H": "h",
+    "3H": "3h",
+    "T": "min",
+}
+
 _NANOSECONDS_PER_HOUR = 3_600_000_000_000
 _SECONDS_PER_HOUR = 3600.0
 
@@ -100,7 +107,15 @@ def normalize_frequency_code(frequency: str | Timedelta | numpy.timedelta64) -> 
     code = str(frequency).strip()
     if not code:
         return None
-    return code
+    return _LEGACY_PANDAS_FREQUENCY_ALIASES.get(code, code)
+
+
+def pandas_resample_frequency(frequency: str) -> str:
+    """Return a pandas ``resample``-compatible frequency alias."""
+    if frequency == "Single":
+        return frequency
+    normalized = normalize_frequency_code(frequency)
+    return normalized if normalized is not None else frequency
 
 
 def frequency_to_timestep_hours(frequency: str | None) -> float | None:
@@ -156,7 +171,7 @@ def infer_frequency_from_timestamps(timestamps: DatetimeIndex) -> tuple[str | No
             alt=f"[bold]Inferred frequency of timestamps:[/bold] {modal_delta}",
         )
 
-        total_duration = (timestamps[-1] - timestamps[0]).astype("timedelta64[ns]")
+        total_duration = numpy.timedelta64((timestamps[-1] - timestamps[0]).value, "ns")
         intervals = total_duration / modal_delta
         if numpy.isclose(len(timestamps) - 1, intervals, atol=1e-8):
             resolved = _frequency_from_timedelta(modal_delta)
