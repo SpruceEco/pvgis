@@ -54,11 +54,13 @@ from pvgis.constants import (
     DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     ECCENTRICITY_CORRECTION_FACTOR,
     ECCENTRICITY_CORRECTION_FACTOR_COLUMN_NAME,
     EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
@@ -96,7 +98,8 @@ from pvgis.constants import (
     RADIANS,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFLECTIVITY_COLUMN_NAME,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
     SURFACE_IN_SHADE_COLUMN_NAME,
@@ -139,9 +142,12 @@ from pvgis.constants import (
     REAR_SIDE_DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
@@ -441,7 +447,10 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
         **array_parameters
     )
 
-    # reflectivity effect factor as a function of the incidence angle
+    # reflectivity effect (losses) and factor as a function of the incidence angle
+    total_direct_inclined_reflectivity = create_array(**array_parameters)
+    total_diffuse_inclined_reflectivity = create_array(**array_parameters)
+    total_ground_reflected_inclined_reflectivity = create_array(**array_parameters)
     total_direct_inclined_reflectivity_factor = create_array(**array_parameters)
     total_diffuse_inclined_reflectivity_factor = create_array(**array_parameters)
     total_ground_reflected_inclined_reflectivity_factor = create_array(
@@ -497,6 +506,11 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
         )
         # NOTE REAR SIDE REFLECTIVITY EFFECT
         total_rear_side_global_inclined_reflectivity = create_array(**array_parameters)
+        total_rear_side_direct_inclined_reflectivity = create_array(**array_parameters)
+        total_rear_side_diffuse_inclined_reflectivity = create_array(**array_parameters)
+        total_rear_side_ground_reflected_inclined_reflectivity = create_array(
+            **array_parameters
+        )
         total_rear_side_direct_inclined_reflectivity_factor = create_array(
             **array_parameters
         )
@@ -552,19 +566,34 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
             total_global_inclined_reflectivity += photovoltaic_power_output.components[
                 REFLECTIVITY_COLUMN_NAME
             ]
+            total_direct_inclined_reflectivity += (
+                photovoltaic_power_output.components[
+                    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME
+                ]
+            )
+            total_diffuse_inclined_reflectivity += (
+                photovoltaic_power_output.components[
+                    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME
+                ]
+            )
+            total_ground_reflected_inclined_reflectivity += (
+                photovoltaic_power_output.components[
+                    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME
+                ]
+            )
             total_direct_inclined_reflectivity_factor += (
                 photovoltaic_power_output.components[
-                    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME
+                    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME
                 ]
             )
             total_diffuse_inclined_reflectivity_factor += (
                 photovoltaic_power_output.components[
-                    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME
+                    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME
                 ]
             )
             total_ground_reflected_inclined_reflectivity_factor += (
                 photovoltaic_power_output.components[
-                    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME
+                    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME
                 ]
             )
 
@@ -693,16 +722,28 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
                         REAR_SIDE_REFLECTIVITY_COLUMN_NAME, 0
                     )
                 )
+                total_rear_side_direct_inclined_reflectivity += photovoltaic_power_output.components.get(
+                    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+                    0,
+                )
+                total_rear_side_diffuse_inclined_reflectivity += photovoltaic_power_output.components.get(
+                    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+                    0,
+                )
+                total_rear_side_ground_reflected_inclined_reflectivity += photovoltaic_power_output.components.get(
+                    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+                    0,
+                )
                 total_rear_side_direct_inclined_reflectivity_factor += photovoltaic_power_output.components.get(
-                    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+                    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
                     0,
                 )
                 total_rear_side_diffuse_inclined_reflectivity_factor += photovoltaic_power_output.components.get(
-                    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+                    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
                     0,
                 )
                 total_rear_side_ground_reflected_inclined_reflectivity_factor += photovoltaic_power_output.components.get(
-                    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+                    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
                     0,
                 )
 
@@ -775,30 +816,7 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
             if verbose > 3
             else {}
         ),
-        "Reflectivity": lambda: (
-            {
-                REFLECTIVITY_COLUMN_NAME: total_global_inclined_reflectivity,
-                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: total_direct_inclined_reflectivity_factor,
-                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: total_diffuse_inclined_reflectivity_factor,
-                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: total_ground_reflected_inclined_reflectivity_factor,
-            }
-            if verbose > 6 and apply_reflectivity_factor
-            else {}
-        ),
-        # NOTE ADDING METADATA FOR BI-FACIAL MODULES IF USER ASKED FOR IT
-        "Rear side reflectivity": lambda: (
-            {
-                REAR_SIDE_REFLECTIVITY_COLUMN_NAME: total_rear_side_global_inclined_reflectivity,
-                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: total_rear_side_direct_inclined_reflectivity_factor,
-                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: total_rear_side_diffuse_inclined_reflectivity_factor,
-                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: total_rear_side_ground_reflected_inclined_reflectivity_factor,
-            }
-            if verbose > 6
-            and apply_reflectivity_factor
-            and photovoltaic_module_type == PhotovoltaicModuleType.Bifacial
-            else {}
-        ),
-        "Inclined irradiance components": lambda: (
+        "Inclined irradiance components after reflectivity": lambda: (
             {
                 GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME: total_global_inclined_irradiance,
                 DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME: total_direct_inclined_irradiance,
@@ -809,7 +827,7 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
             else {}
         ),
         # NOTE ADDING METADATA FOR BI-FACIAL MODULES IF USER ASKED FOR IT
-        "Rear side inclined irradiance components": lambda: (
+        "Rear side inclined irradiance components after reflectivity": lambda: (
             {
                 REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME: total_rear_side_global_inclined_irradiance,
                 REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME: total_rear_side_direct_inclined_irradiance,
@@ -820,10 +838,39 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
             and photovoltaic_module_type == PhotovoltaicModuleType.Bifacial
             else {}
         ),
-        "more_extended_2": lambda: (
+        "Reflectivity": lambda: (
+            {
+                REFLECTIVITY_COLUMN_NAME: total_global_inclined_reflectivity,
+                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: total_direct_inclined_reflectivity,
+                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: total_diffuse_inclined_reflectivity,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: total_ground_reflected_inclined_reflectivity,
+                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_direct_inclined_reflectivity_factor,
+                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_diffuse_inclined_reflectivity_factor,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_ground_reflected_inclined_reflectivity_factor,
+            }
+            if verbose > 6 and apply_reflectivity_factor
+            else {}
+        ),
+        # NOTE ADDING METADATA FOR BI-FACIAL MODULES IF USER ASKED FOR IT
+        "Rear side reflectivity": lambda: (
+            {
+                REAR_SIDE_REFLECTIVITY_COLUMN_NAME: total_rear_side_global_inclined_reflectivity,
+                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: total_rear_side_direct_inclined_reflectivity,
+                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: total_rear_side_diffuse_inclined_reflectivity,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: total_rear_side_ground_reflected_inclined_reflectivity,
+                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_rear_side_direct_inclined_reflectivity_factor,
+                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_rear_side_diffuse_inclined_reflectivity_factor,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_rear_side_ground_reflected_inclined_reflectivity_factor,
+            }
+            if verbose > 6
+            and apply_reflectivity_factor
+            and photovoltaic_module_type == PhotovoltaicModuleType.Bifacial
+            else {}
+        ),
+        "Inclined irradiance before reflectivity": lambda: (
             {
                 TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_COLUMN_NAME
-                + ", effective & in-plane components",
+                + ", in-plane irradiance before reflectivity",
                 GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: total_global_inclined_irradiance_before_reflectivity,
                 DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: total_direct_inclined_irradiance_before_reflectivity,
                 DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: total_diffuse_inclined_irradiance_before_reflectivity,
@@ -832,7 +879,7 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
             if verbose > 5 and apply_reflectivity_factor
             else {}
         ),
-        "Rear side effective inclined irradiance": lambda: (
+        "Rear side inclined irradiance before reflectivity": lambda: (
             {
                 REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: total_rear_side_global_inclined_irradiance_before_reflectivity,
                 REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: total_rear_side_direct_inclined_irradiance_before_reflectivity,

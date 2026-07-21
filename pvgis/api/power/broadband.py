@@ -35,6 +35,7 @@ from pvgis.api.irradiance.ground_reflected import (
 from pvgis.api.performance.models import PhotovoltaicModulePerformanceModel
 from pvgis.api.position.altitude import model_solar_altitude_series
 from pvgis.api.position.azimuth import model_solar_azimuth_series
+from pvgis.api.position.incidence import model_solar_incidence_series
 from pvgis.api.position.models import (
     SOLAR_POSITION_ALGORITHM_DEFAULT,
     SOLAR_TIME_ALGORITHM_DEFAULT,
@@ -75,11 +76,13 @@ from pvgis.constants import (
     DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     ECCENTRICITY_CORRECTION_FACTOR,
     ECCENTRICITY_CORRECTION_FACTOR_COLUMN_NAME,
     EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
@@ -98,6 +101,7 @@ from pvgis.constants import (
     INCIDENCE_ALGORITHM_COLUMN_NAME,
     INCIDENCE_COLUMN_NAME,
     INCIDENCE_DEFINITION,
+    INCIDENCE_DEFINITION_COLUMN_NAME,
     LINKE_TURBIDITY_TIME_SERIES_DEFAULT,
     LOG_LEVEL_DEFAULT,
     LOW_ANGLE_COLUMN_NAME,
@@ -123,8 +127,10 @@ from pvgis.constants import (
     RADIATION_CUTOFF_THRESHHOLD,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFLECTIVITY_COLUMN_NAME,
+    REFLECTIVITY_EFFECT_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
     SUN_HORIZON_POSITIONS_NAME,  # Requested Sun-Horizon Positions (In)
@@ -165,7 +171,8 @@ from pvgis.constants import (
     REAR_SIDE_DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME,
@@ -178,12 +185,14 @@ from pvgis.constants import (
     REAR_SIDE_PHOTOVOLTAIC_POWER_WITHOUT_SYSTEM_LOSS_COLUMN_NAME,
     REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_EFFECT_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_EFFECT_PERCENTAGE_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_FACTOR_COLUMN_NAME,
-    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     TEMPERATURE_AT_STANDARD_TEST_CONDITIONS,
@@ -401,14 +410,14 @@ def calculate_photovoltaic_power_output_series(
         **array_parameters
     )
 
-    # reflectivity effect factor/s
+    # reflectivity factors (Martin & Ruiz, dimensionless retention)
     direct_inclined_reflectivity_factor_series = create_array(**array_parameters)
     diffuse_inclined_reflectivity_factor_series = create_array(**array_parameters)
     ground_reflected_inclined_reflectivity_factor_series = create_array(
         **array_parameters
     )
 
-    # after reflectivity effect
+    # reflectivity effects / losses (W/m²)
     direct_inclined_reflectivity_series = create_array(**array_parameters)
     diffuse_inclined_reflectivity_series = create_array(**array_parameters)
     ground_reflected_inclined_reflectivity_series = create_array(**array_parameters)
@@ -533,7 +542,7 @@ def calculate_photovoltaic_power_output_series(
             )
             direct_inclined_reflectivity_series = (
                 calculated_direct_inclined_irradiance_series.components.get(
-                    REFLECTIVITY_COLUMN_NAME, direct_inclined_reflectivity_series
+                    REFLECTIVITY_EFFECT_COLUMN_NAME, direct_inclined_reflectivity_series
                 )
             )
 
@@ -602,7 +611,8 @@ def calculate_photovoltaic_power_output_series(
             )
             diffuse_inclined_reflectivity_series = (
                 calculated_diffuse_inclined_irradiance_series.components.get(
-                    REFLECTIVITY_COLUMN_NAME, diffuse_inclined_reflectivity_series
+                    REFLECTIVITY_EFFECT_COLUMN_NAME,
+                    diffuse_inclined_reflectivity_series,
                 )
             )
 
@@ -641,21 +651,19 @@ def calculate_photovoltaic_power_output_series(
                     mask_above_horizon
                 ]
             )  # .value is the ground reflected irradiance series
-            ground_reflected_inclined_irradiance_before_reflectivity_series = (
-                calculated_ground_reflected_inclined_irradiance_series.components.get(
-                    GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-                    ground_reflected_inclined_irradiance_before_reflectivity_series,
-                )
+            ground_reflected_inclined_irradiance_before_reflectivity_series = calculated_ground_reflected_inclined_irradiance_series.components.get(
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                ground_reflected_inclined_irradiance_before_reflectivity_series,
             )
-            ground_reflected_inclined_irradiance_reflectivity_factor_series = (
+            ground_reflected_inclined_reflectivity_factor_series = (
                 calculated_ground_reflected_inclined_irradiance_series.components.get(
                     REFLECTIVITY_FACTOR_COLUMN_NAME,
                     ground_reflected_inclined_reflectivity_factor_series,
                 )
             )
-            ground_reflected_inclined_irradiance_reflectivity_series = (
+            ground_reflected_inclined_reflectivity_series = (
                 calculated_ground_reflected_inclined_irradiance_series.components.get(
-                    REFLECTIVITY_COLUMN_NAME,
+                    REFLECTIVITY_EFFECT_COLUMN_NAME,
                     ground_reflected_inclined_reflectivity_series,
                 )
             )
@@ -783,7 +791,8 @@ def calculate_photovoltaic_power_output_series(
                 solar_altitude_series.value >= 0,
                 solar_altitude_series.value
                 < 0.04,  # FIXME: Is 0.04 in radians or degrees ?
-                rear_side_sun_horizon_position_series == None,  # operate only on unset elements
+                rear_side_sun_horizon_position_series
+                == None,  # operate only on unset elements
             )
             rear_side_sun_horizon_position_series[mask_low_angle] = (
                 SunHorizonPositionModel.low_angle.value
@@ -795,7 +804,8 @@ def calculate_photovoltaic_power_output_series(
         if SunHorizonPositionModel.above in sun_horizon_positions:
             mask_above_horizon = numpy.logical_and(
                 solar_altitude_series.value > 0,
-                rear_side_sun_horizon_position_series == None,  # operate only on unset elements
+                rear_side_sun_horizon_position_series
+                == None,  # operate only on unset elements
             )
             rear_side_sun_horizon_position_series[mask_above_horizon] = (
                 SunHorizonPositionModel.above.value
@@ -863,7 +873,7 @@ def calculate_photovoltaic_power_output_series(
                     REFLECTIVITY_FACTOR_COLUMN_NAME, numpy.array([])
                 )
                 rear_side_direct_inclined_reflectivity_series = rear_side_calculated_direct_inclined_irradiance_series.components.get(
-                    REFLECTIVITY_COLUMN_NAME, numpy.array([])
+                    REFLECTIVITY_EFFECT_COLUMN_NAME, numpy.array([])
                 )
 
             # Calculate diffuse and reflected irradiance for sun above horizon
@@ -923,7 +933,7 @@ def calculate_photovoltaic_power_output_series(
                     REFLECTIVITY_FACTOR_COLUMN_NAME, numpy.array([])
                 )
                 rear_side_diffuse_inclined_reflectivity_series = rear_side_calculated_diffuse_inclined_irradiance_series.components.get(
-                    REFLECTIVITY_COLUMN_NAME, numpy.array([])
+                    REFLECTIVITY_EFFECT_COLUMN_NAME, numpy.array([])
                 )
 
                 if verbose > HASH_AFTER_THIS_VERBOSITY_LEVEL:
@@ -975,7 +985,7 @@ def calculate_photovoltaic_power_output_series(
                     numpy.array([]),
                 )
                 rear_side_ground_reflected_inclined_reflectivity_series = rear_side_calculated_ground_reflected_inclined_irradiance_series.components.get(
-                    REFLECTIVITY_COLUMN_NAME,
+                    REFLECTIVITY_EFFECT_COLUMN_NAME,
                     numpy.array([]),
                 )
 
@@ -1124,6 +1134,71 @@ def calculate_photovoltaic_power_output_series(
 
     if verbose > HASH_AFTER_THIS_VERBOSITY_LEVEL:
         logger.debug("i [bold]Building the output[/bold] ..")
+
+    # Keep incidence metadata available even when direct irradiance modelling was skipped
+    # (e.g. all timesteps are shaded), so API keys don't degrade to NOT_AVAILABLE.
+    incidence_series_for_output = NOT_AVAILABLE
+    incidence_algorithm_for_output = NOT_AVAILABLE
+    incidence_definition_for_output = NOT_AVAILABLE
+    if hasattr(calculated_direct_inclined_irradiance_series, "components"):
+        incidence_series_for_output = (
+            calculated_direct_inclined_irradiance_series.components.get(
+                INCIDENCE_COLUMN_NAME,
+                NOT_AVAILABLE,
+            )
+        )
+        incidence_algorithm_for_output = (
+            calculated_direct_inclined_irradiance_series.components.get(
+                INCIDENCE_ALGORITHM_COLUMN_NAME,
+                NOT_AVAILABLE,
+            )
+        )
+        incidence_definition_for_output = (
+            calculated_direct_inclined_irradiance_series.components.get(
+                INCIDENCE_DEFINITION,
+                NOT_AVAILABLE,
+            )
+        )
+    else:
+        fallback_solar_incidence_series = model_solar_incidence_series(
+            longitude=longitude,
+            latitude=latitude,
+            timestamps=timestamps,
+            timezone=timezone,
+            surface_orientation=surface_orientation,
+            surface_tilt=surface_tilt,
+            solar_position_model=solar_position_model,
+            solar_incidence_model=solar_incidence_model,
+            horizon_profile=horizon_profile,
+            shading_model=shading_model,
+            solar_time_model=solar_time_model,
+            apply_atmospheric_refraction=apply_atmospheric_refraction,
+            refracted_solar_zenith=refracted_solar_zenith,
+            zero_negative_solar_incidence_angle=zero_negative_solar_incidence_angle,
+            perigee_offset=perigee_offset,
+            eccentricity_correction_factor=eccentricity_correction_factor,
+            dtype=dtype,
+            array_backend=array_backend,
+            validate_output=validate_output,
+            verbose=0,
+            log=log,
+        )
+        incidence_series_for_output = getattr(
+            fallback_solar_incidence_series,
+            angle_output_units,
+            NOT_AVAILABLE,
+        )
+        incidence_algorithm_for_output = getattr(
+            fallback_solar_incidence_series,
+            "incidence_algorithm",
+            NOT_AVAILABLE,
+        )
+        incidence_definition_for_output = getattr(
+            fallback_solar_incidence_series,
+            "definition",
+            NOT_AVAILABLE,
+        )
+
     components_container = {
         PHOTOVOLTAIC_POWER_NAME: lambda: {
             TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME,
@@ -1171,32 +1246,7 @@ def calculate_photovoltaic_power_output_series(
             if verbose > 3
             else {}
         ),
-        "Reflectivity": lambda: (
-            {
-                REFLECTIVITY_COLUMN_NAME: global_inclined_reflectivity_series,
-                # REFLECTIVITY_PERCENTAGE_COLUMN_NAME: global_inclined_reflectivity_loss_percentage_series if global_inclined_reflectivity_loss_percentage_series.size > 1 else NOT_AVAILABLE,
-                # REFLECTIVITY_FACTOR_COLUMN_NAME: global_reflectivity_factor_series if global_reflectivity_factor_series.size > 1 else NOT_AVAILABLE,
-                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: direct_inclined_reflectivity_factor_series,
-                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: diffuse_inclined_reflectivity_factor_series,
-                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_reflectivity_factor_series,
-            }
-            if verbose > 6 and apply_reflectivity_factor
-            else {}
-        ),
-        # NOTE ADDING METADATA FOR BI-FACIAL MODULES IF USER ASKED FOR IT
-        "Rear side reflectivity": lambda: (
-            {
-                REAR_SIDE_REFLECTIVITY_COLUMN_NAME: rear_side_global_inclined_reflectivity_series,
-                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: rear_side_direct_inclined_reflectivity_factor_series,
-                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: rear_side_diffuse_inclined_reflectivity_factor_series,
-                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: rear_side_ground_reflected_inclined_reflectivity_factor_series,
-            }
-            if verbose > 6
-            and apply_reflectivity_factor
-            and photovoltaic_module_type == PhotovoltaicModuleType.Bifacial
-            else {}
-        ),
-        "Inclined irradiance components": lambda: (
+        "Inclined irradiance components after reflectivity": lambda: (
             {
                 GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME: global_inclined_irradiance_series,
                 DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME: direct_inclined_irradiance_series,
@@ -1207,7 +1257,7 @@ def calculate_photovoltaic_power_output_series(
             else {}
         ),
         # NOTE ADDING METADATA FOR BI-FACIAL MODULES IF USER ASKED FOR IT
-        "Rear side inclined irradiance components": lambda: (
+        "Rear side inclined irradiance components after reflectivity": lambda: (
             {
                 REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_global_inclined_irradiance_series,
                 REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_direct_inclined_irradiance_series,
@@ -1218,10 +1268,39 @@ def calculate_photovoltaic_power_output_series(
             and photovoltaic_module_type == PhotovoltaicModuleType.Bifacial
             else {}
         ),
-        "Effective inclined irradiance": lambda: (
+        "Reflectivity": lambda: (
+            {
+                REFLECTIVITY_COLUMN_NAME: global_inclined_reflectivity_series,
+                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: direct_inclined_reflectivity_series,
+                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: diffuse_inclined_reflectivity_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: ground_reflected_inclined_reflectivity_series,
+                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: direct_inclined_reflectivity_factor_series,
+                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: diffuse_inclined_reflectivity_factor_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: ground_reflected_inclined_reflectivity_factor_series,
+            }
+            if verbose > 6 and apply_reflectivity_factor
+            else {}
+        ),
+        # NOTE ADDING METADATA FOR BI-FACIAL MODULES IF USER ASKED FOR IT
+        "Rear side reflectivity": lambda: (
+            {
+                REAR_SIDE_REFLECTIVITY_COLUMN_NAME: rear_side_global_inclined_reflectivity_series,
+                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: rear_side_direct_inclined_reflectivity_series,
+                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: rear_side_diffuse_inclined_reflectivity_series,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: rear_side_ground_reflected_inclined_reflectivity_series,
+                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: rear_side_direct_inclined_reflectivity_factor_series,
+                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: rear_side_diffuse_inclined_reflectivity_factor_series,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: rear_side_ground_reflected_inclined_reflectivity_factor_series,
+            }
+            if verbose > 6
+            and apply_reflectivity_factor
+            and photovoltaic_module_type == PhotovoltaicModuleType.Bifacial
+            else {}
+        ),
+        "Inclined irradiance before reflectivity": lambda: (
             {
                 TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME
-                + ", effective & in-plane irradiance components",
+                + ", in-plane irradiance before reflectivity",
                 GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: global_inclined_irradiance_before_reflectivity_series,
                 DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: direct_inclined_irradiance_before_reflectivity_series,
                 DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: diffuse_inclined_irradiance_before_reflectivity_series,
@@ -1231,7 +1310,7 @@ def calculate_photovoltaic_power_output_series(
             else {}
         ),
         # NOTE ADDING METADATA FOR BI-FACIAL MODULES IF USER ASKED FOR IT
-        "Rear side effective inclined irradiance": lambda: (
+        "Rear side inclined irradiance before reflectivity": lambda: (
             {
                 REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: rear_side_global_inclined_irradiance_before_reflectivity_series,
                 REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: rear_side_direct_inclined_irradiance_before_reflectivity_series,
@@ -1271,15 +1350,7 @@ def calculate_photovoltaic_power_output_series(
         ),
         "Solar position": lambda: (
             {
-                INCIDENCE_COLUMN_NAME: (
-                    calculated_direct_inclined_irradiance_series.components[
-                        INCIDENCE_COLUMN_NAME
-                    ]
-                    if hasattr(
-                        calculated_direct_inclined_irradiance_series, "components"
-                    )
-                    else NOT_AVAILABLE
-                ),
+                INCIDENCE_COLUMN_NAME: incidence_series_for_output,
                 ALTITUDE_COLUMN_NAME: getattr(
                     solar_altitude_series, angle_output_units
                 ),
@@ -1320,20 +1391,8 @@ def calculate_photovoltaic_power_output_series(
         ),
         "Solar Position Metadata": lambda: {
             UNITS_COLUMN_NAME: angle_output_units,
-            INCIDENCE_ALGORITHM_COLUMN_NAME: (
-                calculated_direct_inclined_irradiance_series.components[
-                    INCIDENCE_ALGORITHM_COLUMN_NAME
-                ]
-                if hasattr(calculated_direct_inclined_irradiance_series, "components")
-                else NOT_AVAILABLE
-            ),
-            INCIDENCE_DEFINITION: (
-                calculated_direct_inclined_irradiance_series.components[
-                    INCIDENCE_DEFINITION
-                ]
-                if hasattr(calculated_direct_inclined_irradiance_series, "components")
-                else NOT_AVAILABLE
-            ),
+            INCIDENCE_ALGORITHM_COLUMN_NAME: incidence_algorithm_for_output,
+            INCIDENCE_DEFINITION_COLUMN_NAME: incidence_definition_for_output,
             SUN_HORIZON_POSITIONS_NAME: sun_horizon_positions,  # Requested positions
             AZIMUTH_ORIGIN_COLUMN_NAME: getattr(solar_azimuth_series, "origin"),
             POSITION_ALGORITHM_COLUMN_NAME: solar_altitude_series.position_algorithm,
