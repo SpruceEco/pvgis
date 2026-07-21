@@ -73,7 +73,7 @@ from pvgis.constants import (
     GROUND_REFLECTED_INCLINED_IRRADIANCE,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REFLECTIVITY_COLUMN_NAME,
+    REFLECTIVITY_EFFECT_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFLECTIVITY_PERCENTAGE_COLUMN_NAME,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
@@ -270,41 +270,44 @@ def calculate_ground_reflected_inclined_irradiance_series(
             GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: ground_reflected_inclined_irradiance_series,
             RADIATION_MODEL_COLUMN_NAME: HOFIERKA_2002,
         },
-        "Reflectivity effect": lambda: (
+        "Reflectivity": lambda: (
             {
-                # Attention : input irradiance _before_ reflectivity effect !
-                REFLECTIVITY_COLUMN_NAME: (
-                    ground_reflected_inclined_irradiance_reflectivity_series
-                    if ground_reflected_inclined_irradiance_reflectivity_series
-                    is not None
-                    else None
+                **(
+                    {
+                        REFLECTIVITY_EFFECT_COLUMN_NAME: (
+                            ground_reflected_inclined_irradiance_reflectivity_series
+                            if ground_reflected_inclined_irradiance_reflectivity_series
+                            is not None
+                            else None
+                        ),
+                        REFLECTIVITY_PERCENTAGE_COLUMN_NAME: (
+                            ground_reflected_inclined_irradiance_reflectivity_series_percentage
+                            if ground_reflected_inclined_irradiance_reflectivity_series_percentage
+                            is not None
+                            else None
+                        ),
+                    }
+                    if verbose > 3
+                    else {}
                 ),
-                REFLECTIVITY_PERCENTAGE_COLUMN_NAME: (
-                    ground_reflected_inclined_irradiance_reflectivity_series_percentage
-                    if ground_reflected_inclined_irradiance_reflectivity_series_percentage
-                    is not None
-                    else None
-                ),
-            }
-            if verbose > 3 and apply_reflectivity_factor
-            else {}
-        ),
-        "Reflectivity factor": lambda: (
-            {
-                # REFLECTIVITY_FACTOR_COLUMN_NAME: where(ground_reflected_irradiance_reflectivity_factor_series <= 0, 0, (1 - ground_reflected_irradiance_reflectivity_factor_series)),
                 REFLECTIVITY_FACTOR_COLUMN_NAME: (
                     ground_reflected_inclined_irradiance_reflectivity_factor_series
                     if ground_reflected_inclined_irradiance_reflectivity_factor_series
                     is not None
                     else None
                 ),
+            }
+            if apply_reflectivity_factor
+            else {}
+        ),
+        "Inclined irradiance before reflectivity": lambda: (
+            {
                 GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: (
                     ground_reflected_inclined_irradiance_before_reflectivity_series
                     if ground_reflected_inclined_irradiance_before_reflectivity_series
                     is not None
                     else None
                 ),
-                # } if verbose > 1 and apply_reflectivity_factor else {},
             }
             if apply_reflectivity_factor
             else {}
@@ -607,41 +610,44 @@ def calculate_rear_side_ground_reflected_inclined_irradiance_series(
             GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME: rear_side_ground_reflected_inclined_irradiance_series,
             RADIATION_MODEL_COLUMN_NAME: "VOGT",
         },
-        "Reflectivity effect": lambda: (
+        "Reflectivity": lambda: (
             {
-                # Attention : input irradiance _before_ reflectivity effect !
-                REFLECTIVITY_COLUMN_NAME: (
-                    rear_side_ground_reflected_inclined_irradiance_reflectivity_series
-                    if rear_side_ground_reflected_inclined_irradiance_reflectivity_series
-                    is not None
-                    else None
+                **(
+                    {
+                        REFLECTIVITY_EFFECT_COLUMN_NAME: (
+                            rear_side_ground_reflected_inclined_irradiance_reflectivity_series
+                            if rear_side_ground_reflected_inclined_irradiance_reflectivity_series
+                            is not None
+                            else None
+                        ),
+                        REFLECTIVITY_PERCENTAGE_COLUMN_NAME: (
+                            rear_side_ground_reflected_inclined_irradiance_reflectivity_series_percentage
+                            if rear_side_ground_reflected_inclined_irradiance_reflectivity_series_percentage
+                            is not None
+                            else None
+                        ),
+                    }
+                    if verbose > 3
+                    else {}
                 ),
-                REFLECTIVITY_PERCENTAGE_COLUMN_NAME: (
-                    rear_side_ground_reflected_inclined_irradiance_reflectivity_series_percentage
-                    if rear_side_ground_reflected_inclined_irradiance_reflectivity_series_percentage
-                    is not None
-                    else None
-                ),
-            }
-            if verbose > 3 and apply_reflectivity_factor
-            else {}
-        ),
-        "Reflectivity factor": lambda: (
-            {
-                # REFLECTIVITY_FACTOR_COLUMN_NAME: where(ground_reflected_irradiance_reflectivity_factor_series <= 0, 0, (1 - ground_reflected_irradiance_reflectivity_factor_series)),
                 REFLECTIVITY_FACTOR_COLUMN_NAME: (
                     rear_side_ground_reflected_inclined_irradiance_reflectivity_factor_series
                     if rear_side_ground_reflected_inclined_irradiance_reflectivity_factor_series
                     is not None
                     else None
                 ),
+            }
+            if apply_reflectivity_factor
+            else {}
+        ),
+        "Inclined irradiance before reflectivity": lambda: (
+            {
                 GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: (
                     rear_side_ground_reflected_inclined_irradiance_before_reflectivity_series
                     if rear_side_ground_reflected_inclined_irradiance_before_reflectivity_series
                     is not None
                     else None
                 ),
-                # } if verbose > 1 and apply_reflectivity_factor else {},
             }
             if apply_reflectivity_factor
             else {}

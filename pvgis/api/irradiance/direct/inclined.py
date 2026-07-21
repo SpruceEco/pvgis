@@ -82,7 +82,7 @@ from pvgis.constants import (
     POSITION_ALGORITHM_COLUMN_NAME,
     RADIANS,
     RADIATION_MODEL_COLUMN_NAME,
-    REFLECTIVITY_COLUMN_NAME,
+    REFLECTIVITY_EFFECT_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFLECTIVITY_PERCENTAGE_COLUMN_NAME,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
@@ -306,25 +306,30 @@ def calculate_direct_inclined_irradiance_series(
                 else HOFIERKA_2002  # NOTE If it is not a None type
             ),
         },
-        "Reflectivity effect": lambda: (
+        "Reflectivity": lambda: (
             {
-                REFLECTIVITY_COLUMN_NAME: calculate_reflectivity_effect(
-                    irradiance=direct_inclined_irradiance_series.values_before_reflectivity,
-                    reflectivity=direct_inclined_irradiance_series.reflectivity_factor,
+                **(
+                    {
+                        REFLECTIVITY_EFFECT_COLUMN_NAME: calculate_reflectivity_effect(
+                            irradiance=direct_inclined_irradiance_series.values_before_reflectivity,
+                            reflectivity=direct_inclined_irradiance_series.reflectivity_factor,
+                        ),
+                        REFLECTIVITY_PERCENTAGE_COLUMN_NAME: calculate_reflectivity_effect_percentage(
+                            irradiance=direct_inclined_irradiance_series.values_before_reflectivity,
+                            reflectivity=direct_inclined_irradiance_series.reflectivity_factor,
+                        ),
+                    }
+                    if verbose > 6
+                    else {}
                 ),
-                REFLECTIVITY_PERCENTAGE_COLUMN_NAME: calculate_reflectivity_effect_percentage(
-                    irradiance=direct_inclined_irradiance_series.values_before_reflectivity,
-                    reflectivity=direct_inclined_irradiance_series.reflectivity_factor,
-                ),
+                REFLECTIVITY_FACTOR_COLUMN_NAME: direct_inclined_irradiance_series.reflectivity_factor,
             }
-            if verbose > 6 and apply_reflectivity_factor
+            if apply_reflectivity_factor
             else {}
         ),
-        "Reflectivity factor": lambda: (
+        "Inclined irradiance before reflectivity": lambda: (
             {
-                REFLECTIVITY_FACTOR_COLUMN_NAME: direct_inclined_irradiance_series.reflectivity_factor,
                 DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: direct_inclined_irradiance_series.values_before_reflectivity,
-                # } if verbose > 1 and apply_reflectivity_factor else {},
             }
             if apply_reflectivity_factor
             else {}

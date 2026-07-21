@@ -4,15 +4,23 @@ from rich.box import SIMPLE_HEAD
 from xarray import DataArray
 from pandas import DatetimeIndex, Timestamp, to_datetime
 from zoneinfo import ZoneInfo
+from pvgis.cli.print.caption import format_timezone_caption
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 from pvgis.api.utilities.conversions import round_float_values
 from pvgis.cli.formatting import (
+    format_angle_units_caption,
+    format_enum_value,
     format_reference_selection,
+    format_shading_states_reference,
+    format_sun_horizon_positions_reference,
     get_column_symbols,
+    get_display_column_name,
     get_symbolized_column_name,
+    resolve_angle_output_units,
+    style_for_shading_state,
 )
 
 WIDE_TABLE_CONSOLE_WIDTH = 240
@@ -31,6 +39,7 @@ from pvgis.constants import (
     SPECTRAL_EFFECT_PERCENTAGE_COLUMN_NAME,
     SPECTRAL_FACTOR_COLUMN_NAME,
     SUN_HORIZON_POSITIONS_NAME,
+    SUN_HORIZON_POSITION_COLUMN_NAME,
     SYMBOL_LOSS,
     ANGLE_UNITS_COLUMN_NAME,
     AZIMUTH_ORIGIN_COLUMN_NAME,
@@ -43,15 +52,18 @@ from pvgis.constants import (
     GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     FINGERPRINT_COLUMN_NAME,
     INCIDENCE_ALGORITHM_COLUMN_NAME,
@@ -65,10 +77,12 @@ from pvgis.constants import (
     PERIGEE_OFFSET_COLUMN_NAME,
     PHOTOVOLTAIC_MODULE_TYPE_NAME,
     POSITIONING_ALGORITHM_COLUMN_NAME,
+    POSITION_ALGORITHM_COLUMN_NAME,
     POWER_MODEL_COLUMN_NAME,
     RADIATION_MODEL_COLUMN_NAME,
     ROUNDING_PLACES_DEFAULT,
     SHADING_ALGORITHM_COLUMN_NAME,
+    SHADING_STATE_COLUMN_NAME,
     SHADING_STATES_COLUMN_NAME,
     SOLAR_CONSTANT_COLUMN_NAME,
     SOLAR_POSITIONS_TO_HORIZON_COLUMN_NAME,
@@ -89,6 +103,7 @@ from pvgis.constants import (
     TIME_COLUMN_NAME,
     TITLE_KEY_NAME,
     UNIT_NAME,
+    UNITS_COLUMN_NAME,
     UNITLESS,
     WIND_SPEED_COLUMN_NAME,
     WIND_SPEED_NAME,
@@ -106,9 +121,12 @@ from pvgis.constants import (
     REAR_SIDE_EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_EFFECT_COLUMN_NAME,
     REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
@@ -130,6 +148,8 @@ KEYS_TO_EXCLUDE = {
     ANGLE_UNITS_COLUMN_NAME,
     TIME_ALGORITHM_COLUMN_NAME,
     POSITIONING_ALGORITHM_COLUMN_NAME,
+    POSITION_ALGORITHM_COLUMN_NAME,
+    UNITS_COLUMN_NAME,
     SOLAR_CONSTANT_COLUMN_NAME,
     PERIGEE_OFFSET_COLUMN_NAME,
     PHOTOVOLTAIC_MODULE_TYPE_NAME,
@@ -157,9 +177,9 @@ KEYS_TO_SUM = {
     EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
     SPECTRAL_EFFECT_COLUMN_NAME,
     REFLECTIVITY_COLUMN_NAME,
-    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
@@ -180,9 +200,9 @@ REAR_SIDE_KEYS_TO_SUM = {
     REAR_SIDE_EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_EFFECT_COLUMN_NAME,
     REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
     REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
@@ -203,7 +223,12 @@ KEYS_TO_AVERAGE = {
     SPECTRAL_FACTOR_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_FACTOR_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
-    REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     TEMPERATURE_COLUMN_NAME,
     WIND_SPEED_COLUMN_NAME,
 }
@@ -219,6 +244,38 @@ def _is_per_timestamp_series(value, n_timestamps: int) -> bool:
     return False
 
 
+def _style_for_sun_horizon_position(position: str | None) -> str | None:
+    from pvgis.api.position.models import SunHorizonPositionModel
+
+    if position is None:
+        return None
+
+    position_label = str(position)
+    if position_label == SunHorizonPositionModel.above.value:
+        return "bold yellow"
+    if position_label == SunHorizonPositionModel.low_angle.value:
+        return "dark_orange"
+    if position_label == SunHorizonPositionModel.below.value:
+        return "red"
+    return None
+
+
+def _normalize_cell_value(value):
+    if isinstance(value, (list, tuple)) and len(value) == 1:
+        return value[0]
+    return value
+
+
+def _style_for_row(
+    row_sun_horizon_position: str | None,
+    row_shading_state: str | None,
+) -> str | None:
+    row_style = _style_for_sun_horizon_position(row_sun_horizon_position)
+    if row_style is not None:
+        return row_style
+    return style_for_shading_state(row_shading_state)
+
+
 def _append_series_value_cell(
     row: list,
     column_name: str,
@@ -226,8 +283,10 @@ def _append_series_value_cell(
     rounding_places: int,
     *,
     emphasize: bool,
+    row_sun_horizon_position: str | None = None,
+    row_shading_state: str | None = None,
 ) -> None:
-    from pvgis.api.position.models import SunHorizonPositionModel
+    value = _normalize_cell_value(value)
 
     if emphasize:
         row.append(
@@ -242,41 +301,33 @@ def _append_series_value_cell(
         row.append("")
         return
 
-    if not isinstance(value, str) or isinstance(value, float):
-        if SYMBOL_LOSS in get_column_symbols(column_name) or value < 0:
-            row.append(
-                Text(
-                    str(round_float_values(value, rounding_places)),
-                    style="bold red",
-                )
-            )
-        else:
-            row.append(str(round_float_values(value, rounding_places)))
+    if isinstance(value, str):
+        position_style = _style_for_sun_horizon_position(value)
+        if position_style is not None:
+            row.append(Text(value, style=position_style))
+            return
+        shading_style = style_for_shading_state(value)
+        if shading_style is not None:
+            row.append(Text(value, style=shading_style))
+            return
+        row.append(value)
         return
 
-    if value == SunHorizonPositionModel.above.value:
+    formatted_value = str(round_float_values(value, rounding_places))
+    row_style = _style_for_row(row_sun_horizon_position, row_shading_state)
+    if row_style is not None:
+        row.append(Text(formatted_value, style=row_style))
+        return
+
+    if SYMBOL_LOSS in get_column_symbols(column_name) or value < 0:
         row.append(
             Text(
-                str(round_float_values(value, rounding_places)),
-                style="bold yellow",
-            )
-        )
-    elif value == SunHorizonPositionModel.low_angle.value:
-        row.append(
-            Text(
-                str(round_float_values(value, rounding_places)),
-                style="dark_orange",
-            )
-        )
-    elif value == SunHorizonPositionModel.below.value:
-        row.append(
-            Text(
-                str(round_float_values(value, rounding_places)),
-                style="red",
+                formatted_value,
+                style="bold red",
             )
         )
     else:
-        row.append(value)
+        row.append(formatted_value)
 
 
 def print_irradiance_table_2(
@@ -304,7 +355,11 @@ def print_irradiance_table_2(
     if longitude or latitude or elevation:
         caption = "[underline]Location[/underline]  "
     if longitude and latitude:
-        caption += f"{LONGITUDE_COLUMN_NAME}, {LATITUDE_COLUMN_NAME} = [bold]{longitude}[/bold], [bold]{latitude}[/bold]"
+        caption += (
+            f"{get_display_column_name(LONGITUDE_COLUMN_NAME)}, "
+            f"{get_display_column_name(LATITUDE_COLUMN_NAME)} = "
+            f"[bold]{longitude}[/bold], [bold]{latitude}[/bold]"
+        )
     if elevation:
         caption += f", Elevation: [bold]{elevation} m[/bold]"
 
@@ -321,6 +376,10 @@ def print_irradiance_table_2(
         rounding_places,
     )
 
+    effective_angle_output_units = resolve_angle_output_units(
+        angle_output_units, dictionary
+    )
+
     if any(
         val is not None
         # for val in [surface_orientation, surface_tilt, rear_side_surface_orientation, rear_side_surface_tilt]
@@ -330,16 +389,21 @@ def print_irradiance_table_2(
 
     if surface_orientation is not None:
         caption += (
-            f"{SURFACE_ORIENTATION_COLUMN_NAME}: [bold]{surface_orientation}[/bold], "
+            f"{get_display_column_name(SURFACE_ORIENTATION_COLUMN_NAME)}: "
+            f"[bold]{surface_orientation}[/bold], "
         )
 
     if surface_tilt is not None:
-        caption += f"{SURFACE_TILT_COLUMN_NAME}: [bold]{surface_tilt}[/bold] "
+        caption += (
+            f"{get_display_column_name(SURFACE_TILT_COLUMN_NAME)}: "
+            f"[bold]{surface_tilt}[/bold] "
+        )
 
     # Units for both front-side and rear-side too !  Should _be_ the same !
     if longitude or latitude or elevation or surface_orientation or surface_tilt:
         caption = (
-            f"[underline]Angular units[/underline] [dim]{angle_output_units}[/dim]\n"
+            f"[underline]Angular units[/underline] "
+            f"[dim]{format_angle_units_caption(effective_angle_output_units)}[/dim]\n"
             + caption
         )
 
@@ -356,8 +420,16 @@ def print_irradiance_table_2(
     algorithms = dictionary.get(POWER_MODEL_COLUMN_NAME, None)
     irradiance_data_source = dictionary.get(IRRADIANCE_SOURCE_COLUMN_NAME, None)
     radiation_model = dictionary.get(RADIATION_MODEL_COLUMN_NAME, None)
-    timing_algorithm = dictionary.get(TIME_ALGORITHM_COLUMN_NAME, None)
-    position_algorithm = dictionary.get(POSITIONING_ALGORITHM_COLUMN_NAME, None)
+    timing_algorithm = format_enum_value(
+        dictionary.get(TIME_ALGORITHM_COLUMN_NAME, None)
+    )
+    position_algorithm = format_enum_value(
+        dictionary.get(POSITIONING_ALGORITHM_COLUMN_NAME, None)
+    )
+    if position_algorithm is None:
+        position_algorithm = format_enum_value(
+            dictionary.get(POSITION_ALGORITHM_COLUMN_NAME, None)
+        )
     azimuth_origin = dictionary.get(AZIMUTH_ORIGIN_COLUMN_NAME, None)
     if dictionary.get(SOLAR_POSITIONS_TO_HORIZON_COLUMN_NAME) is not None:
         solar_positions_to_horizon = [
@@ -366,7 +438,9 @@ def print_irradiance_table_2(
         ]
     else:
         solar_positions_to_horizon = None
-    incidence_algorithm = dictionary.get(INCIDENCE_ALGORITHM_COLUMN_NAME, None)
+    incidence_algorithm = format_enum_value(
+        dictionary.get(INCIDENCE_ALGORITHM_COLUMN_NAME, None)
+    )
     shading_algorithm = dictionary.get(SHADING_ALGORITHM_COLUMN_NAME, None)
     if dictionary.get(SHADING_STATES_COLUMN_NAME) is not None:
         shading_states = [
@@ -399,7 +473,9 @@ def print_irradiance_table_2(
         caption += f"Type: [bold]{photovoltaic_module_type}[/bold], "
         caption += f"{TECHNOLOGY_NAME}: [bold]{photovoltaic_module}[/bold], "
         caption += f"Mount: [bold]{mount_type}[/bold], "
-        caption += f"{PEAK_POWER_COLUMN_NAME}: [bold]{peak_power}[/bold]"
+        caption += (
+            f"{get_display_column_name(PEAK_POWER_COLUMN_NAME)}: [bold]{peak_power}[/bold]"
+        )
 
     # Fundamental Definitions
 
@@ -409,10 +485,11 @@ def print_irradiance_table_2(
     if azimuth_origin:
         caption += f"Azimuth origin : [bold blue]{azimuth_origin}[/bold blue], "
 
-    if timezone == ZoneInfo("UTC"):
-        caption += f"Zone : [bold]{timezone}[/bold], "
-    else:
-        caption += f"Local Zone : [bold]{timezone}[/bold], "
+    caption += format_timezone_caption(
+        timezone=timezone,
+        user_requested_timezone=user_requested_timezone,
+        timestamps=timestamps,
+    )
 
     solar_incidence_definition = dictionary.get(INCIDENCE_DEFINITION, None)
     if solar_incidence_definition is not None:
@@ -432,17 +509,21 @@ def print_irradiance_table_2(
             caption += f"Positions to horizon: [bold]{positions_to_horizon}[/bold], "
 
     if sun_horizon_positions:
-        horizon_positions = format_reference_selection(sun_horizon_positions)
+        horizon_positions = format_sun_horizon_positions_reference(
+            sun_horizon_positions
+        )
         if horizon_positions:
             caption += (
-                f"{SUN_HORIZON_POSITIONS_NAME}: [bold]{horizon_positions}[/bold], "
+                f"{get_display_column_name(SUN_HORIZON_POSITIONS_NAME)}: "
+                f"{horizon_positions}, "
             )
 
     if shading_states:
-        requested_shading_states = format_reference_selection(shading_states)
+        requested_shading_states = format_shading_states_reference(shading_states)
         if requested_shading_states:
             caption += (
-                f"{SHADING_STATES_COLUMN_NAME}: [bold]{requested_shading_states}[/bold], "
+                f"{get_display_column_name(SHADING_STATES_COLUMN_NAME)}: "
+                f"{requested_shading_states}, "
             )
 
     # Algorithms
@@ -450,10 +531,16 @@ def print_irradiance_table_2(
         caption += "\n[underline]Algorithms[/underline]  "
 
     if algorithms:
-        caption += f"{POWER_MODEL_COLUMN_NAME}: [bold]{algorithms}[/bold], "
+        caption += (
+            f"{get_display_column_name(POWER_MODEL_COLUMN_NAME)}: "
+            f"[bold]{algorithms}[/bold], "
+        )
 
     if radiation_model:
-        caption += f"{RADIATION_MODEL_COLUMN_NAME}: [bold]{radiation_model}[/bold], "
+        caption += (
+            f"{get_display_column_name(RADIATION_MODEL_COLUMN_NAME)}: "
+            f"[bold]{radiation_model}[/bold], "
+        )
 
     if timing_algorithm:
         caption += f"Timing : [bold]{timing_algorithm}[/bold], "
@@ -465,18 +552,31 @@ def print_irradiance_table_2(
         caption += f"Incidence : [bold yellow]{incidence_algorithm}[/bold yellow], "
 
     if shading_algorithm and shading_algorithm not in {"Not performed", NOT_AVAILABLE}:
-        caption += f"{SHADING_ALGORITHM_COLUMN_NAME}: [bold]{shading_algorithm}[/bold], "
+        caption += (
+            f"{get_display_column_name(SHADING_ALGORITHM_COLUMN_NAME)}: "
+            f"[bold]{shading_algorithm}[/bold], "
+        )
 
     if solar_constant and perigee_offset and eccentricity_correction_factor:
         caption += "\n[underline]Constants[/underline] "
-        caption += f"{SOLAR_CONSTANT_COLUMN_NAME} : {solar_constant}, "
-        caption += f"{PERIGEE_OFFSET_COLUMN_NAME} : {perigee_offset}, "
-        caption += f"{ECCENTRICITY_CORRECTION_FACTOR_COLUMN_NAME} : {eccentricity_correction_factor}, "
+        caption += (
+            f"{get_display_column_name(SOLAR_CONSTANT_COLUMN_NAME)} : {solar_constant}, "
+        )
+        caption += (
+            f"{get_display_column_name(PERIGEE_OFFSET_COLUMN_NAME)} : {perigee_offset}, "
+        )
+        caption += (
+            f"{get_display_column_name(ECCENTRICITY_CORRECTION_FACTOR_COLUMN_NAME)} : "
+            f"{eccentricity_correction_factor}, "
+        )
 
     # Sources ?
 
     if irradiance_data_source:
-        caption += f"\n{IRRADIANCE_SOURCE_COLUMN_NAME}: [bold]{irradiance_data_source}[/bold], "
+        caption += (
+            f"\n{get_display_column_name(IRRADIANCE_SOURCE_COLUMN_NAME)}: "
+            f"[bold]{irradiance_data_source}[/bold], "
+        )
 
     has_temperature = TEMPERATURE_COLUMN_NAME in dictionary
     has_wind_speed = WIND_SPEED_COLUMN_NAME in dictionary
@@ -597,6 +697,10 @@ def print_irradiance_table_2(
                 table.add_column(header, no_wrap=False)
 
         index_counter = 1
+        sun_horizon_position_series = dictionary.get(
+            SUN_HORIZON_POSITION_COLUMN_NAME
+        )
+        shading_state_series = dictionary.get(SHADING_STATE_COLUMN_NAME)
         for row_index, timestamp in enumerate(timestamps):
             row: list = []
             if index:
@@ -604,6 +708,25 @@ def print_irradiance_table_2(
                 index_counter += 1
 
             row.append(to_datetime(timestamp).strftime("%Y-%m-%d %H:%M:%S"))
+
+            row_sun_horizon_position = None
+            if sun_horizon_position_series is not None:
+                if isinstance(
+                    sun_horizon_position_series, (ndarray, list, tuple)
+                ):
+                    row_sun_horizon_position = sun_horizon_position_series[
+                        row_index
+                    ]
+                else:
+                    row_sun_horizon_position = sun_horizon_position_series
+
+            row_shading_state = None
+            if shading_state_series is not None:
+                if isinstance(shading_state_series, (ndarray, list, tuple)):
+                    row_shading_state = shading_state_series[row_index]
+                else:
+                    row_shading_state = shading_state_series
+            row_shading_state = _normalize_cell_value(row_shading_state)
 
             for column_index, key in enumerate(chunk_keys):
                 series_value = dictionary[key]
@@ -618,6 +741,8 @@ def print_irradiance_table_2(
                     cell_value,
                     rounding_places,
                     emphasize=chunk_index == 0 and column_index == 0,
+                    row_sun_horizon_position=row_sun_horizon_position,
+                    row_shading_state=row_shading_state,
                 )
 
             table.add_row(*row)

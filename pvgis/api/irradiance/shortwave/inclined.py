@@ -61,11 +61,13 @@ from pvgis.constants import (
     DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     ECCENTRICITY_CORRECTION_FACTOR,
     ECCENTRICITY_CORRECTION_FACTOR_COLUMN_NAME,
     FINGERPRINT_COLUMN_NAME,
@@ -91,8 +93,10 @@ from pvgis.constants import (
     RADIATION_MODEL_COLUMN_NAME,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFLECTIVITY_COLUMN_NAME,
+    REFLECTIVITY_EFFECT_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
     SHADING_ALGORITHM_COLUMN_NAME,
@@ -378,7 +382,7 @@ def calculate_global_inclined_irradiance_series(
             )
             direct_inclined_reflectivity_series = (
                 calculated_direct_inclined_irradiance_series.components.get(
-                    REFLECTIVITY_COLUMN_NAME, direct_inclined_reflectivity_series
+                    REFLECTIVITY_EFFECT_COLUMN_NAME, direct_inclined_reflectivity_series
                 )
             )
 
@@ -447,7 +451,7 @@ def calculate_global_inclined_irradiance_series(
             )
             diffuse_inclined_reflectivity_series = (
                 calculated_diffuse_inclined_irradiance_series.components.get(
-                    REFLECTIVITY_COLUMN_NAME, diffuse_inclined_reflectivity_series
+                    REFLECTIVITY_EFFECT_COLUMN_NAME, diffuse_inclined_reflectivity_series
                 )
             )
             if verbose > HASH_AFTER_THIS_VERBOSITY_LEVEL:
@@ -499,7 +503,7 @@ def calculate_global_inclined_irradiance_series(
             )
             ground_reflected_inclined_reflectivity_series = (
                 calculated_ground_reflected_inclined_irradiance_series.components.get(
-                    REFLECTIVITY_COLUMN_NAME,
+                    REFLECTIVITY_EFFECT_COLUMN_NAME,
                     ground_reflected_inclined_reflectivity_series,
                 )
             )
@@ -559,19 +563,7 @@ def calculate_global_inclined_irradiance_series(
             if verbose > 2
             else {}
         ),
-        "Reflectivity": lambda: (
-            {
-                REFLECTIVITY_COLUMN_NAME: global_inclined_reflectivity_series,
-                # REFLECTIVITY_PERCENTAGE_COLUMN_NAME: global_inclined_reflectivity_loss_percentage_series if global_inclined_reflectivity_loss_percentage_series.size > 1 else NOT_AVAILABLE,
-                # REFLECTIVITY_FACTOR_COLUMN_NAME: global_reflectivity_factor_series if global_reflectivity_factor_series.size > 1 else NOT_AVAILABLE,
-                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: direct_inclined_reflectivity_factor_series,
-                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: diffuse_inclined_reflectivity_factor_series,
-                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME: ground_reflected_inclined_reflectivity_factor_series,
-            }
-            if verbose > 6 and apply_reflectivity_factor
-            else {}
-        ),
-        "Inclined irradiance components": lambda: (
+        "Inclined irradiance components after reflectivity": lambda: (
             {
                 GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME: global_inclined_irradiance_series,
                 DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME: direct_inclined_irradiance_series,
@@ -581,10 +573,23 @@ def calculate_global_inclined_irradiance_series(
             if verbose > 4
             else {}
         ),
-        "Effective inclined irradiance": lambda: (
+        "Reflectivity": lambda: (
+            {
+                REFLECTIVITY_COLUMN_NAME: global_inclined_reflectivity_series,
+                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: direct_inclined_reflectivity_series,
+                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: diffuse_inclined_reflectivity_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME: ground_reflected_inclined_reflectivity_series,
+                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: direct_inclined_reflectivity_factor_series,
+                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: diffuse_inclined_reflectivity_factor_series,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: ground_reflected_inclined_reflectivity_factor_series,
+            }
+            if verbose > 6 and apply_reflectivity_factor
+            else {}
+        ),
+        "Inclined irradiance before reflectivity": lambda: (
             {
                 TITLE_KEY_NAME: GLOBAL_INCLINED_IRRADIANCE
-                + ", effective & in-plane irradiance components",
+                + ", in-plane irradiance before reflectivity",
                 GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: global_inclined_irradiance_before_reflectivity_series,
                 DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: direct_inclined_irradiance_before_reflectivity_series,
                 DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: diffuse_inclined_irradiance_before_reflectivity_series,

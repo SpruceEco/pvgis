@@ -48,6 +48,7 @@ COLUMN_DISPLAY_NAME_OVERRIDES: dict[str, str] = {
     "spectral_factor": "Spectral factor",
     "spectral_factor_model": "Spectral factor model",
     "sun_horizon_position": "Sun-Horizon Position",
+    "sun_horizon_positions": "Sun-Horizon Positions",
     "term_n": "term N",
     "title": "Title",
     "total_spectral_effect": "Total Spectral effect",

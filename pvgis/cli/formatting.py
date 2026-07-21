@@ -2,9 +2,15 @@ from collections.abc import Iterable, Mapping
 
 from pvgis.core.labels import column_display_name
 from pvgis.constants import (
+    ANGLE_UNITS_COLUMN_NAME,
     COLUMN_NAME_TO_COLUMN_NAME_WITH_SYMBOL_MAP,
     COLUMN_NAME_TO_SYMBOL_MAP,
+    DEGREES,
+    RADIANS,
+    SYMBOL_DEGREES,
+    SYMBOL_RADIANS,
     SYMBOL_DESCRIPTIONS,
+    UNITLESS,
 )
 
 
@@ -61,6 +67,29 @@ def get_display_column_name(column_name: str) -> str:
     return column_display_name(column_name)
 
 
+def resolve_angle_output_units(
+    angle_output_units: str,
+    dictionary: Mapping | None = None,
+) -> str:
+    """Resolve the angular units used for solar-geometry values in a table."""
+    if angle_output_units != UNITLESS:
+        return angle_output_units
+    if dictionary is not None:
+        from_dictionary = dictionary.get(ANGLE_UNITS_COLUMN_NAME)
+        if from_dictionary:
+            return from_dictionary
+    return RADIANS
+
+
+def format_angle_units_caption(angle_output_units: str) -> str:
+    """Format angular units for the reference-panel caption."""
+    if angle_output_units == DEGREES:
+        return f"{SYMBOL_DEGREES} {DEGREES}"
+    if angle_output_units == RADIANS:
+        return f"{SYMBOL_RADIANS} {RADIANS}"
+    return angle_output_units
+
+
 def format_reference_selection(
     values,
     *,
@@ -101,6 +130,114 @@ def format_reference_selection(
             unique_labels.append(label)
 
     return ", ".join(unique_labels)
+
+
+def format_enum_value(value) -> str | None:
+    """Format enum metadata values for captions and tables."""
+    if value is None:
+        return None
+    if hasattr(value, "value"):
+        return str(value.value)
+    return str(value)
+
+
+def format_shading_states_reference(
+    values,
+    *,
+    all_label: str = "All",
+) -> str | None:
+    """Format shading-state selections with state-specific colors."""
+    from pvgis.api.position.models import ShadingState
+
+    if values is None:
+        return None
+
+    if not isinstance(values, (list, tuple)):
+        values = [values]
+
+    labels: list[str] = []
+    for value in values:
+        if hasattr(value, "value"):
+            labels.append(str(value.value))
+        else:
+            labels.append(str(value))
+
+    if not labels:
+        return None
+
+    def colorize(label: str) -> str:
+        if label == ShadingState.in_shade.value:
+            return f"[dim]{label}[/dim]"
+        if label == ShadingState.sunlit.value:
+            return f"[bold yellow]{label}[/bold yellow]"
+        if label == ShadingState.potentially_sunlit.value:
+            return f"[dark_orange]{label}[/dark_orange]"
+        return f"[bold]{label}[/bold]"
+
+    unique_labels = list(dict.fromkeys(labels))
+    all_states = {
+        ShadingState.sunlit.value,
+        ShadingState.potentially_sunlit.value,
+        ShadingState.in_shade.value,
+    }
+    ordered_states = (
+        ShadingState.sunlit.value,
+        ShadingState.potentially_sunlit.value,
+        ShadingState.in_shade.value,
+    )
+
+    if len(labels) == 1 and labels[0].lower() == ShadingState.all.value:
+        return ", ".join(colorize(label) for label in ordered_states)
+
+    if all_states.issubset(set(unique_labels)):
+        return ", ".join(colorize(label) for label in ordered_states)
+
+    return ", ".join(colorize(label) for label in unique_labels)
+
+
+def style_for_shading_state(state: str | None) -> str | None:
+    from pvgis.api.position.models import ShadingState
+
+    if state is None:
+        return None
+
+    state_label = str(state)
+    if state_label == ShadingState.in_shade.value:
+        return "dim"
+    if state_label == ShadingState.sunlit.value:
+        return "bold yellow"
+    if state_label == ShadingState.potentially_sunlit.value:
+        return "dark_orange"
+    return None
+
+
+def _colorize_sun_horizon_position_label(label: str) -> str:
+    from pvgis.api.position.models import SunHorizonPositionModel
+
+    if label == SunHorizonPositionModel.above.value:
+        return f"[bold yellow]{label}[/bold yellow]"
+    if label == SunHorizonPositionModel.low_angle.value:
+        return f"[dark_orange]{label}[/dark_orange]"
+    if label == SunHorizonPositionModel.below.value:
+        return f"[red]{label}[/red]"
+    return f"[bold]{label}[/bold]"
+
+
+def format_sun_horizon_positions_reference(
+    values,
+    *,
+    all_label: str = "All",
+) -> str | None:
+    """Format sun-horizon position selections with position-specific colors."""
+    plain = format_reference_selection(values, all_label=all_label)
+    if plain is None:
+        return None
+    if plain == all_label:
+        return f"[bold]{plain}[/bold]"
+    return ", ".join(
+        _colorize_sun_horizon_position_label(label.strip())
+        for label in plain.split(", ")
+    )
 
 
 def get_symbolized_column_name(column_name: str) -> str:
@@ -191,6 +328,8 @@ def get_symbol_descriptions_for_columns(column_names: Iterable[str]) -> dict[str
     return symbols
 
 
-def map_response_fields_with_symbols(response: Mapping[str, object]) -> dict[str, object]:
+def map_response_fields_with_symbols(
+    response: Mapping[str, object],
+) -> dict[str, object]:
     """Map response dictionary keys to symbolized display names."""
     return {get_symbolized_column_name(key): value for key, value in response.items()}
