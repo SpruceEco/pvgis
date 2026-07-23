@@ -33,7 +33,7 @@ from pvgis.constants import (
     PERIGEE_OFFSET,
     POSITION_ALGORITHM_NAME,
     RADIANS,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
 )
@@ -153,7 +153,7 @@ def calculate_solar_declination_series(
             model_entry = {
                 POSITION_ALGORITHM_NAME: solar_declination_model.value,
                 DECLINATION_NAME: declination_values,
-                UNIT_NAME: angle_output_units,
+                UNITS_COLUMN_NAME: angle_output_units,
             }
             if fingerprint:
                 model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(

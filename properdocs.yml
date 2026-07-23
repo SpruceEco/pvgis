@@ -61,7 +61,7 @@ nav:
       - Global: cli/irradiance/global.md
       - Direct: cli/irradiance/direct.md
       - Diffuse: cli/irradiance/diffuse.md
-      - Ground Reflected: cli/irradiance/reflected.md
+      - Ground Reflected: cli/irradiance/ground_reflected.md
       - Other irradiance tools: cli/irradiance/others.md
     - Position:
       - Introduction: cli/position/introduction.md

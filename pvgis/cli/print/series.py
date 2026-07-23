@@ -5,6 +5,16 @@ from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
 import calendar
+from pvgis.api.statistics.fields import (
+    COUNT_STAT_NAME,
+    END_STAT_NAME,
+    INDEX_OF_MAXIMUM_STAT_NAME,
+    INDEX_OF_MINIMUM_STAT_NAME,
+    START_STAT_NAME,
+    TIME_OF_MAXIMUM_STAT_NAME,
+    TIME_OF_MINIMUM_STAT_NAME,
+)
+from pvgis.core.labels import get_display_statistic_name
 from pvgis.api.statistics.xarray import calculate_series_statistics
 from pvgis.constants import VERBOSE_LEVEL_DEFAULT
 from pvgis.constants import POWER_UNIT, ENERGY_UNIT, IRRADIANCE_UNIT
@@ -34,11 +44,11 @@ def add_statistic_row(table, key, value, rounding_places=None):
                     )
             if k == "units":
                 units = v
-        table.add_row(key, str(output_value), units)
+        table.add_row(get_display_statistic_name(key), str(output_value), units)
     else:
         if rounding_places is not None and isinstance(value, float):
             value = round(value, rounding_places)
-        table.add_row(key, str(value))
+        table.add_row(get_display_statistic_name(key), str(value))
 
 
 def format_group_statistics(statistics, groupby_label):
@@ -131,7 +141,9 @@ def print_series_statistics(
 
     # Basic Metadata
     basic_metadata = (
-        ["Start", "End", "Count"] if not monthly_overview else ["Start", "End"]
+        [START_STAT_NAME, END_STAT_NAME, COUNT_STAT_NAME]
+        if not monthly_overview
+        else [START_STAT_NAME, END_STAT_NAME]
     )
     for key in basic_metadata:
         if key in statistics:
@@ -193,10 +205,10 @@ def print_series_statistics(
     # Index of items
     index_metadata = (
         [
-            "Time of Min",
-            "Index of Min",
-            "Time of Max",
-            "Index of Max",
+            TIME_OF_MINIMUM_STAT_NAME,
+            INDEX_OF_MINIMUM_STAT_NAME,
+            TIME_OF_MAXIMUM_STAT_NAME,
+            INDEX_OF_MAXIMUM_STAT_NAME,
         ]
         if not monthly_overview
         else []

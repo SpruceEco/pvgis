@@ -58,6 +58,11 @@ def plot_horizon_profile_uniplot(
         SolarPositionParameter,
     )
 
+    if hasattr(horizon_profile, "values"):
+        horizon_profile = np.asarray(horizon_profile.values).ravel()
+    else:
+        horizon_profile = np.asarray(horizon_profile).ravel()
+
     # Generate equidistant azimuthal directions
 
     azimuthal_directions_radians = np.linspace(0, 2 * np.pi, horizon_profile.size)
@@ -97,6 +102,10 @@ def plot_horizon_profile_uniplot(
         solar_altitude = get_value_or_default(
             model_result, SolarPositionParameter.altitude
         )
+        if hasattr(solar_altitude, "values"):
+            solar_altitude = np.asarray(solar_altitude.values).ravel()
+        else:
+            solar_altitude = np.asarray(solar_altitude).ravel()
         # Mask values outside the azimuth circle.  Attention : overwrite original variables !
         solar_altitude = where(solar_altitude >= 0, solar_altitude, nan)
 
@@ -105,6 +114,10 @@ def plot_horizon_profile_uniplot(
         solar_azimuth = get_value_or_default(
             model_result, SolarPositionParameter.azimuth
         )
+        if hasattr(solar_azimuth, "values"):
+            solar_azimuth = np.asarray(solar_azimuth.values).ravel()
+        else:
+            solar_azimuth = np.asarray(solar_azimuth).ravel()
         # Convert to radians for trigonometry based on explicit angle_output_units
         if angle_output_units == DEGREES:
             solar_altitude_in_radians = np.radians(solar_altitude)

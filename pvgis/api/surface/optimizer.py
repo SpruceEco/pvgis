@@ -76,11 +76,13 @@ def optimizer(
                 recommended_surface_tilt=objective_function_arguments["latitude"],
             )
             optimiser_options = {
-                "disp": convergence_verbosity,
                 "maxiter": iterations,
                 "gtol": gradient_tolerance,
                 "ftol": precision_goal,
             }
+            # L-BFGS-B deprecates the `disp` and `iprint` options (SciPy 1.18.0).
+            if method != SurfacePositionOptimizerMethod.l_bfgs_b:
+                optimiser_options["disp"] = convergence_verbosity
             # NOTE Only CG supports the 'norm' option; avoid passing it for other methods (e.g., L-BFGS-B)
             if method == SurfacePositionOptimizerMethod.cg:
                 optimiser_options["norm"] = inf

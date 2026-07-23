@@ -1,4 +1,5 @@
 from zoneinfo import ZoneInfo
+from pandas import DatetimeIndex, Timestamp
 from pvgis.constants import (
     LATITUDE_COLUMN_NAME,
     LONGITUDE_COLUMN_NAME,
@@ -11,6 +12,34 @@ from pvgis.constants import (
     UNITLESS,
     ROUNDING_PLACES_DEFAULT,
 )
+
+
+def format_timezone_caption(
+    timezone: ZoneInfo | None = None,
+    user_requested_timezone: ZoneInfo | None = None,
+    timestamps: Timestamp | DatetimeIndex | None = None,
+) -> str:
+    """Return a caption fragment describing the active time zone.
+
+    PVGIS performs internal calculations in UTC unless the user requests a
+    local zone via ``--timezone``. Naive timestamps are treated as UTC.
+    """
+    effective_timezone = timezone
+    if effective_timezone is None and timestamps is not None:
+        if isinstance(timestamps, DatetimeIndex):
+            effective_timezone = timestamps.tz
+        elif getattr(timestamps, "tzinfo", None) is not None:
+            effective_timezone = timestamps.tzinfo
+    if effective_timezone is None:
+        effective_timezone = ZoneInfo("UTC")
+
+    if (
+        user_requested_timezone is not None
+        and user_requested_timezone != ZoneInfo("UTC")
+    ):
+        return f"Local Zone : [bold]{user_requested_timezone}[/bold], "
+
+    return f"Zone : [bold]{effective_timezone}[/bold], "
 
 
 def build_simple_caption(
@@ -58,12 +87,10 @@ def build_simple_caption(
     # f"Azimuth origin: {rounded_table[first_model].get(AZIMUTH_ORIGIN_NAME, NOT_AVAILABLE)}, "
     # f"Incidence angle: {rounded_table[first_model].get(INCIDENCE_DEFINITION, NOT_AVAILABLE)}\n"
 
-    if user_requested_timezone is not None and user_requested_timezone != ZoneInfo(
-        "UTC"
-    ):
-        caption += f"Local Zone : [bold]{user_requested_timezone}[/bold], "
-    else:
-        caption += f"Zone : [bold]{timezone}[/bold], "
+    caption += format_timezone_caption(
+        timezone=timezone,
+        user_requested_timezone=user_requested_timezone,
+    )
 
     if minimum_value:
         caption += f"Minimum : {minimum_value}"
@@ -123,21 +150,18 @@ def build_caption(
     if timing is not None and timing != NOT_AVAILABLE:
         algorithms_parts.append(f"Timing : [bold]{timing}[/bold], ")
 
-    if user_requested_timezone is not None and user_requested_timezone != ZoneInfo(
-        "UTC"
-    ):
-        algorithms_parts.append(
-            f"Local Zone : [bold]{user_requested_timezone}[/bold], "
-        )
-    else:
-        algorithms_parts.append(f"Zone : [bold]{timezone}[/bold], ")
+    algorithms_caption = "".join(algorithms_parts)
+    algorithms_caption += format_timezone_caption(
+        timezone=timezone,
+        user_requested_timezone=user_requested_timezone,
+    )
 
     if minimum_value:
-        algorithms_parts.append(f"Minimum : {minimum_value}")
+        algorithms_caption += f"Minimum : {minimum_value}"
 
     if maximum_value:
-        algorithms_parts.append(f"Maximum : {maximum_value}")
+        algorithms_caption += f"Maximum : {maximum_value}"
 
-    caption_sections.append("".join(algorithms_parts))
+    caption_sections.append(algorithms_caption)
 
     return "\n".join(caption_sections)

@@ -17,7 +17,7 @@ from pvgis.api.irradiance.models import (
     MethodForInexactMatches,
     ModuleTemperatureAlgorithm,
 )
-from pvgis.api.irradiance.reflected import (
+from pvgis.api.irradiance.ground_reflected import (
     calculate_ground_reflected_inclined_irradiance_series,
 )
 # from pvgis.api.irradiance.shade import is_surface_in_shade_series

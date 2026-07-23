@@ -110,7 +110,7 @@ def supported_array_types() -> cabc.Collection[type]:
 def create_array(
     shape,
     dtype: str = DATA_TYPE_DEFAULT,
-    init_method: bool | int | float | str = "zeros",
+    init_method: bool | int | float | str = "zeros",  # or "none" for object arrays
     backend: str = "numpy",
     use_gpu: bool = False,
 ):
@@ -120,7 +120,7 @@ def create_array(
     Parameters:
     shape (tuple): Shape of the array.
     dtype (str, optional): Desired data-type for the array as a string. Default is 'float32'.
-    init_method (str, optional): Method to initialize the array. Options are 'zeros', 'ones', and 'empty'. Default is 'zeros'.
+    init_method (str, optional): Method to initialize the array. Options are 'zeros', 'ones', 'empty', and 'none' (object dtype only). Default is 'zeros'.
     backend (str, optional): The array backend to use. Options are 'numpy', 'cupy', and 'dask'. Default is 'numpy'.
     use_gpu (bool, optional): If True, use GPU-accelerated arrays (CuPy) if available, overriding the backend choice. Default is False.
 
@@ -156,13 +156,17 @@ def create_array(
         array = array_module.ones(shape, dtype=dtype_obj)
     elif init_method == "empty":
         array = array_module.empty(shape, dtype=dtype_obj)
+    elif init_method == "none":
+        if dtype_obj != numpy.object_:
+            raise ValueError("None initialization requires dtype 'object'.")
+        array = array_module.full(shape, None, dtype=dtype_obj)
     # elif isinstance(init_method, str):  # Handle arbitrary string initialization
     #     if dtype_obj != numpy.str_ and dtype_obj != numpy.object_:
     #         raise ValueError("String initialization requires dtype to be 'str' or 'object'.")
     #     array = array_module.full(shape, init_method, dtype=dtype_obj)
     else:
         raise ValueError(
-            "Invalid initialization method. Choose 'zeros', 'ones', 'empty', or provide a specific value."
+            "Invalid initialization method. Choose 'zeros', 'ones', 'empty', 'none', or provide a specific value."
         )
 
     return array

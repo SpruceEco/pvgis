@@ -4,6 +4,7 @@ from pandas import DatetimeIndex
 
 from pvgis.api.utilities.conversions import round_float_values
 
+from pvgis.api.datetime.frequency import pandas_resample_frequency
 from pvgis.constants import (
     ARRAY_BACKEND_DEFAULT,
     DATA_TYPE_DEFAULT,
@@ -64,7 +65,7 @@ def calculate_statistics(
         return total, mean, std_dev, percentage
 
     pandas_series = pandas.Series(series, timestamps)
-    resampled = pandas_series.resample(frequency)
+    resampled = pandas_series.resample(pandas_resample_frequency(frequency))
     total = resampled.sum().sum().item()  # convert to Python float
     # if isinstance(total, numpy.ndarray):
     #     total = total.astype(dtype)
@@ -93,6 +94,11 @@ def calculate_mean_of_series_per_time_unit(
         return series.mean().item()  # Direct mean for a single value
 
     pandas_series = pandas.Series(series, index=timestamps)
-    mean = pandas_series.resample(frequency).sum().mean().item()  # convert to float
+    mean = (
+        pandas_series.resample(pandas_resample_frequency(frequency))
+        .sum()
+        .mean()
+        .item()
+    )  # convert to float
 
     return mean

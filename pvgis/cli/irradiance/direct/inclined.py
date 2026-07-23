@@ -291,10 +291,12 @@ def get_direct_inclined_irradiance_series(
                 latitude=latitude,
                 elevation=elevation,
                 timestamps=timestamps,
+                timezone=timezone,
                 dictionary=direct_inclined_irradiance_series.components,
                 title=f"Direct inclined irradiance series {IRRADIANCE_UNIT}",
                 rounding_places=rounding_places,
                 index=index,
+                angle_output_units=angle_output_units,
                 verbose=verbose,
             )
         else:

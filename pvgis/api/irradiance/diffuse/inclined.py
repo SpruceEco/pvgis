@@ -38,6 +38,7 @@ from pvgis.api.position.models import (
     SolarTimeModel,
     ShadingModel,
     ShadingState,
+    select_models,
 )
 from pvgis.api.position.shading import model_surface_in_shade_series
 from pvgis.api.utilities.conversions import (
@@ -71,6 +72,7 @@ from pvgis.constants import (
     HOFIERKA_2002,
     INCIDENCE_ALGORITHM_COLUMN_NAME,
     INCIDENCE_COLUMN_NAME,
+    INCIDENCE_DEFINITION,
     IRRADIANCE_UNIT,
     KB_RATIO_COLUMN_NAME,
     LINKE_TURBIDITY_COLUMN_NAME,
@@ -83,7 +85,7 @@ from pvgis.constants import (
     POSITION_ALGORITHM_COLUMN_NAME,
     RADIANS,
     RADIATION_MODEL_COLUMN_NAME,
-    REFLECTIVITY_COLUMN_NAME,
+    REFLECTIVITY_EFFECT_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
     REFLECTIVITY_PERCENTAGE_COLUMN_NAME,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
@@ -92,7 +94,7 @@ from pvgis.constants import (
     SOLAR_CONSTANT,
     SOLAR_CONSTANT_COLUMN_NAME,
     SUN_HORIZON_POSITIONS_NAME,
-    SUN_HORIZON_POSITION_NAME,
+    SUN_HORIZON_POSITION_COLUMN_NAME,
     SURFACE_IN_SHADE_COLUMN_NAME,
     SURFACE_ORIENTATION_COLUMN_NAME,
     SURFACE_ORIENTATION_DEFAULT,
@@ -102,7 +104,7 @@ from pvgis.constants import (
     TERM_N_COLUMN_NAME,
     TIME_ALGORITHM_COLUMN_NAME,
     TITLE_KEY_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VALIDATE_OUTPUT_DEFAULT,
     VERBOSE_LEVEL_DEFAULT,
     ZERO_NEGATIVE_INCIDENCE_ANGLE_DEFAULT,
@@ -214,6 +216,37 @@ def calculate_diffuse_inclined_irradiance_series(
         verbose=verbose,  # Is this wanted here ? i.e. not setting = 0 ?
         log=log,
     )
+    sun_horizon_positions = select_models(
+        SunHorizonPositionModel, sun_horizon_position
+    )
+    sun_horizon_position_series = create_array(
+        timestamps.shape,
+        dtype="object",
+        init_method="none",
+        backend=array_backend,
+    )
+    if SunHorizonPositionModel.below in sun_horizon_positions:
+        mask_below_horizon = solar_altitude_series.value < 0
+        sun_horizon_position_series[mask_below_horizon] = (
+            SunHorizonPositionModel.below.value
+        )
+    if SunHorizonPositionModel.low_angle in sun_horizon_positions:
+        mask_low_angle = np.logical_and(
+            solar_altitude_series.value >= 0,
+            solar_altitude_series.value < 0.04,
+            sun_horizon_position_series == None,
+        )
+        sun_horizon_position_series[mask_low_angle] = (
+            SunHorizonPositionModel.low_angle.value
+        )
+    if SunHorizonPositionModel.above in sun_horizon_positions:
+        mask_above_horizon = np.logical_and(
+            solar_altitude_series.value > 0,
+            sun_horizon_position_series == None,
+        )
+        sun_horizon_position_series[mask_above_horizon] = (
+            SunHorizonPositionModel.above.value
+        )
     # Calculate quantities required : ---------------------------- <<< <<< <<<
 
     if (
@@ -277,13 +310,17 @@ def calculate_diffuse_inclined_irradiance_series(
         verbose=verbose,
         log=log,
     )
+    surface_tilt_radians = np.asarray(
+        surface_tilt.radians if isinstance(surface_tilt, SurfaceTilt) else surface_tilt,
+        dtype=float,
+    ).item()
     diffuse_inclined_irradiance_series = (
         calculate_diffuse_inclined_irradiance_series_pvgis(
             longitude=longitude,
             latitude=latitude,
             elevation=elevation,
             surface_orientation=surface_orientation,
-            surface_tilt=surface_tilt,
+            surface_tilt=surface_tilt_radians,
             timestamps=timestamps,
             timezone=timezone,
             global_horizontal_irradiance_series=global_horizontal_irradiance,
@@ -314,26 +351,30 @@ def calculate_diffuse_inclined_irradiance_series(
             DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME: diffuse_inclined_irradiance_series.value,
             RADIATION_MODEL_COLUMN_NAME: HOFIERKA_2002,
         },  # if verbose > 0 else {},
-        "Reflectivity effect": lambda: (
+        "Reflectivity": lambda: (
             {
-                REFLECTIVITY_COLUMN_NAME: calculate_reflectivity_effect(
-                    irradiance=diffuse_inclined_irradiance_series.before_reflectivity,
-                    reflectivity=diffuse_inclined_irradiance_series.reflectivity_factor,
+                **(
+                    {
+                        REFLECTIVITY_EFFECT_COLUMN_NAME: calculate_reflectivity_effect(
+                            irradiance=diffuse_inclined_irradiance_series.before_reflectivity,
+                            reflectivity=diffuse_inclined_irradiance_series.reflectivity_factor,
+                        ),
+                        REFLECTIVITY_PERCENTAGE_COLUMN_NAME: calculate_reflectivity_effect_percentage(
+                            irradiance=diffuse_inclined_irradiance_series.before_reflectivity,
+                            reflectivity=diffuse_inclined_irradiance_series.reflectivity_factor,
+                        ),
+                    }
+                    if verbose > 6
+                    else {}
                 ),
-                REFLECTIVITY_PERCENTAGE_COLUMN_NAME: calculate_reflectivity_effect_percentage(
-                    irradiance=diffuse_inclined_irradiance_series.before_reflectivity,
-                    reflectivity=diffuse_inclined_irradiance_series.reflectivity_factor,
-                ),
+                REFLECTIVITY_FACTOR_COLUMN_NAME: diffuse_inclined_irradiance_series.reflectivity_factor,
             }
-            if verbose > 6 and apply_reflectivity_factor
+            if apply_reflectivity_factor
             else {}
         ),
-        "Reflectivity factor": lambda: (
+        "Inclined irradiance before reflectivity": lambda: (
             {
-                # REFLECTIVITY_FACTOR_COLUMN_NAME: where(diffuse_irradiance_loss_factor_series <= 0, 0, (1 - diffuse_irradiance_loss_factor_series)),
-                REFLECTIVITY_FACTOR_COLUMN_NAME: diffuse_inclined_irradiance_series.reflectivity_factor,
                 DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: diffuse_inclined_irradiance_series.before_reflectivity,
-                # } if verbose > 1 and apply_reflectivity_factor else {},
             }
             if apply_reflectivity_factor
             else {}
@@ -362,7 +403,6 @@ def calculate_diffuse_inclined_irradiance_series(
         ),
         "Solar incidence": lambda: (
             {
-                SHADING_STATES_COLUMN_NAME: diffuse_inclined_irradiance_series.shading_states,
                 SHADING_STATE_COLUMN_NAME: diffuse_inclined_irradiance_series.shading_state_series,
             }
             if verbose > 5
@@ -377,6 +417,7 @@ def calculate_diffuse_inclined_irradiance_series(
                     surface_tilt, angle_output_units
                 ),
                 SURFACE_IN_SHADE_COLUMN_NAME: surface_in_shade_series.value,
+                SUN_HORIZON_POSITION_COLUMN_NAME: sun_horizon_position_series.tolist(),
                 TITLE_KEY_NAME: DIFFUSE_INCLINED_IRRADIANCE + " & relevant components",
                 DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME: diffuse_inclined_irradiance_series.diffuse_horizontal_irradiance,
                 DIFFUSE_CLEAR_SKY_IRRADIANCE_COLUMN_NAME: diffuse_inclined_irradiance_series.diffuse_sky_irradiance,
@@ -399,15 +440,20 @@ def calculate_diffuse_inclined_irradiance_series(
                 AZIMUTH_COLUMN_NAME: getattr(
                     solar_azimuth_series, angle_output_units, NOT_AVAILABLE
                 ),
-                # SUN_HORIZON_POSITION_COLUMN_NAME: sun_horizon_position_series,
             }
             if verbose > 9
             else {}
         ),
         "Solar Position Metadata": lambda: {
-            UNIT_NAME: angle_output_units,
-            INCIDENCE_ALGORITHM_COLUMN_NAME: solar_incidence_model,
-            # SUN_HORIZON_POSITIONS_NAME: sun_horizon_positions,
+            UNITS_COLUMN_NAME: angle_output_units,
+            INCIDENCE_ALGORITHM_COLUMN_NAME: solar_incidence_model.value,
+            INCIDENCE_DEFINITION: (
+                solar_incidence_series.definition
+                if hasattr(solar_incidence_series, "definition")
+                else NOT_AVAILABLE
+            ),
+            SUN_HORIZON_POSITIONS_NAME: sun_horizon_positions,
+            SHADING_STATES_COLUMN_NAME: shading_states,
             AZIMUTH_ORIGIN_COLUMN_NAME: getattr(solar_azimuth_series, "origin"),
             POSITION_ALGORITHM_COLUMN_NAME: solar_altitude_series.position_algorithm,
             TIME_ALGORITHM_COLUMN_NAME: solar_altitude_series.timing_algorithm,

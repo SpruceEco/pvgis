@@ -69,7 +69,7 @@ from pvgis.constants import (
     SURFACE_ORIENTATION_DEFAULT,
     SURFACE_TILT_DEFAULT,
     TIME_ALGORITHM_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VERBOSE_LEVEL_DEFAULT,
     ZERO_NEGATIVE_INCIDENCE_ANGLE_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
@@ -348,7 +348,7 @@ def calculate_solar_incidence_series(
                         if solar_incidence_series
                         else NOT_AVAILABLE
                     ),
-                    UNIT_NAME: angle_output_units,
+                    UNITS_COLUMN_NAME: angle_output_units,
                 }
             }
         results = results | solar_incidence_model_series

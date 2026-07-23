@@ -326,6 +326,7 @@ def get_diffuse_inclined_irradiance_series(
                 + f" in-plane irradiance series {IRRADIANCE_UNIT}",
                 rounding_places=rounding_places,
                 index=index,
+                angle_output_units=angle_output_units,
                 verbose=verbose,
             )
         else:

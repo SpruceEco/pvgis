@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
+import typer
 from pandas import DatetimeIndex
 
 from pvgis import SolarAltitude
@@ -90,6 +91,7 @@ from pvgis.log import log_function_call, logger
 
 @log_function_call
 def altitude(
+    ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude],
     latitude: Annotated[float, typer_argument_latitude],
     timestamps: Annotated[DatetimeIndex, typer_argument_timestamps] = str(
@@ -253,3 +255,7 @@ def altitude(
             terminal_width_fraction=terminal_width_fraction,
             verbose=verbose,
         )
+    if metadata:
+        from pvgis.cli.print.metadata import print_command_metadata
+
+        print_command_metadata(context=ctx)
