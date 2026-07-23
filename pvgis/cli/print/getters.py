@@ -12,6 +12,12 @@ def get_scalar(value, index, places):
         else:
             return value[0]
 
+    if isinstance(value, (list, tuple)):
+        if len(value) > 1:
+            return value[index]
+        if len(value) == 1:
+            return value[0]
+
     return value
 
 

@@ -15,7 +15,7 @@ from rich import print
 from pvgis import LinkeTurbidityFactor
 from pvgis.api.datetime.now import now_utc_datetimezone
 from pvgis.api.irradiance.models import MethodForInexactMatches
-from pvgis.api.irradiance.reflected import (
+from pvgis.api.irradiance.ground_reflected import (
     calculate_ground_reflected_inclined_irradiance_series,
 )
 from pvgis.api.position.models import SolarPositionModel, SolarTimeModel
@@ -110,7 +110,7 @@ from pvgis.constants import (
     QUIET_FLAG_DEFAULT,
     RADIANS,
     RANDOM_TIMESTAMPS_FLAG_DEFAULT,
-    REFLECTED_INCLINED_IRRADIANCE,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
     ROUNDING_PLACES_DEFAULT,
     SOLAR_CONSTANT,
@@ -285,7 +285,7 @@ def get_ground_reflected_inclined_irradiance_series(
                 latitude=latitude,
                 timestamps=timestamps,
                 dictionary=ground_reflected_inclined_irradiance_series.components,
-                title=REFLECTED_INCLINED_IRRADIANCE
+                title=GROUND_REFLECTED_INCLINED_IRRADIANCE
                 + f" in-plane irradiance series {IRRADIANCE_UNIT}",
                 rounding_places=rounding_places,
                 index=index,

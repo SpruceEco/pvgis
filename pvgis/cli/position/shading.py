@@ -336,3 +336,7 @@ def in_shade(
             terminal_width_fraction=terminal_width_fraction,
             verbose=verbose,
         )
+    if metadata:
+        from pvgis.cli.print.metadata import print_command_metadata
+
+        print_command_metadata(context=ctx)

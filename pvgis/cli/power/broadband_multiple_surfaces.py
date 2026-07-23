@@ -36,7 +36,10 @@ from pvgis.api.position.models import (
 from pvgis.api.power.broadband_multiple_surfaces import (
     calculate_photovoltaic_power_output_series_from_multiple_surfaces,
 )
-from pvgis.api.power.photovoltaic_module import PhotovoltaicModuleModel
+from pvgis.api.power.photovoltaic_module import (
+    PhotovoltaicModuleModel,
+    PhotovoltaicModuleType,
+)
 from pvgis.api.utilities.conversions import (
     convert_float_to_degrees_if_requested,
     round_float_values,
@@ -84,7 +87,11 @@ from pvgis.cli.typer.output import (
 )
 from pvgis.cli.typer.photovoltaic import (
     typer_option_photovoltaic_module_model,
-    typer_option_photovoltaic_module_peak_power,
+    typer_option_photovoltaic_module_peak_power_list,
+    typer_option_photovoltaic_module_type,
+    typer_option_bifacialy_factor,
+    typer_option_module_height,
+    typer_option_module_length,
 )
 from pvgis.cli.typer.plot import (
     typer_option_uniplot,
@@ -180,9 +187,15 @@ from pvgis.constants import (
     cPROFILE_FLAG_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
     DEGREES,
+    BIFACIALY_FACTOR_DEFAULT,
+    MODULE_HEIGHT_DEFAULT,
+    MODULE_LENGTH_DEFAULT,
+    PHOTOVOLTAIC_MODULE_TYPE_NAME,
+    PEAK_POWER_DEFAULT,
     GLOBAL_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    TITLE_KEY_NAME,
 )
 from pvgis.log import log_function_call, logger
 from pvgis.api.irradiance.diffuse.horizontal_from_sarah import (
@@ -282,6 +295,17 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
     photovoltaic_module: Annotated[
         PhotovoltaicModuleModel, typer_option_photovoltaic_module_model
     ] = PHOTOVOLTAIC_MODULE_DEFAULT,  # PhotovoltaicModuleModel.CSI_FREE_STANDING,
+    photovoltaic_module_type: Annotated[
+        PhotovoltaicModuleType, typer_option_photovoltaic_module_type
+    ] = PhotovoltaicModuleType.Monofacial,
+    module_height: Annotated[float, typer_option_module_height] = MODULE_HEIGHT_DEFAULT,
+    module_length: Annotated[float, typer_option_module_length] = MODULE_LENGTH_DEFAULT,
+    bifacialy_factor: Annotated[
+        float, typer_option_bifacialy_factor
+    ] = BIFACIALY_FACTOR_DEFAULT,
+    peak_power: Annotated[
+        list, typer_option_photovoltaic_module_peak_power_list
+    ] = [PEAK_POWER_DEFAULT],
     system_efficiency: Annotated[
         float | None, typer_option_system_efficiency
     ] = SYSTEM_EFFICIENCY_DEFAULT,
@@ -359,6 +383,14 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
             alt=f"{exclamation_mark} [red]Aborting[/red] as [red]length[/red] [code]--surface-orientation[/code] and [code]--surface-tilt[/code] [red]is not the same[/red]!",
         )
         return
+    if len(peak_power) != len(surface_orientation):
+        from pvgis.api.series.hardcodings import exclamation_mark
+
+        logger.error(
+            f"{exclamation_mark} Aborting as length of --peak-power, --surface-orientation and --surface-tilt is not the same!",
+            alt=f"{exclamation_mark} [red]Aborting[/red] as [red]length[/red] of [code]--peak-power[/code], [code]--surface-orientation[/code] and [code]--surface-tilt[/code] [red]is not the same[/red]!",
+        )
+        return
     if isinstance(global_horizontal_irradiance, (str, Path)) and isinstance(
         direct_horizontal_irradiance, (str, Path)
     ):  # NOTE This is in the case everything is pathlike
@@ -432,6 +464,11 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
             angle_output_units=angle_output_units,
             horizon_profile=horizon_profile,
             shading_model=shading_model,
+            photovoltaic_module_type=photovoltaic_module_type,
+            bifacialy_factor=bifacialy_factor,
+            module_height=module_height,
+            module_length=module_length,
+            peak_power=peak_power,
             photovoltaic_module=photovoltaic_module,
             system_efficiency=system_efficiency,
             power_model=power_model,
@@ -444,6 +481,17 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
             validate_output=validate_output,
         )
     )
+    if photovoltaic_module_type == PhotovoltaicModuleType.Bifacial:
+        photovoltaic_power_output_series.components = (
+            photovoltaic_power_output_series.components
+            | {PHOTOVOLTAIC_MODULE_TYPE_NAME: photovoltaic_module_type}
+        )
+        if TITLE_KEY_NAME in photovoltaic_power_output_series.components:
+            photovoltaic_power_output_series.components[TITLE_KEY_NAME] = (
+                "Bi-Facial "
+                + str(photovoltaic_power_output_series.components[TITLE_KEY_NAME])
+            )
+
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     latitude = convert_float_to_degrees_if_requested(latitude, angle_output_units)
     if quick_response_code.value != QuickResponseCode.NoneValue:

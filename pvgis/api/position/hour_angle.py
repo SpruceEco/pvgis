@@ -29,7 +29,7 @@ from pvgis.constants import (
     POSITION_ALGORITHM_NAME,
     RADIANS,
     TIME_ALGORITHM_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
 )
@@ -284,7 +284,7 @@ def calculate_solar_hour_angle_series(
                     else NOT_AVAILABLE
                 ),
                 HOUR_ANGLE_NAME: hour_angle_values,
-                UNIT_NAME: angle_output_units,
+                UNITS_COLUMN_NAME: angle_output_units,
             }
             if fingerprint and solar_hour_angle_series is not None:
                 model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(hour_angle_values)

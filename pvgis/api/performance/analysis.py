@@ -6,6 +6,10 @@ from pandas import DatetimeIndex, Timestamp
 from pvgis.api.power.photovoltaic_module import PhotovoltaicModuleType
 from pvgis.core.arrays import create_array
 from pvgis.api.performance.helpers import kilofy_unit
+from pvgis.api.statistics.energy import (
+    count_aggregation_periods,
+    integrate_effective_irradiance_to_energy_wh,
+)
 from pvgis.api.statistics.polars import (
     calculate_mean_of_series_per_time_unit,
     calculate_statistics,
@@ -176,6 +180,7 @@ def analyse_photovoltaic_performance(
             frequency,
             1,
             rounding_places,
+            dictionary=dictionary,
         )
     )
 
@@ -203,6 +208,7 @@ def analyse_photovoltaic_performance(
         frequency,
         inclined_irradiance,
         rounding_places,
+        dictionary=dictionary,
     )
 
     # After reflectivity
@@ -219,6 +225,7 @@ def analyse_photovoltaic_performance(
         timestamps=timestamps,
         frequency=frequency,
         reference_series=1,
+        dictionary=dictionary,
     )
 
     # Spectral effect
@@ -237,6 +244,7 @@ def analyse_photovoltaic_performance(
         frequency,
         irradiance_after_reflectivity,
         rounding_places,
+        dictionary=dictionary,
     )
 
     effective_irradiance = irradiance_after_reflectivity + spectral_effect
@@ -261,6 +269,7 @@ def analyse_photovoltaic_performance(
         rounding_places=rounding_places,
         dtype=dtype,
         array_backend=array_backend,
+        dictionary=dictionary,
     )
 
     # Temperature & Low Irradiance
@@ -316,6 +325,7 @@ def analyse_photovoltaic_performance(
         - photovoltaic_power_without_system_loss_mean,
         timestamps=timestamps,
         frequency=frequency,
+        dictionary=dictionary,
     )
     with numpy.errstate(divide="ignore", invalid="ignore"):  # if irradiance == 0
         system_efficiency_effect_percentage = where(
@@ -342,17 +352,25 @@ def analyse_photovoltaic_performance(
                 frequency,
                 1,
                 rounding_places,
+                dictionary=dictionary,
             )
         )
-        photovoltaic_energy = photovoltaic_power * peak_power
-        photovoltaic_energy_mean = photovoltaic_power_mean * peak_power
+        photovoltaic_energy = integrate_effective_irradiance_to_energy_wh(
+            photovoltaic_power_series,
+            timestamps,
+            peak_power,
+            dictionary,
+        )
+        n_periods = count_aggregation_periods(timestamps, frequency)
+        photovoltaic_energy_mean = photovoltaic_energy / n_periods
     else:
         # Multiple surfaces
         photovoltaic_energy = 0
-        photovoltaic_energy_mean = 0
+        n_periods = count_aggregation_periods(timestamps, frequency)
         for idx, peak_power_value in enumerate(peak_power):
             # Photovoltaic Power
-            photovoltaic_power_series = dictionary[f"Surface #{idx}"].get(
+            surface_key = f"surface_{idx}"
+            photovoltaic_power_series = dictionary.get(surface_key, {}).get(
                 PHOTOVOLTAIC_POWER_COLUMN_NAME, numpy.array([])
             )
             photovoltaic_power, photovoltaic_power_mean, photovoltaic_power_std, _ = (
@@ -362,10 +380,16 @@ def analyse_photovoltaic_performance(
                     frequency,
                     1,
                     rounding_places,
+                    dictionary=dictionary,
                 )
             )
-            photovoltaic_energy += photovoltaic_power * peak_power_value
-            photovoltaic_energy_mean = photovoltaic_power_mean * peak_power_value
+            photovoltaic_energy += integrate_effective_irradiance_to_energy_wh(
+                photovoltaic_power_series,
+                timestamps,
+                peak_power_value,
+                dictionary,
+            )
+        photovoltaic_energy_mean = photovoltaic_energy / n_periods
 
     # Total effect
     total_effect = photovoltaic_power - inclined_irradiance
@@ -535,3 +559,7 @@ def analyse_photovoltaic_performance(
         debug(locals())
 
     return performance_analysis
+
+    return performance_analysis
+
+

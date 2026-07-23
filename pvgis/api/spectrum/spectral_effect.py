@@ -20,7 +20,7 @@ from pvgis.api.spectrum.constants import (
     MIN_WAVELENGTH,
 )
 from pvgis.constants import (
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
     IRRADIANCE_COLUMN_NAME,
     IRRADIANCE_SOURCE_COLUMN_NAME,
@@ -192,7 +192,7 @@ def calculate_spectral_factor(
                             if spectral_factor_model
                             else NOT_AVAILABLE
                         ),
-                        UNIT_NAME: UNITLESS,
+                        UNITS_COLUMN_NAME: UNITLESS,
                     },  # if verbose > 0 else {},
                     "fingerprint": lambda: (
                         {

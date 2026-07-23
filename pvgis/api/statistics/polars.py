@@ -3,6 +3,11 @@ from pandas import DatetimeIndex
 from pvgis.api.utilities.conversions import round_float_values
 import polars
 import numpy
+from pvgis.api.statistics.fields import (
+    STATISTICS_TIMESTAMPS_COLUMN_NAME,
+    STATISTICS_VALUES_COLUMN_NAME,
+)
+from pvgis.api.statistics.energy import flux_irradiation_increment_wh_per_m2
 from pvgis.constants import (
     ARRAY_BACKEND_DEFAULT,
     DATA_TYPE_DEFAULT,
@@ -80,6 +85,7 @@ def calculate_statistics(
     rounding_places=None,
     dtype=DATA_TYPE_DEFAULT,
     array_backend=ARRAY_BACKEND_DEFAULT,
+    dictionary=None,
 ):
     """Calculate the descriptive statistics for a series based on a specified
     frequency and its percentage relative to a reference series.
@@ -150,6 +156,9 @@ def calculate_statistics(
         else reference_series
     )
 
+    if frequency != "Single" and len(timestamps) > 1 and series.size > 1:
+        series = flux_irradiation_increment_wh_per_m2(series, timestamps, dictionary)
+
     if frequency == "Single":
         logger.debug(
             f"The requested frequency is {frequency}.",
@@ -171,8 +180,8 @@ def calculate_statistics(
     # Convert timestamps and series to Polars DataFrame
     data = polars.DataFrame(
         {
-            "timestamps": polars.Series(timestamps),
-            "values": polars.Series(series, dtype=getattr(polars, dtype.capitalize())),
+            STATISTICS_TIMESTAMPS_COLUMN_NAME: polars.Series(timestamps),
+            STATISTICS_VALUES_COLUMN_NAME: polars.Series(series, dtype=getattr(polars, dtype.capitalize())),
         }
     )
     data = data.fill_nan(None)
@@ -186,15 +195,18 @@ def calculate_statistics(
 
         # Add a season column based on month
         data = data.with_columns(
-            polars.col("timestamps").dt.month().apply(get_season).alias("season")
+            polars.col(STATISTICS_TIMESTAMPS_COLUMN_NAME)
+            .dt.month()
+            .apply(get_season)
+            .alias("season")
         )
 
         # Group by season
         resampled = data.group_by("season").agg(
             [
-                polars.col("values").sum().alias("total"),
-                polars.col("values").mean().alias("mean"),
-                polars.col("values").std().alias("std_dev"),
+                polars.col(STATISTICS_VALUES_COLUMN_NAME).sum().alias("total"),
+                polars.col(STATISTICS_VALUES_COLUMN_NAME).mean().alias("mean"),
+                polars.col(STATISTICS_VALUES_COLUMN_NAME).std().alias("std_dev"),
             ]
         )
 
@@ -208,13 +220,13 @@ def calculate_statistics(
         )
 
         resampled = (
-            data.sort("timestamps")
-            .group_by_dynamic("timestamps", every=polars_frequency)
+            data.sort(STATISTICS_TIMESTAMPS_COLUMN_NAME)
+            .group_by_dynamic(STATISTICS_TIMESTAMPS_COLUMN_NAME, every=polars_frequency)
             .agg(
                 [
-                    polars.col("values").sum().alias("total"),
-                    polars.col("values").mean().alias("mean"),
-                    polars.col("values").std().alias("std_dev"),
+                    polars.col(STATISTICS_VALUES_COLUMN_NAME).sum().alias("total"),
+                    polars.col(STATISTICS_VALUES_COLUMN_NAME).mean().alias("mean"),
+                    polars.col(STATISTICS_VALUES_COLUMN_NAME).std().alias("std_dev"),
                 ]
             )
         )
@@ -263,6 +275,7 @@ def calculate_mean_of_series_per_time_unit(
     series: numpy.ndarray,
     timestamps: DatetimeIndex,
     frequency: str,
+    dictionary: dict | None = None,
 ) -> numpy.ScalarType:
     """Calculate the mean of a series resampled to a specified time frequency using Polars."""
     logger.debug(
@@ -282,9 +295,15 @@ def calculate_mean_of_series_per_time_unit(
         )
         return series.mean().item()  # Direct mean for a single value
 
+    if series.size > 1:
+        series = flux_irradiation_increment_wh_per_m2(series, timestamps, dictionary)
+
     # Create a Polars DataFrame with series values and timestamps
     data = polars.DataFrame(
-        {"timestamps": polars.Series(timestamps), "values": polars.Series(series)}
+        {
+            STATISTICS_TIMESTAMPS_COLUMN_NAME: polars.Series(timestamps),
+            STATISTICS_VALUES_COLUMN_NAME: polars.Series(series),
+        }
     )
 
     # Convert Pandas to Polars frequency strings
@@ -292,10 +311,10 @@ def calculate_mean_of_series_per_time_unit(
 
     # Resample data using Polars' dynamic grouping
     resampled_sum = (
-        data.sort("timestamps")
-        .group_by_dynamic("timestamps", every=polars_frequency)
-        .agg(polars.col("values").sum())
+        data.sort(STATISTICS_TIMESTAMPS_COLUMN_NAME)
+        .group_by_dynamic(STATISTICS_TIMESTAMPS_COLUMN_NAME, every=polars_frequency)
+        .agg(polars.col(STATISTICS_VALUES_COLUMN_NAME).sum())
     )  # Sum within each time unit
 
     # Compute the mean of the summed values
-    return resampled_sum["values"].mean()
+    return resampled_sum[STATISTICS_VALUES_COLUMN_NAME].mean()

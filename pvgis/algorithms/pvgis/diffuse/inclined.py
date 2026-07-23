@@ -218,6 +218,10 @@ def calculate_diffuse_inclined_irradiance_series_pvgis(
                 fingerprint=fingerprint,
             )
         )
+        global_horizontal_irradiance_series = (
+            direct_horizontal_irradiance_series
+            + diffuse_horizontal_irradiance_series.value
+        )
     #
     # ----------------------------------- Diffuse Horizontal Irradiance -- ^^^
 
@@ -342,7 +346,9 @@ def calculate_diffuse_inclined_irradiance_series_pvgis(
             # Is this the _complementary_ incidence angle series ?
             #  Review Me -----------------------------------------------------
             if np.any(mask_surface_in_shade_series):
-                shading_state_series[mask_surface_in_shade_series] = ["In-shade"]
+                shading_state_series[mask_surface_in_shade_series] = (
+                    ShadingState.in_shade.value
+                )
                 logger.debug(
                     f"Shading state series :\n{shading_state_series}",
                     alt=f"[bold]Shading state[/bold] series :\n{shading_state_series}",
@@ -371,7 +377,9 @@ def calculate_diffuse_inclined_irradiance_series_pvgis(
             #     solar_azimuth_series = None ?
             #     # ----------------------------------------------------------------
             if np.any(mask_sunlit_surface_series):
-                shading_state_series[mask_sunlit_surface_series] = "Sunlit"
+                shading_state_series[mask_sunlit_surface_series] = (
+                    ShadingState.sunlit.value
+                )
                 logger.debug(
                     f"Shading state series including sunlit :\n{shading_state_series}",
                     alt=f"Shading state series including [bold yellow]sunlit[/bold yellow] :\n{shading_state_series}",
@@ -402,7 +410,7 @@ def calculate_diffuse_inclined_irradiance_series_pvgis(
             # else:  # if solar altitude < 0.1 : potentially sunlit surface series
             if np.any(mask_potentially_sunlit_surface_series):
                 shading_state_series[mask_potentially_sunlit_surface_series] = (
-                    "Potentially Sunlit"
+                    ShadingState.potentially_sunlit.value
                 )
                 logger.debug(
                     f"Shading state series including potentially-sunlit :\n{shading_state_series}",

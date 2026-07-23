@@ -4,12 +4,28 @@ from rich.box import SIMPLE_HEAD
 from xarray import DataArray
 from pandas import DatetimeIndex, Timestamp, to_datetime
 from zoneinfo import ZoneInfo
+from pvgis.cli.print.caption import format_timezone_caption
+from rich.cells import cell_len
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 from pvgis.api.utilities.conversions import round_float_values
+from pvgis.cli.formatting import (
+    format_angle_units_caption,
+    format_enum_value,
+    format_reference_selection,
+    format_shading_states_reference,
+    format_sun_horizon_positions_reference,
+    get_column_symbols,
+    get_display_column_name,
+    get_symbolized_column_name,
+    get_table_column_header,
+    resolve_angle_output_units,
+    style_for_shading_state,
+)
 from pvgis.cli.print.legend import build_legend_table
+
 from pvgis.constants import (
     EFFICIENCY_COLUMN_NAME,
     PEAK_POWER_UNIT_NAME,
@@ -23,6 +39,7 @@ from pvgis.constants import (
     SPECTRAL_EFFECT_PERCENTAGE_COLUMN_NAME,
     SPECTRAL_FACTOR_COLUMN_NAME,
     SUN_HORIZON_POSITIONS_NAME,
+    SUN_HORIZON_POSITION_COLUMN_NAME,
     SYMBOL_LOSS,
     ANGLE_UNITS_COLUMN_NAME,
     AZIMUTH_ORIGIN_COLUMN_NAME,
@@ -30,21 +47,24 @@ from pvgis.constants import (
     EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME,
     EFFECTIVE_DIRECT_IRRADIANCE_COLUMN_NAME,
     EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
-    EFFECTIVE_REFLECTED_IRRADIANCE_COLUMN_NAME,
+    EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
     REFLECTIVITY_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
-    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     FINGERPRINT_COLUMN_NAME,
     INCIDENCE_ALGORITHM_COLUMN_NAME,
     INCIDENCE_DEFINITION,
@@ -57,10 +77,12 @@ from pvgis.constants import (
     PERIGEE_OFFSET_COLUMN_NAME,
     PHOTOVOLTAIC_MODULE_TYPE_NAME,
     POSITIONING_ALGORITHM_COLUMN_NAME,
+    POSITION_ALGORITHM_COLUMN_NAME,
     POWER_MODEL_COLUMN_NAME,
     RADIATION_MODEL_COLUMN_NAME,
     ROUNDING_PLACES_DEFAULT,
     SHADING_ALGORITHM_COLUMN_NAME,
+    SHADING_STATE_COLUMN_NAME,
     SHADING_STATES_COLUMN_NAME,
     SOLAR_CONSTANT_COLUMN_NAME,
     SOLAR_POSITIONS_TO_HORIZON_COLUMN_NAME,
@@ -76,11 +98,17 @@ from pvgis.constants import (
     SYSTEM_EFFICIENCY_COLUMN_NAME,
     TECHNOLOGY_NAME,
     TEMPERATURE_COLUMN_NAME,
+    TEMPERATURE_NAME,
     TIME_ALGORITHM_COLUMN_NAME,
     TIME_COLUMN_NAME,
+    TITLE_KEY_NAME,
     UNIT_NAME,
+    UNITS_COLUMN_NAME,
     UNITLESS,
     WIND_SPEED_COLUMN_NAME,
+    WIND_SPEED_NAME,
+    SYMBOL_UNIT_TEMPERATURE,
+    SYMBOL_UNIT_WIND_SPEED,
 )
 from pvgis.constants import (
     REAR_SIDE_SURFACE_ORIENTATION_COLUMN_NAME,
@@ -90,22 +118,25 @@ from pvgis.constants import (
     REAR_SIDE_EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_EFFECTIVE_DIRECT_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
-    REAR_SIDE_EFFECTIVE_REFLECTED_IRRADIANCE_COLUMN_NAME,
+    REAR_SIDE_EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_EFFECT_COLUMN_NAME,
     REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
 )
 
 KEYS_TO_EXCLUDE = {
@@ -117,6 +148,8 @@ KEYS_TO_EXCLUDE = {
     ANGLE_UNITS_COLUMN_NAME,
     TIME_ALGORITHM_COLUMN_NAME,
     POSITIONING_ALGORITHM_COLUMN_NAME,
+    POSITION_ALGORITHM_COLUMN_NAME,
+    UNITS_COLUMN_NAME,
     SOLAR_CONSTANT_COLUMN_NAME,
     PERIGEE_OFFSET_COLUMN_NAME,
     PHOTOVOLTAIC_MODULE_TYPE_NAME,
@@ -141,22 +174,22 @@ KEYS_TO_SUM = {
     EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME,
     EFFECTIVE_DIRECT_IRRADIANCE_COLUMN_NAME,
     EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
-    EFFECTIVE_REFLECTED_IRRADIANCE_COLUMN_NAME,
+    EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
     SPECTRAL_EFFECT_COLUMN_NAME,
     REFLECTIVITY_COLUMN_NAME,
-    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
     DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-    REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
 }
 REAR_SIDE_KEYS_TO_SUM = {
     REAR_SIDE_PHOTOVOLTAIC_POWER_COLUMN_NAME,
@@ -164,22 +197,22 @@ REAR_SIDE_KEYS_TO_SUM = {
     REAR_SIDE_EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_EFFECTIVE_DIRECT_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
-    REAR_SIDE_EFFECTIVE_REFLECTED_IRRADIANCE_COLUMN_NAME,
+    REAR_SIDE_EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_EFFECT_COLUMN_NAME,
     REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
     REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
-    REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-    REAR_SIDE_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
 }
 KEYS_TO_AVERAGE = {
     EFFICIENCY_COLUMN_NAME,
@@ -190,10 +223,287 @@ KEYS_TO_AVERAGE = {
     SPECTRAL_FACTOR_COLUMN_NAME,
     REAR_SIDE_SPECTRAL_FACTOR_COLUMN_NAME,
     REFLECTIVITY_FACTOR_COLUMN_NAME,
-    REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
+    DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+    REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
     TEMPERATURE_COLUMN_NAME,
     WIND_SPEED_COLUMN_NAME,
 }
+
+
+# Soft upper bound when the terminal is wide enough for more columns.
+WIDE_TABLE_COLUMNS_PER_CHUNK = 8
+_TIME_VALUE_WIDTH = 19  # YYYY-MM-DD HH:MM:SS
+_INDEX_COLUMN_WIDTH = 5
+_MIN_VALUE_WIDTH = 8
+_COLUMN_CHROME = 4  # left/right padding + inter-column separator
+_TABLE_EDGE_CHROME = 2  # left/right table border
+_VALUE_SAMPLE_LIMIT = 32
+_MAX_NUMERIC_WIDTH = 12
+
+
+def _header_display_width(header: str) -> int:
+    """Return the printable width of a (possibly multi-line) header."""
+    return max((cell_len(line) for line in header.splitlines()), default=0)
+
+
+def _series_value_width(value) -> int:
+    """Estimate the printable width needed for values in a column."""
+    if isinstance(value, ndarray):
+        sample = value[:_VALUE_SAMPLE_LIMIT]
+        if sample.dtype.kind in "if":
+            return min(
+                _MAX_NUMERIC_WIDTH,
+                max(
+                    _MIN_VALUE_WIDTH,
+                    max((len(f"{float(item):.3f}") for item in sample), default=_MIN_VALUE_WIDTH),
+                ),
+            )
+        return max(
+            (_header_display_width(str(item)) for item in sample),
+            default=_MIN_VALUE_WIDTH,
+        )
+    if isinstance(value, (list, tuple)):
+        sample = value[:_VALUE_SAMPLE_LIMIT]
+        return max(
+            (_header_display_width(str(item)) for item in sample),
+            default=_MIN_VALUE_WIDTH,
+        )
+    if isinstance(value, (float, int)):
+        return min(_MAX_NUMERIC_WIDTH, max(_MIN_VALUE_WIDTH, len(f"{float(value):.3f}")))
+    if value is None:
+        return _MIN_VALUE_WIDTH
+    return max(_MIN_VALUE_WIDTH, _header_display_width(str(value)))
+
+
+def _column_content_width(
+    column_name: str,
+    *,
+    compact: bool,
+    value=None,
+) -> int:
+    """Estimate the width a column needs for its header and values."""
+    header_width = _header_display_width(
+        get_table_column_header(column_name, compact=compact)
+    )
+    value_width = (
+        _series_value_width(value) if value is not None else _MIN_VALUE_WIDTH
+    )
+    return max(header_width, value_width) + _COLUMN_CHROME
+
+
+def _base_table_width(
+    *,
+    time_column_name: str,
+    compact: bool,
+    show_index: bool = False,
+) -> int:
+    width = max(
+        _header_display_width(
+            get_table_column_header(time_column_name, compact=compact)
+        ),
+        _TIME_VALUE_WIDTH,
+    ) + _COLUMN_CHROME
+    if show_index:
+        width += _INDEX_COLUMN_WIDTH + _COLUMN_CHROME
+    return width + _TABLE_EDGE_CHROME
+
+
+def _pack_column_chunks(
+    column_keys: list[str],
+    terminal_width: int,
+    *,
+    time_column_name: str,
+    compact: bool,
+    show_index: bool = False,
+    dictionary: dict | None = None,
+) -> list[list[str]]:
+    """Pack columns into chunks that fit the terminal without truncating headers."""
+    available_width = max(1, terminal_width)
+    base_width = _base_table_width(
+        time_column_name=time_column_name,
+        compact=compact,
+        show_index=show_index,
+    )
+
+    chunks: list[list[str]] = []
+    current_chunk: list[str] = []
+    used_width = base_width
+
+    for key in column_keys:
+        value = None if dictionary is None else dictionary.get(key)
+        column_width = _column_content_width(key, compact=compact, value=value)
+        would_exceed = (
+            current_chunk
+            and used_width + column_width > available_width
+        )
+        would_exceed_cap = len(current_chunk) >= WIDE_TABLE_COLUMNS_PER_CHUNK
+        if would_exceed or would_exceed_cap:
+            chunks.append(current_chunk)
+            current_chunk = []
+            used_width = base_width
+        current_chunk.append(key)
+        used_width += column_width
+
+    if current_chunk:
+        chunks.append(current_chunk)
+    return chunks or [[]]
+
+
+def _column_fits_with_time(
+    column_name: str,
+    terminal_width: int,
+    *,
+    time_column_name: str,
+    compact: bool,
+    show_index: bool = False,
+    value=None,
+) -> bool:
+    """Return whether time + one data column fit without truncation."""
+    width = _base_table_width(
+        time_column_name=time_column_name,
+        compact=compact,
+        show_index=show_index,
+    )
+    width += _column_content_width(column_name, compact=compact, value=value)
+    return width <= terminal_width
+
+
+def _resolve_table_layout(
+    column_keys: list[str],
+    terminal_width: int,
+    *,
+    time_column_name: str,
+    show_index: bool = False,
+    dictionary: dict | None = None,
+) -> tuple[bool, list[list[str]]]:
+    """Return (compact_headers, column_chunks) sized for the terminal.
+
+    Prefer full symbolized headers. Use compact abbreviations when any full
+    header cannot fit beside the time column.
+    """
+    pack_kwargs = dict(
+        time_column_name=time_column_name,
+        show_index=show_index,
+        dictionary=dictionary,
+    )
+    needs_compact = any(
+        not _column_fits_with_time(
+            key,
+            terminal_width,
+            time_column_name=time_column_name,
+            compact=False,
+            show_index=show_index,
+            value=None if dictionary is None else dictionary.get(key),
+        )
+        for key in column_keys
+    )
+    compact = needs_compact
+    return compact, _pack_column_chunks(
+        column_keys,
+        terminal_width,
+        compact=compact,
+        **pack_kwargs,
+    )
+
+
+def _is_per_timestamp_series(value, n_timestamps: int) -> bool:
+    if isinstance(value, (float, int, str)):
+        return True
+    if isinstance(value, ndarray):
+        return value.ndim >= 1 and len(value) == n_timestamps
+    if isinstance(value, (list, tuple)):
+        return len(value) == n_timestamps
+    return False
+
+
+def _style_for_sun_horizon_position(position: str | None) -> str | None:
+    from pvgis.api.position.models import SunHorizonPositionModel
+
+    if position is None:
+        return None
+
+    position_label = str(position)
+    if position_label == SunHorizonPositionModel.above.value:
+        return "bold yellow"
+    if position_label == SunHorizonPositionModel.low_angle.value:
+        return "dark_orange"
+    if position_label == SunHorizonPositionModel.below.value:
+        return "red"
+    return None
+
+
+def _normalize_cell_value(value):
+    if isinstance(value, (list, tuple)) and len(value) == 1:
+        return value[0]
+    return value
+
+
+def _style_for_row(
+    row_sun_horizon_position: str | None,
+    row_shading_state: str | None,
+) -> str | None:
+    row_style = _style_for_sun_horizon_position(row_sun_horizon_position)
+    if row_style is not None:
+        return row_style
+    return style_for_shading_state(row_shading_state)
+
+
+def _append_series_value_cell(
+    row: list,
+    column_name: str,
+    value,
+    rounding_places: int,
+    *,
+    emphasize: bool,
+    row_sun_horizon_position: str | None = None,
+    row_shading_state: str | None = None,
+) -> None:
+    value = _normalize_cell_value(value)
+
+    if emphasize:
+        row.append(
+            Text(
+                str(round_float_values(value, rounding_places)),
+                style="bold dark_orange",
+            )
+        )
+        return
+
+    if value is None:
+        row.append("")
+        return
+
+    if isinstance(value, str):
+        position_style = _style_for_sun_horizon_position(value)
+        if position_style is not None:
+            row.append(Text(value, style=position_style))
+            return
+        shading_style = style_for_shading_state(value)
+        if shading_style is not None:
+            row.append(Text(value, style=shading_style))
+            return
+        row.append(value)
+        return
+
+    formatted_value = str(round_float_values(value, rounding_places))
+    row_style = _style_for_row(row_sun_horizon_position, row_shading_state)
+    if row_style is not None:
+        row.append(Text(formatted_value, style=row_style))
+        return
+
+    if SYMBOL_LOSS in get_column_symbols(column_name) or value < 0:
+        row.append(
+            Text(
+                formatted_value,
+                style="bold red",
+            )
+        )
+    else:
+        row.append(formatted_value)
 
 
 def print_irradiance_table_2(
@@ -221,7 +531,11 @@ def print_irradiance_table_2(
     if longitude or latitude or elevation:
         caption = "[underline]Location[/underline]  "
     if longitude and latitude:
-        caption += f"{LONGITUDE_COLUMN_NAME}, {LATITUDE_COLUMN_NAME} = [bold]{longitude}[/bold], [bold]{latitude}[/bold]"
+        caption += (
+            f"{get_display_column_name(LONGITUDE_COLUMN_NAME)}, "
+            f"{get_display_column_name(LATITUDE_COLUMN_NAME)} = "
+            f"[bold]{longitude}[/bold], [bold]{latitude}[/bold]"
+        )
     if elevation:
         caption += f", Elevation: [bold]{elevation} m[/bold]"
 
@@ -238,6 +552,10 @@ def print_irradiance_table_2(
         rounding_places,
     )
 
+    effective_angle_output_units = resolve_angle_output_units(
+        angle_output_units, dictionary
+    )
+
     if any(
         val is not None
         # for val in [surface_orientation, surface_tilt, rear_side_surface_orientation, rear_side_surface_tilt]
@@ -247,16 +565,21 @@ def print_irradiance_table_2(
 
     if surface_orientation is not None:
         caption += (
-            f"{SURFACE_ORIENTATION_COLUMN_NAME}: [bold]{surface_orientation}[/bold], "
+            f"{get_display_column_name(SURFACE_ORIENTATION_COLUMN_NAME)}: "
+            f"[bold]{surface_orientation}[/bold], "
         )
 
     if surface_tilt is not None:
-        caption += f"{SURFACE_TILT_COLUMN_NAME}: [bold]{surface_tilt}[/bold] "
+        caption += (
+            f"{get_display_column_name(SURFACE_TILT_COLUMN_NAME)}: "
+            f"[bold]{surface_tilt}[/bold] "
+        )
 
     # Units for both front-side and rear-side too !  Should _be_ the same !
     if longitude or latitude or elevation or surface_orientation or surface_tilt:
         caption = (
-            f"[underline]Angular units[/underline] [dim]{angle_output_units}[/dim]\n"
+            f"[underline]Angular units[/underline] "
+            f"[dim]{format_angle_units_caption(effective_angle_output_units)}[/dim]\n"
             + caption
         )
 
@@ -273,24 +596,42 @@ def print_irradiance_table_2(
     algorithms = dictionary.get(POWER_MODEL_COLUMN_NAME, None)
     irradiance_data_source = dictionary.get(IRRADIANCE_SOURCE_COLUMN_NAME, None)
     radiation_model = dictionary.get(RADIATION_MODEL_COLUMN_NAME, None)
-    timing_algorithm = dictionary.get(TIME_ALGORITHM_COLUMN_NAME, None)
-    position_algorithm = dictionary.get(POSITIONING_ALGORITHM_COLUMN_NAME, None)
+    timing_algorithm = format_enum_value(
+        dictionary.get(TIME_ALGORITHM_COLUMN_NAME, None)
+    )
+    position_algorithm = format_enum_value(
+        dictionary.get(POSITIONING_ALGORITHM_COLUMN_NAME, None)
+    )
+    if position_algorithm is None:
+        position_algorithm = format_enum_value(
+            dictionary.get(POSITION_ALGORITHM_COLUMN_NAME, None)
+        )
     azimuth_origin = dictionary.get(AZIMUTH_ORIGIN_COLUMN_NAME, None)
     if dictionary.get(SOLAR_POSITIONS_TO_HORIZON_COLUMN_NAME) is not None:
         solar_positions_to_horizon = [
-            position.value
+            position.value if hasattr(position, "value") else position
             for position in dictionary.get(SOLAR_POSITIONS_TO_HORIZON_COLUMN_NAME, None)
         ]
     else:
         solar_positions_to_horizon = None
-    incidence_algorithm = dictionary.get(INCIDENCE_ALGORITHM_COLUMN_NAME, None)
+    incidence_algorithm = format_enum_value(
+        dictionary.get(INCIDENCE_ALGORITHM_COLUMN_NAME, None)
+    )
     shading_algorithm = dictionary.get(SHADING_ALGORITHM_COLUMN_NAME, None)
     if dictionary.get(SHADING_STATES_COLUMN_NAME) is not None:
         shading_states = [
-            state.value for state in dictionary.get(SHADING_STATES_COLUMN_NAME, None)
+            state.value if hasattr(state, "value") else state
+            for state in dictionary.get(SHADING_STATES_COLUMN_NAME, None)
         ]
     else:
         shading_states = None
+    if dictionary.get(SUN_HORIZON_POSITIONS_NAME) is not None:
+        sun_horizon_positions = [
+            position.value if hasattr(position, "value") else position
+            for position in dictionary.get(SUN_HORIZON_POSITIONS_NAME, None)
+        ]
+    else:
+        sun_horizon_positions = None
 
     # Review Me : What does and what does NOT make sense to have separately ?
     # if rear_side_dictionary:
@@ -308,7 +649,9 @@ def print_irradiance_table_2(
         caption += f"Type: [bold]{photovoltaic_module_type}[/bold], "
         caption += f"{TECHNOLOGY_NAME}: [bold]{photovoltaic_module}[/bold], "
         caption += f"Mount: [bold]{mount_type}[/bold], "
-        caption += f"{PEAK_POWER_COLUMN_NAME}: [bold]{peak_power}[/bold]"
+        caption += (
+            f"{get_display_column_name(PEAK_POWER_COLUMN_NAME)}: [bold]{peak_power}[/bold]"
+        )
 
     # Fundamental Definitions
 
@@ -318,14 +661,17 @@ def print_irradiance_table_2(
     if azimuth_origin:
         caption += f"Azimuth origin : [bold blue]{azimuth_origin}[/bold blue], "
 
-    if timezone == ZoneInfo("UTC"):
-        caption += f"Zone : [bold]{timezone}[/bold], "
-    else:
-        caption += f"Local Zone : [bold]{timezone}[/bold], "
+    caption += format_timezone_caption(
+        timezone=timezone,
+        user_requested_timezone=user_requested_timezone,
+        timestamps=timestamps,
+    )
 
     solar_incidence_definition = dictionary.get(INCIDENCE_DEFINITION, None)
     if solar_incidence_definition is not None:
-        caption += f"{INCIDENCE_DEFINITION}: [bold yellow]{solar_incidence_definition}[/bold yellow]"
+        caption += (
+            f"{INCIDENCE_DEFINITION}: [bold yellow]{solar_incidence_definition}[/bold yellow], "
+        )
 
     solar_constant = dictionary.get(SOLAR_CONSTANT_COLUMN_NAME, None)
     perigee_offset = dictionary.get(PERIGEE_OFFSET_COLUMN_NAME, None)
@@ -334,17 +680,43 @@ def print_irradiance_table_2(
     )
 
     if solar_positions_to_horizon:
-        caption += f"Positions to horizon : [bold]{solar_positions_to_horizon}[/bold], "
+        positions_to_horizon = format_reference_selection(solar_positions_to_horizon)
+        if positions_to_horizon:
+            caption += f"Positions to horizon: [bold]{positions_to_horizon}[/bold], "
+
+    if sun_horizon_positions:
+        horizon_positions = format_sun_horizon_positions_reference(
+            sun_horizon_positions
+        )
+        if horizon_positions:
+            caption += (
+                f"{get_display_column_name(SUN_HORIZON_POSITIONS_NAME)}: "
+                f"{horizon_positions}, "
+            )
+
+    if shading_states:
+        requested_shading_states = format_shading_states_reference(shading_states)
+        if requested_shading_states:
+            caption += (
+                f"{get_display_column_name(SHADING_STATES_COLUMN_NAME)}: "
+                f"{requested_shading_states}, "
+            )
 
     # Algorithms
     if algorithms or radiation_model or timing_algorithm or position_algorithm:
         caption += "\n[underline]Algorithms[/underline]  "
 
     if algorithms:
-        caption += f"{POWER_MODEL_COLUMN_NAME}: [bold]{algorithms}[/bold], "
+        caption += (
+            f"{get_display_column_name(POWER_MODEL_COLUMN_NAME)}: "
+            f"[bold]{algorithms}[/bold], "
+        )
 
     if radiation_model:
-        caption += f"{RADIATION_MODEL_COLUMN_NAME}: [bold]{radiation_model}[/bold], "
+        caption += (
+            f"{get_display_column_name(RADIATION_MODEL_COLUMN_NAME)}: "
+            f"[bold]{radiation_model}[/bold], "
+        )
 
     if timing_algorithm:
         caption += f"Timing : [bold]{timing_algorithm}[/bold], "
@@ -355,185 +727,220 @@ def print_irradiance_table_2(
     if incidence_algorithm:
         caption += f"Incidence : [bold yellow]{incidence_algorithm}[/bold yellow], "
 
-    if shading_algorithm:
-        caption += f"Shading : [bold]{shading_algorithm}[/bold], "
+    if shading_algorithm and shading_algorithm not in {"Not performed", NOT_AVAILABLE}:
+        caption += (
+            f"{get_display_column_name(SHADING_ALGORITHM_COLUMN_NAME)}: "
+            f"[bold]{shading_algorithm}[/bold], "
+        )
 
     if solar_constant and perigee_offset and eccentricity_correction_factor:
         caption += "\n[underline]Constants[/underline] "
-        caption += f"{SOLAR_CONSTANT_COLUMN_NAME} : {solar_constant}, "
-        caption += f"{PERIGEE_OFFSET_COLUMN_NAME} : {perigee_offset}, "
-        caption += f"{ECCENTRICITY_CORRECTION_FACTOR_COLUMN_NAME} : {eccentricity_correction_factor}, "
+        caption += (
+            f"{get_display_column_name(SOLAR_CONSTANT_COLUMN_NAME)} : {solar_constant}, "
+        )
+        caption += (
+            f"{get_display_column_name(PERIGEE_OFFSET_COLUMN_NAME)} : {perigee_offset}, "
+        )
+        caption += (
+            f"{get_display_column_name(ECCENTRICITY_CORRECTION_FACTOR_COLUMN_NAME)} : "
+            f"{eccentricity_correction_factor}, "
+        )
 
     # Sources ?
 
     if irradiance_data_source:
-        caption += f"\n{IRRADIANCE_SOURCE_COLUMN_NAME}: [bold]{irradiance_data_source}[/bold], "
+        caption += (
+            f"\n{get_display_column_name(IRRADIANCE_SOURCE_COLUMN_NAME)}: "
+            f"[bold]{irradiance_data_source}[/bold], "
+        )
+
+    has_temperature = TEMPERATURE_COLUMN_NAME in dictionary
+    has_wind_speed = WIND_SPEED_COLUMN_NAME in dictionary
+    if has_temperature or has_wind_speed:
+        meteorological_units: list[str] = []
+        if has_temperature:
+            meteorological_units.append(
+                f"{TEMPERATURE_NAME}: [dim]{SYMBOL_UNIT_TEMPERATURE}[/dim]"
+            )
+        if has_wind_speed:
+            meteorological_units.append(
+                f"{WIND_SPEED_NAME}: [dim]{SYMBOL_UNIT_WIND_SPEED}[/dim]"
+            )
+        caption += (
+            f"\n[underline]Meteorological[/underline]  "
+            + ", ".join(meteorological_units)
+        )
 
     caption = caption.rstrip(", ")  # Remove trailing comma + space
 
-    # a Legend for symbols
+    n_timestamps = len(timestamps)
+    dictionary.pop(TITLE_KEY_NAME, NOT_AVAILABLE)
+    visible_column_keys = [
+        key
+        for key in dictionary
+        if key not in KEYS_TO_EXCLUDE
+        and _is_per_timestamp_series(dictionary[key], n_timestamps)
+    ]
 
-    # then : Create a Legend table for the symbols in question
+    time_column_name = (
+        TIME_COLUMN_NAME
+        if user_requested_timestamps is None
+        else LOCAL_TIME_COLUMN_NAME
+    )
+
+    for key in visible_column_keys:
+        value = dictionary[key]
+        if isinstance(value, (float, int)):
+            dictionary[key] = full(n_timestamps, value)
+        elif isinstance(value, str):
+            dictionary[key] = full(n_timestamps, str(value))
+
+    from shutil import get_terminal_size
+
+    terminal_width = get_terminal_size(fallback=(80, 24)).columns
+    compact_headers, column_chunks = _resolve_table_layout(
+        visible_column_keys,
+        terminal_width,
+        time_column_name=time_column_name,
+        show_index=index,
+        dictionary=dictionary,
+    )
+
     legend = build_legend_table(
         dictionary=dictionary,
         caption=caption,
+        column_names=[time_column_name, *visible_column_keys],
         show_sum=True,
         show_mean=True,
         show_header=False,
         box=None,
     )
 
-    table = Table(
-        title=title,
-        # caption=caption.rstrip(', '),  # Remove trailing comma + space
-        caption_justify="left",
-        expand=False,
-        padding=(0, 1),
-        box=SIMPLE_HEAD,
-        header_style="bold gray50",
-        show_footer=True,
-        footer_style="white",
-        row_styles=["none", "dim"],
-        highlight=True,
-    )
+    tables: list[Table] = []
+    for chunk_index, chunk_keys in enumerate(column_chunks):
+        chunk_title = title
+        if len(column_chunks) > 1:
+            chunk_title = f"{title} ({chunk_index + 1}/{len(column_chunks)})"
 
-    if index:
-        table.add_column("Index")
-
-    # base columns
-
-    # Define the time column name based on the timezone or user requests
-    time_column_name = (
-        TIME_COLUMN_NAME
-        if user_requested_timestamps is None
-        else LOCAL_TIME_COLUMN_NAME
-    )
-    # table.add_column("Time", footer=SYMBOL_SUMMATION)  # footer = 'Something'
-    table.add_column(
-        time_column_name,
-        no_wrap=True,
-        footer=f"{SYMBOL_SUMMATION} / [blue]{SYMBOL_MEAN}[/blue]",
-        footer_style="purple",
-    )
-
-    # remove the 'Title' entry! ---------------------------------------------
-    dictionary.pop("Title", NOT_AVAILABLE)
-
-    # add and process additional columns
-
-    for key, value in dictionary.items():
-        if key not in KEYS_TO_EXCLUDE:
-            # sum of array values
-
-            if isinstance(value, (float, int)):
-                dictionary[key] = full(len(timestamps), value)
-
-            if isinstance(value, str):
-                dictionary[key] = full(len(timestamps), str(value))
-
-            # add sum of value/s to the column footer
-            if key in KEYS_TO_SUM or key in REAR_SIDE_KEYS_TO_SUM:
-                if isinstance(value, ndarray) and value.dtype.kind in "if":
-                    sum_of_key_value = Text(
-                        str(round_float_values(nansum(value), rounding_places)),
-                        style="bold purple",
-                    )
-                    table.add_column(
-                        header=key,
-                        footer=sum_of_key_value,
-                        footer_style="white",
-                        no_wrap=False,
-                    )
-
-            elif key in KEYS_TO_AVERAGE:
-                if (
-                    isinstance(value, ndarray) and value.dtype.kind in "if"
-                ) | isinstance(value, float):
-                    table.add_column(
-                        header=key,
-                        footer=Text(str(nanmean(value))),  # Mean of Key Value
-                        footer_style="italic blue",
-                        no_wrap=False,
-                    )
-            else:
-                table.add_column(key, no_wrap=False)
-
-    # Zip series and timestamps
-    filtered_dictionary = {
-        key: value for key, value in dictionary.items() if key not in KEYS_TO_EXCLUDE
-    }
-    zipped_series = zip(*filtered_dictionary.values())
-    zipped_data = zip(timestamps, zipped_series)
-
-    # Populate table
-    index_counter = 1
-    for timestamp, values in zipped_data:
-        row = []
+        table = Table(
+            title=chunk_title,
+            caption_justify="left",
+            expand=False,
+            padding=(0, 1),
+            box=SIMPLE_HEAD,
+            header_style="bold gray50",
+            show_footer=True,
+            footer_style="white",
+            row_styles=["none", "dim"],
+            highlight=True,
+        )
 
         if index:
-            row.append(str(index_counter))
-            index_counter += 1
+            table.add_column("Index", no_wrap=True, min_width=_INDEX_COLUMN_WIDTH)
 
-        row.append(to_datetime(timestamp).strftime("%Y-%m-%d %H:%M:%S"))
+        time_header = get_table_column_header(
+            time_column_name, compact=compact_headers
+        )
+        table.add_column(
+            time_header,
+            no_wrap=True,
+            min_width=max(_TIME_VALUE_WIDTH, _header_display_width(time_header)),
+            footer=f"{SYMBOL_SUMMATION} / [blue]{SYMBOL_MEAN}[/blue]",
+            footer_style="purple",
+        )
 
-        for idx, (column_name, value) in enumerate(
-            zip(filtered_dictionary.keys(), values)
-        ):
-            # First row of the table is the header
-            if idx == 0:  # assuming after 'Time' is the value of main interest
-                # Make first row item bold
-                bold_value = Text(
-                    str(round_float_values(value, rounding_places)),
-                    style="bold dark_orange",
-                )
-                row.append(bold_value)
-
-            else:
-                if not isinstance(value, str) or isinstance(value, float):
-                    # If values of this column are negative / represent loss
-                    if (
-                        f" {SYMBOL_LOSS}" in column_name or value < 0
-                    ):  # Avoid matching any `-`
-                        # Make them bold red
-                        red_value = Text(
-                            str(round_float_values(value, rounding_places)),
-                            style="bold red",
-                        )
-                        row.append(red_value)
-
-                    else:
-                        row.append(str(round_float_values(value, rounding_places)))
-
-                else:
-                    from pvgis.api.position.models import (
-                        SunHorizonPositionModel,
+        for key in chunk_keys:
+            value = dictionary[key]
+            header = get_table_column_header(key, compact=compact_headers)
+            header_width = _header_display_width(header)
+            if key in KEYS_TO_SUM or key in REAR_SIDE_KEYS_TO_SUM:
+                if isinstance(value, ndarray) and value.dtype.kind in "if":
+                    table.add_column(
+                        header,
+                        footer=Text(
+                            str(round_float_values(nansum(value), rounding_places)),
+                            style="bold purple",
+                        ),
+                        footer_style="white",
+                        no_wrap=True,
+                        min_width=header_width,
                     )
+            elif key in KEYS_TO_AVERAGE:
+                if (isinstance(value, ndarray) and value.dtype.kind in "if") | isinstance(
+                    value, float
+                ):
+                    table.add_column(
+                        header,
+                        footer=Text(
+                            str(round_float_values(nanmean(value), rounding_places))
+                        ),
+                        footer_style="italic blue",
+                        no_wrap=True,
+                        min_width=header_width,
+                    )
+            else:
+                table.add_column(header, no_wrap=True, min_width=header_width)
 
-                    if value == SunHorizonPositionModel.above.value:
-                        yellow_value = Text(
-                            str(round_float_values(value, rounding_places)),
-                            style="bold yellow",
-                        )
-                        row.append(yellow_value)
-                    elif value == SunHorizonPositionModel.low_angle.value:
-                        orange_value = Text(
-                            str(round_float_values(value, rounding_places)),
-                            style="dark_orange",
-                        )
-                        row.append(orange_value)
-                    elif value == SunHorizonPositionModel.below.value:
-                        red_value = Text(
-                            str(round_float_values(value, rounding_places)),
-                            style="red",
-                        )
-                        row.append(red_value)
-                    else:  # value is not None:
-                        row.append(value)
+        index_counter = 1
+        sun_horizon_position_series = dictionary.get(
+            SUN_HORIZON_POSITION_COLUMN_NAME
+        )
+        shading_state_series = dictionary.get(SHADING_STATE_COLUMN_NAME)
+        for row_index, timestamp in enumerate(timestamps):
+            row: list = []
+            if index:
+                row.append(str(index_counter))
+                index_counter += 1
 
-        table.add_row(*row)
+            row.append(to_datetime(timestamp).strftime("%Y-%m-%d %H:%M:%S"))
+
+            row_sun_horizon_position = None
+            if sun_horizon_position_series is not None:
+                if isinstance(
+                    sun_horizon_position_series, (ndarray, list, tuple)
+                ):
+                    row_sun_horizon_position = sun_horizon_position_series[
+                        row_index
+                    ]
+                else:
+                    row_sun_horizon_position = sun_horizon_position_series
+
+            row_shading_state = None
+            if shading_state_series is not None:
+                if isinstance(shading_state_series, (ndarray, list, tuple)):
+                    row_shading_state = shading_state_series[row_index]
+                else:
+                    row_shading_state = shading_state_series
+            row_shading_state = _normalize_cell_value(row_shading_state)
+
+            for column_index, key in enumerate(chunk_keys):
+                series_value = dictionary[key]
+                if isinstance(series_value, (ndarray, list, tuple)):
+                    cell_value = series_value[row_index]
+                else:
+                    cell_value = series_value
+
+                _append_series_value_cell(
+                    row,
+                    key,
+                    cell_value,
+                    rounding_places,
+                    emphasize=chunk_index == 0 and column_index == 0,
+                    row_sun_horizon_position=row_sun_horizon_position,
+                    row_shading_state=row_shading_state,
+                )
+
+            table.add_row(*row)
+
+        tables.append(table)
 
     if verbose:
-        Console().print(table)
+        # Match the real terminal width. Forcing a wider console (e.g. 240)
+        # makes Rich paint past the viewport; the terminal then wraps lines
+        # and the table looks crushed when resized.
+        console = Console(width=terminal_width)
+        for table in tables:
+            console.print(table)
 
         # Create Panels for both caption and legend
         caption_panel = Panel(
@@ -559,7 +966,7 @@ def print_irradiance_table_2(
         # Use Columns to place them side-by-side
         from rich.columns import Columns
 
-        Console().print(Columns(reference_columns))
+        console.print(Columns(reference_columns))
 
 
 def print_irradiance_xarray(

@@ -6,6 +6,7 @@ from rich.table import Table
 from rich.text import Text
 
 from pvgis.api.utilities.conversions import round_float_values
+from pvgis.cli.formatting import get_column_symbols, get_symbolized_column_name
 from pvgis.constants import (
     NOT_AVAILABLE,
     ROUNDING_PLACES_DEFAULT,
@@ -58,7 +59,7 @@ def print_quantity_table(
     # additional columns based dictionary keys
     for key in dictionary.keys():
         if dictionary[key] is not None:
-            table.add_column(key)
+            table.add_column(get_symbolized_column_name(key))
 
     if not main_key:  # consider the 1st key of having the "valid" number of values
         main_key = list(dictionary.keys())[0]
@@ -91,7 +92,7 @@ def print_quantity_table(
                 row.append(bold_value)
             else:
                 if not isinstance(value, str):
-                    if SYMBOL_LOSS in column_name:
+                    if SYMBOL_LOSS in get_column_symbols(column_name):
                         red_value = Text(
                             str(round_float_values(value, rounding_places)),
                             style="bold red",
