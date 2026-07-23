@@ -5,6 +5,7 @@ from xarray import DataArray
 from pandas import DatetimeIndex, Timestamp, to_datetime
 from zoneinfo import ZoneInfo
 from pvgis.cli.print.caption import format_timezone_caption
+from rich.cells import cell_len
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
@@ -19,13 +20,12 @@ from pvgis.cli.formatting import (
     get_column_symbols,
     get_display_column_name,
     get_symbolized_column_name,
+    get_table_column_header,
     resolve_angle_output_units,
     style_for_shading_state,
 )
-
-WIDE_TABLE_CONSOLE_WIDTH = 240
-WIDE_TABLE_COLUMNS_PER_CHUNK = 8
 from pvgis.cli.print.legend import build_legend_table
+
 from pvgis.constants import (
     EFFICIENCY_COLUMN_NAME,
     PEAK_POWER_UNIT_NAME,
@@ -232,6 +232,182 @@ KEYS_TO_AVERAGE = {
     TEMPERATURE_COLUMN_NAME,
     WIND_SPEED_COLUMN_NAME,
 }
+
+
+# Soft upper bound when the terminal is wide enough for more columns.
+WIDE_TABLE_COLUMNS_PER_CHUNK = 8
+_TIME_VALUE_WIDTH = 19  # YYYY-MM-DD HH:MM:SS
+_INDEX_COLUMN_WIDTH = 5
+_MIN_VALUE_WIDTH = 8
+_COLUMN_CHROME = 4  # left/right padding + inter-column separator
+_TABLE_EDGE_CHROME = 2  # left/right table border
+_VALUE_SAMPLE_LIMIT = 32
+_MAX_NUMERIC_WIDTH = 12
+
+
+def _header_display_width(header: str) -> int:
+    """Return the printable width of a (possibly multi-line) header."""
+    return max((cell_len(line) for line in header.splitlines()), default=0)
+
+
+def _series_value_width(value) -> int:
+    """Estimate the printable width needed for values in a column."""
+    if isinstance(value, ndarray):
+        sample = value[:_VALUE_SAMPLE_LIMIT]
+        if sample.dtype.kind in "if":
+            return min(
+                _MAX_NUMERIC_WIDTH,
+                max(
+                    _MIN_VALUE_WIDTH,
+                    max((len(f"{float(item):.3f}") for item in sample), default=_MIN_VALUE_WIDTH),
+                ),
+            )
+        return max(
+            (_header_display_width(str(item)) for item in sample),
+            default=_MIN_VALUE_WIDTH,
+        )
+    if isinstance(value, (list, tuple)):
+        sample = value[:_VALUE_SAMPLE_LIMIT]
+        return max(
+            (_header_display_width(str(item)) for item in sample),
+            default=_MIN_VALUE_WIDTH,
+        )
+    if isinstance(value, (float, int)):
+        return min(_MAX_NUMERIC_WIDTH, max(_MIN_VALUE_WIDTH, len(f"{float(value):.3f}")))
+    if value is None:
+        return _MIN_VALUE_WIDTH
+    return max(_MIN_VALUE_WIDTH, _header_display_width(str(value)))
+
+
+def _column_content_width(
+    column_name: str,
+    *,
+    compact: bool,
+    value=None,
+) -> int:
+    """Estimate the width a column needs for its header and values."""
+    header_width = _header_display_width(
+        get_table_column_header(column_name, compact=compact)
+    )
+    value_width = (
+        _series_value_width(value) if value is not None else _MIN_VALUE_WIDTH
+    )
+    return max(header_width, value_width) + _COLUMN_CHROME
+
+
+def _base_table_width(
+    *,
+    time_column_name: str,
+    compact: bool,
+    show_index: bool = False,
+) -> int:
+    width = max(
+        _header_display_width(
+            get_table_column_header(time_column_name, compact=compact)
+        ),
+        _TIME_VALUE_WIDTH,
+    ) + _COLUMN_CHROME
+    if show_index:
+        width += _INDEX_COLUMN_WIDTH + _COLUMN_CHROME
+    return width + _TABLE_EDGE_CHROME
+
+
+def _pack_column_chunks(
+    column_keys: list[str],
+    terminal_width: int,
+    *,
+    time_column_name: str,
+    compact: bool,
+    show_index: bool = False,
+    dictionary: dict | None = None,
+) -> list[list[str]]:
+    """Pack columns into chunks that fit the terminal without truncating headers."""
+    available_width = max(1, terminal_width)
+    base_width = _base_table_width(
+        time_column_name=time_column_name,
+        compact=compact,
+        show_index=show_index,
+    )
+
+    chunks: list[list[str]] = []
+    current_chunk: list[str] = []
+    used_width = base_width
+
+    for key in column_keys:
+        value = None if dictionary is None else dictionary.get(key)
+        column_width = _column_content_width(key, compact=compact, value=value)
+        would_exceed = (
+            current_chunk
+            and used_width + column_width > available_width
+        )
+        would_exceed_cap = len(current_chunk) >= WIDE_TABLE_COLUMNS_PER_CHUNK
+        if would_exceed or would_exceed_cap:
+            chunks.append(current_chunk)
+            current_chunk = []
+            used_width = base_width
+        current_chunk.append(key)
+        used_width += column_width
+
+    if current_chunk:
+        chunks.append(current_chunk)
+    return chunks or [[]]
+
+
+def _column_fits_with_time(
+    column_name: str,
+    terminal_width: int,
+    *,
+    time_column_name: str,
+    compact: bool,
+    show_index: bool = False,
+    value=None,
+) -> bool:
+    """Return whether time + one data column fit without truncation."""
+    width = _base_table_width(
+        time_column_name=time_column_name,
+        compact=compact,
+        show_index=show_index,
+    )
+    width += _column_content_width(column_name, compact=compact, value=value)
+    return width <= terminal_width
+
+
+def _resolve_table_layout(
+    column_keys: list[str],
+    terminal_width: int,
+    *,
+    time_column_name: str,
+    show_index: bool = False,
+    dictionary: dict | None = None,
+) -> tuple[bool, list[list[str]]]:
+    """Return (compact_headers, column_chunks) sized for the terminal.
+
+    Prefer full symbolized headers. Use compact abbreviations when any full
+    header cannot fit beside the time column.
+    """
+    pack_kwargs = dict(
+        time_column_name=time_column_name,
+        show_index=show_index,
+        dictionary=dictionary,
+    )
+    needs_compact = any(
+        not _column_fits_with_time(
+            key,
+            terminal_width,
+            time_column_name=time_column_name,
+            compact=False,
+            show_index=show_index,
+            value=None if dictionary is None else dictionary.get(key),
+        )
+        for key in column_keys
+    )
+    compact = needs_compact
+    return compact, _pack_column_chunks(
+        column_keys,
+        terminal_width,
+        compact=compact,
+        **pack_kwargs,
+    )
 
 
 def _is_per_timestamp_series(value, n_timestamps: int) -> bool:
@@ -619,15 +795,15 @@ def print_irradiance_table_2(
         elif isinstance(value, str):
             dictionary[key] = full(n_timestamps, str(value))
 
-    column_chunks = (
-        [
-            visible_column_keys[index : index + WIDE_TABLE_COLUMNS_PER_CHUNK]
-            for index in range(
-                0, len(visible_column_keys), WIDE_TABLE_COLUMNS_PER_CHUNK
-            )
-        ]
-        if len(visible_column_keys) > WIDE_TABLE_COLUMNS_PER_CHUNK
-        else [visible_column_keys]
+    from shutil import get_terminal_size
+
+    terminal_width = get_terminal_size(fallback=(80, 24)).columns
+    compact_headers, column_chunks = _resolve_table_layout(
+        visible_column_keys,
+        terminal_width,
+        time_column_name=time_column_name,
+        show_index=index,
+        dictionary=dictionary,
     )
 
     legend = build_legend_table(
@@ -660,18 +836,23 @@ def print_irradiance_table_2(
         )
 
         if index:
-            table.add_column("Index")
+            table.add_column("Index", no_wrap=True, min_width=_INDEX_COLUMN_WIDTH)
 
+        time_header = get_table_column_header(
+            time_column_name, compact=compact_headers
+        )
         table.add_column(
-            get_symbolized_column_name(time_column_name),
+            time_header,
             no_wrap=True,
+            min_width=max(_TIME_VALUE_WIDTH, _header_display_width(time_header)),
             footer=f"{SYMBOL_SUMMATION} / [blue]{SYMBOL_MEAN}[/blue]",
             footer_style="purple",
         )
 
         for key in chunk_keys:
             value = dictionary[key]
-            header = get_symbolized_column_name(key)
+            header = get_table_column_header(key, compact=compact_headers)
+            header_width = _header_display_width(header)
             if key in KEYS_TO_SUM or key in REAR_SIDE_KEYS_TO_SUM:
                 if isinstance(value, ndarray) and value.dtype.kind in "if":
                     table.add_column(
@@ -681,7 +862,8 @@ def print_irradiance_table_2(
                             style="bold purple",
                         ),
                         footer_style="white",
-                        no_wrap=False,
+                        no_wrap=True,
+                        min_width=header_width,
                     )
             elif key in KEYS_TO_AVERAGE:
                 if (isinstance(value, ndarray) and value.dtype.kind in "if") | isinstance(
@@ -689,12 +871,15 @@ def print_irradiance_table_2(
                 ):
                     table.add_column(
                         header,
-                        footer=Text(str(nanmean(value))),
+                        footer=Text(
+                            str(round_float_values(nanmean(value), rounding_places))
+                        ),
                         footer_style="italic blue",
-                        no_wrap=False,
+                        no_wrap=True,
+                        min_width=header_width,
                     )
             else:
-                table.add_column(header, no_wrap=False)
+                table.add_column(header, no_wrap=True, min_width=header_width)
 
         index_counter = 1
         sun_horizon_position_series = dictionary.get(
@@ -750,12 +935,10 @@ def print_irradiance_table_2(
         tables.append(table)
 
     if verbose:
-        from shutil import get_terminal_size
-
-        terminal_width = get_terminal_size(
-            fallback=(WIDE_TABLE_CONSOLE_WIDTH, 24)
-        ).columns
-        console = Console(width=max(terminal_width, WIDE_TABLE_CONSOLE_WIDTH))
+        # Match the real terminal width. Forcing a wider console (e.g. 240)
+        # makes Rich paint past the viewport; the terminal then wraps lines
+        # and the table looks crushed when resized.
+        console = Console(width=terminal_width)
         for table in tables:
             console.print(table)
 
