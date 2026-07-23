@@ -42,13 +42,13 @@ def print_surface_position_table(
         rounding_places=rounding_places,
     )
     # then : Create a Legend table for the symbols in question
-    # NOTE NO SYMBOLS EXIST IN THE CURRENT OUTPUT.
-    #   legend = build_legend_table(
-    #    dictionary=surface_position,
-    #    caption=caption,
-    #    show_header=False,
-    #    box=None,
-    # )
+    legend = build_legend_table(
+        dictionary=surface_position,
+        caption=caption,
+        column_names=surface_position.keys(),
+        show_header=False,
+        box=None,
+    )
     caption_panel = Panel(
         caption,
         subtitle="[gray]Reference[/gray]",
@@ -56,15 +56,18 @@ def print_surface_position_table(
         border_style="dim",
         expand=False,
     )
-    # legend_panel = Panel(
-    #    legend,
-    #    subtitle="[dim]Legend[/dim]",
-    #    subtitle_align="right",
-    #    border_style="dim",
-    #    expand=False,
-    #    padding=(0, 1),
-    # style="dim",
-    # )
+    legend_panel = (
+        Panel(
+            legend,
+            subtitle="[dim]Legend[/dim]",
+            subtitle_align="right",
+            border_style="dim",
+            expand=False,
+            padding=(0, 1),
+        )
+        if legend is not None
+        else None
+    )
     # surface position Panel
     table = Table(box=None, show_header=False, show_edge=False, pad_edge=False)
     table.add_column(justify="right", style="none", no_wrap=True)
@@ -108,13 +111,9 @@ def print_surface_position_table(
     # Use Columns to place them side-by-side
     from rich.columns import Columns
 
-    console.print(
-        Columns(
-            [
-                caption_panel,
-                # legend_panel,
-            ]
-        )
-    )
+    columns = [caption_panel]
+    if legend_panel is not None:
+        columns.append(legend_panel)
+    console.print(Columns(columns))
     if version_and_fingerprint_and_column is not None:
         console.print(version_and_fingerprint_and_column)

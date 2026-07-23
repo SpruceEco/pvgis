@@ -11,7 +11,9 @@ from pvgis.constants import (
     EFFECTIVE_IRRADIANCE_COLUMN_NAME,
     EFFECTIVE_IRRADIANCE_NAME,
     ELEVATION_COLUMN_NAME,
+    END_TIME_COLUMN_NAME,
     ENERGY_NAME_WITH_SYMBOL,
+    FREQUENCY_COLUMN_NAME,
     GLOBAL_IN_PLANE_IRRADIANCE_AFTER_REFLECTIVITY_COLUMN_NAME,
     GLOBAL_IN_PLANE_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     IN_PLANE_IRRADIANCE,
@@ -29,6 +31,7 @@ from pvgis.constants import (
     MEAN_SPECTRAL_EFFECT_COLUMN_NAME,
     MEAN_SYSTEM_EFFICIENCY_EFFECT_COLUMN_NAME,
     MEAN_TEMPERATURE_AND_LOW_IRRADIANCE_EFFECT_COLUMN_NAME,
+    MOUNT_TYPE_COLUMN_NAME,
     NET_EFFECT,
     PEAK_POWER_COLUMN_NAME,
     PHOTOVOLTAIC_ENERGY_COLUMN_NAME,
@@ -48,11 +51,12 @@ from pvgis.constants import (
     STANDARD_DEVIATION_PHOTOVOLTAIC_POWER_WITHOUT_SYSTEM_LOSS_COLUMN_NAME,
     STANDARD_DEVIATION_REFLECTIVITY_EFFECT_COLUMN_NAME,
     STANDARD_DEVIATION_SPECTRAL_EFFECT_COLUMN_NAME,
+    START_TIME_COLUMN_NAME,
     SURFACE_ORIENTATION_COLUMN_NAME,
     SURFACE_TILT_COLUMN_NAME,
     SYSTEM_EFFICIENCY_EFFECT_PERCENTAGE_COLUMN_NAME,
     SYSTEM_LOSS,
-    TECHNOLOGY_NAME,
+    TECHNOLOGY_COLUMN_NAME,
     TEMPERATURE_AND_LOW_IRRADIANCE_COLUMN_NAME,
     TEMPERATURE_AND_LOW_IRRADIANCE_EFFECT_PERCENTAGE_COLUMN_NAME,
     TOTAL_EFFECT_COLUMN_NAME,
@@ -488,7 +492,7 @@ def summarise_photovoltaic_performance(
         array_backend=ARRAY_BACKEND_DEFAULT,
         verbose=verbose,
     )
-    photovoltaic_module, mount_type = dictionary.get(TECHNOLOGY_NAME, None).split(":")
+    photovoltaic_module, mount_type = dictionary.get(TECHNOLOGY_COLUMN_NAME, None).split(":")
     peak_power = dictionary.get(PEAK_POWER_COLUMN_NAME, None)
 
     def get_value(value_key, unit_key, default=None):
@@ -514,9 +518,9 @@ def summarise_photovoltaic_performance(
                 "value": surface_tilt,
                 "unit": angle_output_units,
             },
-            "Start time": str(timestamps[0].strftime("%Y-%m-%d %H:%M")),
-            "End time": str(timestamps[-1].strftime("%Y-%m-%d %H:%M")),
-            "Frequency": frequency,
+            START_TIME_COLUMN_NAME: str(timestamps[0].strftime("%Y-%m-%d %H:%M")),
+            END_TIME_COLUMN_NAME: str(timestamps[-1].strftime("%Y-%m-%d %H:%M")),
+            FREQUENCY_COLUMN_NAME: frequency,
         },
         "Minimal": lambda: (
             {
@@ -524,9 +528,9 @@ def summarise_photovoltaic_performance(
                     PHOTOVOLTAIC_ENERGY_COLUMN_NAME,
                     UNIT_FOR_PHOTOVOLTAIC_ENERGY_COLUMN_NAME,
                 ),
-                TECHNOLOGY_NAME: photovoltaic_module,
+                TECHNOLOGY_COLUMN_NAME: photovoltaic_module,
                 PEAK_POWER_COLUMN_NAME: peak_power,
-                "Mount type": mount_type,
+                MOUNT_TYPE_COLUMN_NAME: mount_type,
             }
             if analysis.value == AnalysisLevel.Minimal
             else {}
@@ -560,9 +564,9 @@ def summarise_photovoltaic_performance(
                 EFFECT_PERCENTAGE_COLUMN_NAME: photovoltaic_performance_analysis.get(
                     EFFECT_PERCENTAGE_COLUMN_NAME, None
                 ),
-                TECHNOLOGY_NAME: photovoltaic_module,
+                TECHNOLOGY_COLUMN_NAME: photovoltaic_module,
                 PEAK_POWER_COLUMN_NAME: peak_power,
-                "Mount type": mount_type,
+                MOUNT_TYPE_COLUMN_NAME: mount_type,
             }
             if analysis.value == AnalysisLevel.Simple
             else {}
@@ -612,9 +616,9 @@ def summarise_photovoltaic_performance(
                 EFFECT_PERCENTAGE_COLUMN_NAME: photovoltaic_performance_analysis.get(
                     EFFECT_PERCENTAGE_COLUMN_NAME, None
                 ),
-                TECHNOLOGY_NAME: photovoltaic_module,
+                TECHNOLOGY_COLUMN_NAME: photovoltaic_module,
                 PEAK_POWER_COLUMN_NAME: peak_power,
-                "Mount type": mount_type,
+                MOUNT_TYPE_COLUMN_NAME: mount_type,
             }
             if analysis.value == AnalysisLevel.Advanced
             else {}
@@ -680,9 +684,9 @@ def summarise_photovoltaic_performance(
                 EFFECT_PERCENTAGE_COLUMN_NAME: photovoltaic_performance_analysis.get(
                     EFFECT_PERCENTAGE_COLUMN_NAME, None
                 ),
-                TECHNOLOGY_NAME: photovoltaic_module,
+                TECHNOLOGY_COLUMN_NAME: photovoltaic_module,
                 PEAK_POWER_COLUMN_NAME: peak_power,
-                "Mount type": mount_type,
+                MOUNT_TYPE_COLUMN_NAME: mount_type,
             }
             if analysis.value == AnalysisLevel.Extended
             else {}

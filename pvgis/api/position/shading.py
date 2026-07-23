@@ -35,7 +35,7 @@ from pvgis.constants import (
     RADIANS,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
     TIMING_ALGORITHM_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VALIDATE_OUTPUT_DEFAULT,
     VERBOSE_LEVEL_DEFAULT,
 )
@@ -198,7 +198,7 @@ def calculate_surface_in_shade_series(
                     surface_in_shade_series,
                     angle_output_units,
                 ),
-                UNIT_NAME: angle_output_units,
+                UNITS_COLUMN_NAME: angle_output_units,
             }
             if fingerprint and surface_in_shade_series is not None:
                 model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(

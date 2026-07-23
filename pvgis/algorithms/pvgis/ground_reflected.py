@@ -31,7 +31,7 @@ from pvgis.constants import (
     PERIGEE_OFFSET,
     POSITION_ALGORITHM_COLUMN_NAME,
     RADIANS,
-    REFLECTED_INCLINED_IRRADIANCE,
+    GROUND_REFLECTED_INCLINED_IRRADIANCE,
     REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
     SOLAR_CONSTANT,
     SURFACE_ORIENTATION_DEFAULT,
@@ -226,7 +226,7 @@ def calculate_ground_reflected_inclined_irradiance_series_pvgis(
     return GroundReflectedIrradiance(
         value=ground_reflected_inclined_irradiance_series,
         unit=IRRADIANCE_UNIT,
-        title=REFLECTED_INCLINED_IRRADIANCE,
+        title=GROUND_REFLECTED_INCLINED_IRRADIANCE,
         solar_radiation_model=HOFIERKA_2002,
         global_horizontal_irradiance=global_horizontal_irradiance_series,
         direct_horizontal_irradiance=direct_horizontal_irradiance_series,
@@ -615,7 +615,7 @@ def calculate_rear_side_ground_reflected_inclined_irradiance_series_vogt(
     return GroundReflectedIrradiance(
         value=rear_side_ground_reflected_inclined_irradiance_series,
         unit=IRRADIANCE_UNIT,
-        title=REFLECTED_INCLINED_IRRADIANCE,
+        title=GROUND_REFLECTED_INCLINED_IRRADIANCE,
         solar_radiation_model="VOGT",
         global_horizontal_irradiance=global_horizontal_irradiance_series,
         direct_horizontal_irradiance=direct_horizontal_irradiance_series,

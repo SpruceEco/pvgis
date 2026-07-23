@@ -5,11 +5,48 @@ from xarray import infer_freq
 from scipy.stats import mode
 import numpy
 from pvgis.api.performance.helpers import kilofy_value_unit_pairs
+from pvgis.api.statistics.fields import (
+    AVERAGE_TEMPERATURE_PER_MONTH_STAT_NAME,
+    AVERAGE_TEMPERATURE_STAT_NAME,
+    COUNT_STAT_NAME,
+    END_STAT_NAME,
+    INDEX_OF_MAXIMUM_STAT_NAME,
+    INDEX_OF_MINIMUM_STAT_NAME,
+    LATITUDE_OF_MAXIMUM_STAT_NAME,
+    LONGITUDE_OF_MAXIMUM_STAT_NAME,
+    MAXIMUM_STAT_NAME,
+    MEAN_STAT_NAME,
+    MEDIAN_STAT_NAME,
+    MINIMUM_STAT_NAME,
+    MODE_STAT_NAME,
+    MONTHLY_ENERGY_STANDARD_DEVIATION_STAT_NAME,
+    MONTHLY_ENERGY_SUMMARY_STAT_NAME,
+    MONTHLY_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_SUMMARY_STAT_NAME,
+    PERCENTILE_25TH_STAT_NAME,
+    STANDARD_DEVIATION_STAT_NAME,
+    START_STAT_NAME,
+    SUM_STAT_NAME,
+    TIME_OF_MAXIMUM_STAT_NAME,
+    TIME_OF_MINIMUM_STAT_NAME,
+    VARIANCE_STAT_NAME,
+    YEARLY_AVERAGE_ENERGY_STAT_NAME,
+    YEARLY_AVERAGE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_STAT_NAME,
+    YEAR_TO_YEAR_ENERGY_VARIABILITY_STAT_NAME,
+    grouped_energy_means_key,
+    grouped_energy_summary_key,
+    grouped_irradiance_means_key,
+    grouped_irradiance_summary_key,
+    grouped_resample_energy_summary_key,
+    grouped_resample_irradiance_means_key,
+    grouped_resample_irradiance_summary_key,
+    grouped_resample_key,
+    make_grouped_stat_display_name,
+)
 from pvgis.constants import (
-    GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-    ENERGY_NAME,
-    SPECTRAL_FACTOR_COLUMN_NAME,
     ENERGY_UNIT,
+    ENERGY_PER_PEAK_POWER_UNIT,
+    GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+    SPECTRAL_FACTOR_COLUMN_NAME,
 )
 
 
@@ -59,19 +96,19 @@ def generate_performance_statistics(
     statistics_container = {
         "Energy": lambda: (
             {
-                f"Yearly Average {ENERGY_NAME}": {
+                YEARLY_AVERAGE_ENERGY_STAT_NAME: {
                     "value": energy_xarray.sum(skipna=True).values
                     / len(energy_xarray.groupby("time.year").groups),
                     "units": energy_xarray.attrs["units"],
                     "comment": "Using peak power",
                 },
-                f"Monthly {ENERGY_NAME} Summary": {
+                MONTHLY_ENERGY_SUMMARY_STAT_NAME: {
                     "value": energy_xarray.groupby("time.month").sum(skipna=True).values
                     / len(energy_xarray.groupby("time.year").groups),
                     "units": energy_xarray.attrs["units"],
                     "comment": "Using peak power",
                 },
-                f"Monthly {ENERGY_NAME.lower()} standard deviation due to year-to-year variability": {
+                MONTHLY_ENERGY_STANDARD_DEVIATION_STAT_NAME: {
                     "value": energy_xarray.groupby(["time.year", "time.month"])
                     .sum(dim="time", skipna=True)
                     .std(dim="year", skipna=True)
@@ -79,7 +116,7 @@ def generate_performance_statistics(
                     "units": energy_xarray.attrs["units"],
                     "comment": "Using peak power",
                 },
-                f"Year-to-year energy variability": {
+                YEAR_TO_YEAR_ENERGY_VARIABILITY_STAT_NAME: {
                     "value": energy_xarray.groupby("time.year")
                     .sum(skipna=True)
                     .std(skipna=True)
@@ -93,12 +130,12 @@ def generate_performance_statistics(
         ),
         "Irradiance": lambda: (
             {
-                f"Yearly Average {GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME}": {
+                YEARLY_AVERAGE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_STAT_NAME: {
                     "value": irradiance_xarray.sum(skipna=True).values
                     / len(irradiance_xarray.groupby("time.year").groups),
                     "units": irradiance_xarray.attrs["units"],
                 },
-                f"Monthly {GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME} Summary": {
+                MONTHLY_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_SUMMARY_STAT_NAME: {
                     "value": irradiance_xarray.groupby("time.month")
                     .sum(skipna=True)
                     .values
@@ -111,11 +148,11 @@ def generate_performance_statistics(
         ),
         "Temperature": lambda: (
             {
-                "Average Temperature": {
+                AVERAGE_TEMPERATURE_STAT_NAME: {
                     "value": temperature_xarray.mean(skipna=True).item(),
                     "units": temperature_xarray.attrs["units"],
                 },
-                "Average Temperature per month": {
+                AVERAGE_TEMPERATURE_PER_MONTH_STAT_NAME: {
                     "value": temperature_xarray.groupby("time.month")
                     .mean(skipna=True)
                     .values,
@@ -140,55 +177,59 @@ def generate_series_statistics(
     """ """
     statistics_container = {
         "Basic": lambda: {
-            "Start": data_xarray.time.values[0],
-            "End": data_xarray.time.values[-1],
-            "Count": data_xarray.count().item(),
-            "Minimum": {
+            START_STAT_NAME: data_xarray.time.values[0],
+            END_STAT_NAME: data_xarray.time.values[-1],
+            COUNT_STAT_NAME: data_xarray.count().item(),
+            MINIMUM_STAT_NAME: {
                 "value": data_xarray.min(skipna=True).item(),
                 "units": data_xarray.attrs["units"],
             },
-            "Mean": {
+            MEAN_STAT_NAME: {
                 "value": data_xarray.mean(skipna=True).item(),
                 "units": data_xarray.attrs["units"],
             },
-            "Maximum": {
+            MAXIMUM_STAT_NAME: {
                 "value": data_xarray.max(skipna=True).item(),
                 "units": data_xarray.attrs["units"],
             },
-            "Sum": {
+            SUM_STAT_NAME: {
                 "value": data_xarray.sum(skipna=True).item(),
                 "units": data_xarray.attrs["units"],
             },
         },
         "Extended": lambda: {
-            "25th Percentile": numpy.nanpercentile(data_xarray.values, 25),
-            "Median": {
+            PERCENTILE_25TH_STAT_NAME: numpy.nanpercentile(data_xarray.values, 25),
+            MEDIAN_STAT_NAME: {
                 "value": data_xarray.median(skipna=True).item(),
                 "units": data_xarray.attrs["units"],
             },
-            "Mode": {
+            MODE_STAT_NAME: {
                 "value": mode(data_xarray.values.flatten())[0],
                 "units": data_xarray.attrs["units"],
             },
-            "Variance": {
+            VARIANCE_STAT_NAME: {
                 "value": data_xarray.var(skipna=True).item(),
                 "units": data_xarray.attrs["units"],
             },
-            "Standard deviation": {
+            STANDARD_DEVIATION_STAT_NAME: {
                 "value": data_xarray.std(skipna=True).item(),
                 "units": data_xarray.attrs["units"],
             },
         },  # if verbose > 1 else {},
         "Timestamps": lambda: {
-            "Time of Minimum": data_xarray.idxmin("time", skipna=True).values,
-            "Index of Minimum": safe_nanargmin(data_xarray),
-            "Time of Maximum": data_xarray.idxmax("time", skipna=True).values,
-            "Index of Maximum": safe_nanargmax(data_xarray),
+            TIME_OF_MINIMUM_STAT_NAME: data_xarray.idxmin("time", skipna=True).values,
+            INDEX_OF_MINIMUM_STAT_NAME: safe_nanargmin(data_xarray),
+            TIME_OF_MAXIMUM_STAT_NAME: data_xarray.idxmax("time", skipna=True).values,
+            INDEX_OF_MAXIMUM_STAT_NAME: safe_nanargmax(data_xarray),
         },  # if verbose > 2 else {},
         "Coordinates": lambda: (
             {
-                "Longitude of Maximum": data_xarray.argmax("lon", skipna=True).item(),
-                "Latitude of Maximum": data_xarray.argmax("lat", skipna=True).item(),
+                LONGITUDE_OF_MAXIMUM_STAT_NAME: data_xarray.argmax(
+                    "lon", skipna=True
+                ).item(),
+                LATITUDE_OF_MAXIMUM_STAT_NAME: data_xarray.argmax(
+                    "lat", skipna=True
+                ).item(),
             }
             if "longitude" in data_xarray.dims and "latitude" in data_xarray.dims
             else {}
@@ -224,18 +265,21 @@ def group_series_statistics(
 
     if groupby in TIME_GROUPINGS:
         xarray_frequency_key, group_label = TIME_GROUPINGS[groupby]
+        frequency_label = FREQUENCY_LABELS[frequency]
+        energy_means_key = grouped_energy_means_key(frequency_label, group_label)
+        energy_summary_key = grouped_energy_summary_key(frequency_label, group_label)
+        make_grouped_stat_display_name(frequency_label, "energy", "means", group_label)
+        make_grouped_stat_display_name(
+            frequency_label, "energy", "summary", group_label
+        )
         if groupby in ["Y", "YE", "M", "ME", "S", "h", "H"]:
-            statistics[
-                f"{FREQUENCY_LABELS[frequency]} energy means per {group_label}"
-            ] = {
+            statistics[energy_means_key] = {
                 "value": (
                     data_xarray.groupby(f"time.{xarray_frequency_key}").mean().values
                 ),
                 "units": data_xarray_units,
             }
-            statistics[
-                f"{FREQUENCY_LABELS[frequency]} energy summary per {group_label}"
-            ] = {
+            statistics[energy_summary_key] = {
                 "value": data_xarray.groupby(f"time.{xarray_frequency_key}")
                 .sum()
                 .values,
@@ -243,9 +287,25 @@ def group_series_statistics(
             }
 
             if irradiance_xarray is not None:
-                statistics[
-                    f"{FREQUENCY_LABELS[frequency]} {GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME} means per {group_label}"
-                ] = {
+                irradiance_means_key = grouped_irradiance_means_key(
+                    frequency_label, group_label
+                )
+                irradiance_summary_key = grouped_irradiance_summary_key(
+                    frequency_label, group_label
+                )
+                make_grouped_stat_display_name(
+                    frequency_label,
+                    GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                    "means",
+                    group_label,
+                )
+                make_grouped_stat_display_name(
+                    frequency_label,
+                    GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                    "summary",
+                    group_label,
+                )
+                statistics[irradiance_means_key] = {
                     "value": (
                         irradiance_xarray.groupby(f"time.{xarray_frequency_key}")
                         .mean()
@@ -253,9 +313,7 @@ def group_series_statistics(
                     ),
                     "units": irradiance_xarray_units,
                 }
-                statistics[
-                    f"{FREQUENCY_LABELS[frequency]} {GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME} summary per {group_label}"
-                ] = {
+                statistics[irradiance_summary_key] = {
                     "value": irradiance_xarray.groupby(f"time.{xarray_frequency_key}")
                     .sum()
                     .values,
@@ -263,25 +321,37 @@ def group_series_statistics(
                 }
 
         else:
-            statistics[
-                f"{FREQUENCY_LABELS[frequency]} energy means per {group_label}"
-            ] = {
+            statistics[energy_means_key] = {
                 "value": (
                     data_xarray.resample(time=xarray_frequency_key).mean().values
                 ),
                 "units": data_xarray_units,
             }
-            statistics[
-                f"{FREQUENCY_LABELS[frequency]} energy summary per {group_label}"
-            ] = {
+            statistics[energy_summary_key] = {
                 "value": data_xarray.resample(time=xarray_frequency_key).sum().values,
                 "units": data_xarray_units,
             }
 
             if irradiance_xarray is not None:
-                statistics[
-                    f"{FREQUENCY_LABELS[frequency]} {GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME} means per {group_label}"
-                ] = {
+                irradiance_means_key = grouped_irradiance_means_key(
+                    frequency_label, group_label
+                )
+                irradiance_summary_key = grouped_irradiance_summary_key(
+                    frequency_label, group_label
+                )
+                make_grouped_stat_display_name(
+                    frequency_label,
+                    GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                    "means",
+                    group_label,
+                )
+                make_grouped_stat_display_name(
+                    frequency_label,
+                    GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                    "summary",
+                    group_label,
+                )
+                statistics[irradiance_means_key] = {
                     "value": (
                         irradiance_xarray.resample(time=xarray_frequency_key)
                         .mean()
@@ -289,32 +359,31 @@ def group_series_statistics(
                     ),
                     "units": irradiance_xarray_units,
                 }
-                statistics[
-                    f"{FREQUENCY_LABELS[frequency]} {GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME} summary per {group_label}"
-                ] = {
+                statistics[irradiance_summary_key] = {
                     "value": irradiance_xarray.resample(time=xarray_frequency_key)
                     .sum()
                     .values,
                     "units": irradiance_xarray_units,
                 }
     else:
-        statistics[f"{FREQUENCY_LABELS[frequency]} per {groupby}"] = {
+        frequency_label = FREQUENCY_LABELS[frequency]
+        statistics[grouped_resample_key(frequency_label, groupby)] = {
             "value": data_xarray.resample(time=groupby).mean().values,
             "units": data_xarray_units,
         }
-        statistics[f"{FREQUENCY_LABELS[frequency]} energy summary per {groupby}"] = {
+        statistics[grouped_resample_energy_summary_key(frequency_label, groupby)] = {
             "value": data_xarray.resample(time=groupby).sum().values,
             "units": data_xarray_units,
         }
         if irradiance_xarray is not None:
             statistics[
-                f"{FREQUENCY_LABELS[frequency]} {GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME} means per {groupby}"
+                grouped_resample_irradiance_means_key(frequency_label, groupby)
             ] = {
                 "value": irradiance_xarray.resample(time=groupby).mean().values,
                 "units": irradiance_xarray_units,
             }
             statistics[
-                f"{FREQUENCY_LABELS[frequency]} {GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME} summary per {groupby}"
+                grouped_resample_irradiance_summary_key(frequency_label, groupby)
             ] = {
                 "value": irradiance_xarray.resample(time=groupby).sum().values,
                 "units": irradiance_xarray_units,
@@ -327,7 +396,7 @@ def calculate_series_statistics(
     data_array: numpy.ndarray,
     energy_array: numpy.ndarray | None = None,
     irradiance_array: numpy.ndarray | None = None,
-    data_units: str = ENERGY_UNIT,
+    data_units: str = ENERGY_PER_PEAK_POWER_UNIT,
     energy_units: str = ENERGY_UNIT,
     irradiance_units: str = "Wh/m²",
     temperature_array: numpy.ndarray | None = None,
@@ -459,16 +528,16 @@ def calculate_spectral_factor_statistics(
                 # Generate basic and extended statistics
                 module_statistics = generate_series_statistics(
                     data_xarray=spectral_factor_xarray,
-                    groupby=groupby,
                 )
 
                 # Add time-grouped statistics (e.g., yearly, monthly) if requested
-                module_statistics = group_series_statistics(
-                    data_xarray=spectral_factor_xarray,
-                    irradiance_xarray=None,
-                    statistics=module_statistics,
-                    groupby=groupby,
-                )
+                if groupby is not None:
+                    module_statistics = group_series_statistics(
+                        data_xarray=spectral_factor_xarray,
+                        irradiance_xarray=None,
+                        statistics=module_statistics,
+                        groupby=groupby,
+                    )
 
                 # Store the statistics for this combination of model and module type
                 statistics[model.value][module_type.value] = module_statistics

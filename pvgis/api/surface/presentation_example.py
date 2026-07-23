@@ -24,6 +24,7 @@ from pvgis.api.surface.parameter_models import (
     SurfacePositionOptimizerMode,
 )
 from pvgis.api.surface.positioning import optimise_surface_position
+from pvgis.constants import SURFACE_TILT_COLUMN_NAME
 
 longitude_value = math.radians(8.628)
 latitude_value = math.radians(45.812)
@@ -83,6 +84,6 @@ graph_power_output(
     surface_orientation=SurfaceOrientation(
         value=(surface_orientation_value), unit="radians"
     ),
-    optimal_surface_tilt=result["Surface Tilt"].value,
+    optimal_surface_tilt=result[SURFACE_TILT_COLUMN_NAME].value,
     optimal_pv_power=result["Mean PV Power"],
 )

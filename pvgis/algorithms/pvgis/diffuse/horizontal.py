@@ -63,16 +63,21 @@ def calculate_diffuse_horizontal_irradiance_series_pvgis(
             log=log,
         )
     )
-    # Should this maybe happen already outside this function ? ---------------
     # Suppress negative solar altitude, else we get high-negative diffuse output
-    solar_altitude_series.value[solar_altitude_series.value < 0] = np.nan
-    # ------------------------------------------------------------------------
+    solar_altitude_values = np.asarray(solar_altitude_series.value, dtype=float).copy()
+    solar_altitude_values[solar_altitude_values < 0] = np.nan
+    solar_altitude_for_diffuse = SolarAltitude(
+        value=solar_altitude_values,
+        unit=solar_altitude_series.unit,
+        position_algorithm=solar_altitude_series.position_algorithm,
+        timing_algorithm=solar_altitude_series.timing_algorithm,
+    )
 
     diffuse_horizontal_irradiance_series = (
         extraterrestrial_normal_irradiance_series.value
         * calculate_diffuse_transmission_function_series_hofierka(linke_turbidity_factor_series)
         * calculate_diffuse_solar_altitude_function_series_hofierka(
-            solar_altitude_series, linke_turbidity_factor_series
+            solar_altitude_for_diffuse, linke_turbidity_factor_series
         )
     )
     # ------------------------------------------------------------------------

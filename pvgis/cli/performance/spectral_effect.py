@@ -502,7 +502,7 @@ def spectral_factor(
         )
     if metadata:
 
-        from pvgis.cli.print import print_command_metadata
+        from pvgis.cli.print.metadata import print_command_metadata
 
         print_command_metadata(context=ctx)
     if fingerprint and not analysis:

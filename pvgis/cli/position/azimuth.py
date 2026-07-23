@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Annotated, List
 from zoneinfo import ZoneInfo
 
+import typer
 from pandas import DatetimeIndex
 
 from pvgis.api.datetime.now import now_utc_datetimezone
@@ -84,6 +85,7 @@ from pvgis.log import log_function_call, logger
 
 @log_function_call
 def azimuth(
+    ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude],
     latitude: Annotated[float, typer_argument_latitude],
     timestamps: Annotated[DatetimeIndex, typer_argument_timestamps] = str(
@@ -248,3 +250,7 @@ def azimuth(
             terminal_width_fraction=terminal_width_fraction,
             verbose=verbose,
         )
+    if metadata:
+        from pvgis.cli.print.metadata import print_command_metadata
+
+        print_command_metadata(context=ctx)

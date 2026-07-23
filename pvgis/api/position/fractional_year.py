@@ -1,6 +1,6 @@
 # from pvgis.algorithms.noaa.fractional_year import calculate_fractional_year_noaa
 # from pvgis.algorithms.pvgis.fractional_year import calculate_fractional_year_pvgis
-from pvgis.constants import ALTITUDE_NAME, POSITION_ALGORITHM_NAME, UNIT_NAME
+from pvgis.constants import ALTITUDE_NAME, POSITION_ALGORITHM_NAME, UNITS_COLUMN_NAME
 
 
 def model_fractional_year():
@@ -51,7 +51,7 @@ def calculate_fractional_year(longitude,
                 {
                     POSITION_ALGORITHM_NAME: model.value,
                     ALTITUDE_NAME: getattr(fractional_year, angle_output_units),
-                    UNIT_NAME: angle_output_units,  # Don't trust me -- Redesign Me!
+                    UNITS_COLUMN_NAME: angle_output_units,  # Don't trust me -- Redesign Me!
                 }
             )
 

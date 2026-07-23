@@ -19,7 +19,7 @@ from pvgis.constants import (
     NOT_AVAILABLE,
     SOLAR_TIME_NAME,
     TIME_ALGORITHM_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
 )
@@ -189,7 +189,7 @@ def calculate_solar_time_series(
                     SOLAR_TIME_NAME: (
                         solar_time_series if solar_time_series else NOT_AVAILABLE
                     ),
-                    UNIT_NAME: MINUTES,
+                    UNITS_COLUMN_NAME: MINUTES,
                 }
             }
             results = results | solar_time_model_overview

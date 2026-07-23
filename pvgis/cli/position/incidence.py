@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Annotated, List
 from zoneinfo import ZoneInfo
 
+import typer
 from pandas import DatetimeIndex
 from xarray import DataArray
 
@@ -108,6 +109,7 @@ from pvgis.log import log_function_call
 
 @log_function_call
 def incidence(
+    ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude],
     latitude: Annotated[float, typer_argument_latitude],
     surface_orientation: Annotated[
@@ -317,3 +319,7 @@ def incidence(
             terminal_width_fraction=terminal_width_fraction,
             verbose=verbose,
         )
+    if metadata:
+        from pvgis.cli.print.metadata import print_command_metadata
+
+        print_command_metadata(context=ctx)

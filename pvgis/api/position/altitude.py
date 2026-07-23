@@ -38,7 +38,7 @@ from pvgis.constants import (
     POSITION_ALGORITHM_NAME,
     RADIANS,
     TIME_ALGORITHM_NAME,
-    UNIT_NAME,
+    UNITS_COLUMN_NAME,
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
 )
@@ -271,7 +271,7 @@ def calculate_solar_altitude_series(
                 ),
                 SolarPositionParameter.positioning: solar_position_model.value,
                 SolarPositionParameter.altitude: altitude_values,
-                UNIT_NAME: None,
+                UNITS_COLUMN_NAME: None,
             }
             if fingerprint and solar_altitude_series is not None:
                 model_entry[FINGERPRINT_COLUMN_NAME] = generate_hash(altitude_values)
