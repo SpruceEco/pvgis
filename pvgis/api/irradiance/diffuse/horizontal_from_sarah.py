@@ -193,7 +193,7 @@ def calculate_diffuse_horizontal_component_from_sarah(
     ).astype(dtype=dtype)
 
     if diffuse_horizontal_irradiance_series.size == 1:
-        single_value = float(diffuse_horizontal_irradiance_series)
+        single_value = diffuse_horizontal_irradiance_series.item()
         warning = (
             f"{exclamation_mark} The selected timestamp "
             + " matches the single value "
