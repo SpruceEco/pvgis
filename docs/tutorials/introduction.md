@@ -30,7 +30,7 @@ We want to _estimate the photovoltaic power output
 for a specific location and a short period of time_.
 Along with the result,
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 \
     --start-time '2014-01-27' \
@@ -48,7 +48,7 @@ pvgis power broadband \
 
 Let's see a plot for this output time series 
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 \
     --start-time '2014-01-27' \
@@ -64,7 +64,7 @@ pvgis power broadband \
 
 Let's break-down the result :
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 0.0001 \
     --start-time '2014-01-27' \

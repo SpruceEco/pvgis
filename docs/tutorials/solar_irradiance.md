@@ -13,7 +13,7 @@ We can simulate solar irradiance components using PVGIS!
 To start with,
 let us check the interface of the `irradiance` commands:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance --help
 ```
 
@@ -23,7 +23,7 @@ We can simulate all components of solar radiation: *direct*, *diffuse*, *reflect
 
 As a first step, we can simulate the *global* ***horizontal*** irradiance over our location of interest and moment in time:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance global horizontal \
     8.628 45.812 214 \
     '2024-01-27 12:00:00'
@@ -35,14 +35,14 @@ pvgis irradiance global horizontal \
 
     For the above command, we can get the help via:
 
-    ``` bash exec="true" result="ansi" source="material-block" width="200"
+    ``` bash exec="true" result="ansi" source="block" width="120"
     pvgis irradiance global horizontal --help
     ```
 
 
 We can see how this simulated quantity breaks down in its sub-components too:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance global horizontal \
     8.628 45.812 214 \
     '2024-01-27 12:00:00' \
@@ -53,7 +53,7 @@ pvgis irradiance global horizontal \
 
 We will get the same simulated *direct* ***horizontal*** estimation by using the `direct horizontal` commands:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance direct horizontal \
     8.628 45.812 214 \
     '2024-01-27 12:00:00'
@@ -65,7 +65,7 @@ The diffuse component is the difference between *global* and *direct*.
 As with the previous command examples,
 we can derive the *diffuse* ***horizontal*** component via:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance diffuse horizontal \
     8.628 45.812 214 \
     '2024-01-27 12:00:00'
@@ -80,7 +80,7 @@ from the SARAH-3 data collection:
 
 - Read the `SIS` component from SARAH-3:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis series select \
     data/sample_sarah3_sis_over_esti.nc \
     8.628 45.812 \
@@ -94,7 +94,7 @@ pvgis series select \
 
 - Read the `SID` component from SARAH-3:
  
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis series select \
     data/sample_sarah3_sid_over_esti.nc \
     8.628 45.812 \
@@ -134,7 +134,7 @@ $$
 
 1. First, let's get the _zenith_ angle in radians
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position zenith \
     8.628 45.812 \
     '2024-01-17 12:00:00'
@@ -163,7 +163,7 @@ pvgis position zenith \
 
 Let's compare with PVGIS' model:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance direct normal '2024-01-27 12:00:00'
 ```
 
@@ -187,7 +187,7 @@ pvgis irradiance direct horizontal 8.628 45.812 214 '2024-01-27 12:00:00'
 
 Next, the simulated *direct* ***inclined*** component: 
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance direct inclined \
     8.628 45.812 214 180 45 \
     '2024-01-27 12:00:00'
@@ -195,7 +195,7 @@ pvgis irradiance direct inclined \
 
 And the simulated *global* ***inclined*** component is:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance global inclined \
     8.628 45.812 210 180 45 \
     '2024-01-27 12:00:00'
@@ -203,7 +203,7 @@ pvgis irradiance global inclined \
 
 Analytically, the above figure is broken down to its inclined components as:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance global inclined \
     8.628 45.812 210 180 45 \
     '2024-01-27 12:00:00' \
@@ -215,7 +215,7 @@ pvgis irradiance global inclined \
     The default values for the orientation and tilt angles of a solar surface
     are (currently) set to 180 and 45 degrees respectively.
     Hence, we'd get the same result if we 
-    ``` bash exec="true" result="ansi" source="material-block" width="200"
+    ``` bash exec="true" result="ansi" source="block" width="120"
     pvgis irradiance global horizontal \
         8.628 45.812 214 \
         '2014-01-27 12:00:00'
@@ -225,7 +225,7 @@ pvgis irradiance global inclined \
 
     If we read the _SIS_ and _SID_ SARAH-3 components to get the Global Inclined Irradiance:
 
-    ``` bash exec="true" result="ansi" source="material-block" width="200"
+    ``` bash exec="true" result="ansi" source="block" width="120"
     pvgis irradiance global inclined \
         8.628 45.812 210 180 45 \
         '2024-01-27 12:00:00' \
@@ -236,7 +236,7 @@ pvgis irradiance global inclined \
 
 * The _diffuse inclined_ component here uses, of course, SARAH-3 SIS and SID and it is calculated using the command:
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance diffuse inclined \
     8.628 45.812 210 180 45 \
     '2024-01-27 12:00:00' \
@@ -251,7 +251,7 @@ $$
 \mathrm{DHI} = \mathrm{DNI} \cdot \sin(\alpha_{\mathrm{solar}})
 $$
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position altitude \
     8.628 45.812 \
     '2024-01-17 12:00:00'

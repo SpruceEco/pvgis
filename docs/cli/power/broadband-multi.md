@@ -12,7 +12,7 @@ tags:
 
 Similarly to the previous [command](broadband.md), the total power over multiple surfaces can be calculated with:
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband-multi --help
 ```
 
@@ -21,7 +21,7 @@ pvgis power broadband-multi --help
 The main input difference is that `--surface-tilt` and `--surface-orientation`
 must be provided as comma-separated lists, as shown below:
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband-multi \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
@@ -34,7 +34,7 @@ The remaining options are similar.
 
 ## Analysis of performance for multiple surfaces
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis performance broadband-multi \
     8.628 45.812 214 \
     --start-time '2014-01-01' \

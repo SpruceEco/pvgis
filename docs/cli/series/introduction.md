@@ -13,6 +13,6 @@ A collection of tools for series analysis.
 
 ??? "Introduction in the command line"
 
-    ``` bash exec="true" result="ansi" source="material-block" width="120"
+    ``` bash exec="true" result="ansi" source="block" width="120"
     pvgis series introduction
     ```

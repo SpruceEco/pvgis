@@ -21,6 +21,6 @@ pvgis meteo introduction
 
 ??? info "Expand to see the _introduction_ to `meteo` tools"
 
-    ``` bash exec="true" result="ansi" source="material-block" width="120"
+    ``` bash exec="true" result="ansi" source="block" width="120"
     pvgis meteo introduction
     ```

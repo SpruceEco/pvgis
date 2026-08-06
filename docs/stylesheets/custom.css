@@ -31,7 +31,7 @@
     font-variant-ligatures: none;
 }
 
-/* markdown-exec material-block: unwrap <p> around highlight */
+/* markdown-exec block: unwrap <p> around highlight */
 .md-typeset div.result[markdown] > p {
     margin: 0;
 }

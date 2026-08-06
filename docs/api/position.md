@@ -24,7 +24,7 @@ ipython
 
 Define the geographic location and the positioning of our solar surface
 
-```pycon exec="true" session="azimuth-series" source="material-block"
+```pycon exec="true" session="azimuth-series" source="block" width="120"
 >>> latitude = 45.812
 >>> longitude = 8.628
 >>> surface_orientation = 177
@@ -37,20 +37,20 @@ We can also use PVGIS' native classes `Longitude` and `Latitude`
 for the coordinates. We can import them as every other Python module
 and create objects
 
-```pycon exec="true" session="pvgis-objects" source="material-block"
+```pycon exec="true" session="pvgis-objects" source="block" width="120"
 >>> from pvgis import Longitude, Latitude
 ```
 
 inspect them
 
-```pycon exec="true" session="pvgis-objects" source="material-block"
+```pycon exec="true" session="pvgis-objects" source="block" width="120"
 >>> longitude = Longitude()
 >>> dir(longitude)
 ```
 
 and use them as in the following example
 
-```pycon exec="true" session="pvgis-objects" source="material-block"
+```pycon exec="true" session="pvgis-objects" source="block" width="120"
 >>> from pvgis import Longitude
 >>> Longitude(value=8.628)
 >>> longitude = Longitude(value=8.628, unit="degrees")
@@ -58,7 +58,7 @@ and use them as in the following example
 
 Let's see what is in the `longitude` variable
 
-```pycon exec="true" session="pvgis-objects" source="material-block"
+```pycon exec="true" session="pvgis-objects" source="block" width="120"
 >>> print(longitude)
 ```
 
@@ -74,7 +74,7 @@ Let's see what is in the `longitude` variable
 Prepare a series of timestamps as a Pandas DatetimeIndex,
 using _our_ helper function `generate_datetime_series`
 
-```pycon exec="true" session="azimuth-series" source="material-block"
+```pycon exec="true" session="azimuth-series" source="block" width="120"
 >>> from pvgis.api.datetime.datetimeindex import generate_datetime_series
 
 >>> timestamps = generate_datetime_series(start_time="2010-01-27 08:00:00", end_time="2010-01-27 18:00:00", frequency="h")
@@ -82,7 +82,7 @@ using _our_ helper function `generate_datetime_series`
 
 and the default UTC timezone as a `ZoneInfo` object
 
-```pycon exec="true" session="azimuth-series" source="material-block"
+```pycon exec="true" session="azimuth-series" source="block" width="120"
 >>> from zoneinfo import ZoneInfo
 
 >>> utc_zone = ZoneInfo("UTC")
@@ -90,7 +90,7 @@ and the default UTC timezone as a `ZoneInfo` object
 
 Let's confirm the generation of the timestamps and the timezone :
 
-```pycon exec="true" session="azimuth-series" source="material-block"
+```pycon exec="true" session="azimuth-series" source="block" width="120"
 >>> print(f'{timestamps=}')
 >>> print(f'\n{utc_zone=}')
 ```
@@ -161,7 +161,7 @@ We can calculate solar azimuth angles
 for a specific geographic location and over a time series
 with the API function `model_solar_azimuth_series()`.
 
-```pycon exec="true" session="azimuth-series" source="material-block"
+```pycon exec="true" session="azimuth-series" source="block" width="120"
 >>> from pvgis.api.position.azimuth import model_solar_azimuth_series
 ```
 
@@ -183,7 +183,7 @@ after the function name and without space
 
 ### More Imports
 
-```pycon exec="true" session="azimuth-series" source="material-block"
+```pycon exec="true" session="azimuth-series" source="block" width="120"
 >>> from math import radians
 >>> from pvgis.api.datetime.datetimeindex import generate_datetime_series
 >>> timestamps = generate_datetime_series(start_time='2010-01-27', end_time='2010-01-28')
@@ -192,7 +192,7 @@ after the function name and without space
 
 Calculate solar azimuth time series for the 27th January 2010 
 
-```pycon exec="true" session="azimuth-series" source="material-block"
+```pycon exec="true" session="azimuth-series" source="block" width="120"
 >>> model_solar_azimuth_series(
 ... longitude=radians(longitude),
 ... latitude=radians(latitude),
@@ -206,7 +206,7 @@ The above command returns a PVGIS-native data class `SolarAzimuth`.
 Of course we can feed the result to a new variable
 and print or re-use it for further processing
 
-```pycon exec="true" session="azimuth-series" source="material-block"
+```pycon exec="true" session="azimuth-series" source="block" width="120"
 >>> solar_azimuth_series = model_solar_azimuth_series(
 ... longitude=radians(longitude),
 ... latitude=radians(latitude),
@@ -222,7 +222,7 @@ and print or re-use it for further processing
     Note, most PVGIS data classes feature a standard `.degrees` method
     -- it'll convert the values to geographic degrees :
 
-    ```pycon exec="true" session="azimuth-series" source="material-block"
+    ```pycon exec="true" session="azimuth-series" source="block" width="120"
     >>> print(solar_azimuth_series.degrees)
     ```
 

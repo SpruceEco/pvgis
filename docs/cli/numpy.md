@@ -40,7 +40,7 @@ an end-user does not need to do anything.**
 
 While the default output is of type `float32`
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
     '2010-01-27 12:00:00'
@@ -48,7 +48,7 @@ pvgis power broadband \
 if we ever need higher precision,
 we can ask for `float64` through
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
     '2010-01-27 12:00:00' \

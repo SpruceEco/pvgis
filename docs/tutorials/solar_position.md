@@ -55,7 +55,7 @@ pvgis position introduction
 
 Now that we have an overview, let's start with the basics:
 
-``` bash exec="true" result="ansi" source="material-block" width="96"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position overview \
     8.628 45.812 180 45 \
     '2010-01-17 12:00' \
@@ -87,7 +87,7 @@ pvgis position overview \
     By default, PVGIS returns angle figures measured in radians. This extra bit
     of `-aou` is required to get the reported numbers in degrees. Without it :
 
-    ``` bash exec="true" result="ansi" source="material-block" width="96"
+    ``` bash exec="true" result="ansi" source="block" width="120"
     pvgis position overview \
     8.628 45.812 180 45 \
     '2010-01-17 12:00'
@@ -101,7 +101,7 @@ The two solar position angles of interest are the **solar altitude** (also refer
 
 We can identify them individually:
 
-``` bash exec="true" result="ansi" source="material-block" width="96"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position altitude \
     8.628 45.812 \
     '2010-01-17 12:00:00' \
@@ -110,7 +110,7 @@ pvgis position altitude \
 
 and
 
-``` bash exec="true" result="ansi" source="material-block" width="96"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position azimuth \
     8.628 45.812 \
     '2010-01-17 12:00:00' \
@@ -122,7 +122,7 @@ pvgis position azimuth \
 
 Nonetheless, the single-most important angle in the context of photovoltaics, is the solar incidence angle. Let's get it for a South-facing surface, tilted at 35 degrees
 
-``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="3"
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="3"
 pvgis position incidence \
     8.628 45.812 \
     180 35 \
@@ -140,7 +140,7 @@ Typically, _solar incidence_ is defined as {==the angle between the sun-rays and
 
 To get the _typical_ solar incidence angle, one can use the optional flag `--sun-vector-to-surface-normal` (or even `--sun-to-normal`) like so:
 
-``` bash exec="true" result="ansi" source="material-block" width="96"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position overview \
     8.628 45.812 180 45 \
     '2010-01-17 12:00' \
@@ -154,7 +154,7 @@ The power of `overview` is exactly its capability to generate time series.
 
 It suffices to provide a `start-time` and an `end-time`:
 
-``` bash exec="true" result="ansi" source="material-block" width="96"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position overview \
     8.628 45.812 180 45 \
     --start-time '2010-01-17 06:00:00' \
@@ -165,7 +165,7 @@ pvgis position overview \
 And what about every 30 minutes?
 Ask this via the `--frequency` option:
 
-``` bash exec="true" result="ansi" source="material-block" width="96"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position overview \
     8.628 45.812 180 45 \
     --start-time '2010-01-17 06:00:00' \
@@ -177,7 +177,7 @@ pvgis position overview \
 Maybe we want shorter figures?
 We can limit the output numbers to 2 decimals:
 
-``` bash exec="true" result="ansi" source="material-block" width="96"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position overview \
     8.628 45.812 180 45 \
     --start-time '2010-01-17 06:00:00' \
@@ -190,7 +190,7 @@ pvgis position overview \
 
 We can also have a visual overview via the `--uniplot` option:
 
-``` bash exec="true" result="ansi" source="material-block" width="96"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position overview \
     8.628 45.812 180 45 \
     --start-time '2010-01-17 06:00:00' \
@@ -202,7 +202,7 @@ pvgis position overview \
 
 We can _zoom-out_ a bit to gain a better understanding :
 
-``` bash exec="true" result="ansi" source="material-block" width="96"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position overview \
     8.628 45.812 180 45 \
     --start-time '2010-01-17' \

@@ -15,7 +15,7 @@ based on broadband irradiance, ambient temperature and wind speed.
 
 ## Example
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
@@ -38,7 +38,7 @@ We can ask for more details via the _verbosity_ flag `-v` :
     This allows to continue a command in the next line.
     Copy-pasting such commands from here and to a terminal is safe!
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
@@ -49,7 +49,7 @@ pvgis power broadband \
 In fact,
 we can ask for more by adding more `v`s, i.e. `-vv` as in
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
@@ -71,7 +71,7 @@ Following, we repeat the same calculations however extented over a year's
 period, like so :
 
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband 8.627626 45.81223 200 --start-time '2000-01-01' --end-time '2000-01-02' --statistics -v
 ```
 
@@ -79,7 +79,7 @@ pvgis power broadband 8.627626 45.81223 200 --start-time '2000-01-01' --end-time
 
 We can do better and ask for a 2-hours aggregation :
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
@@ -91,7 +91,7 @@ pvgis power broadband \
 
 ### Plots in the command line
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 177 43 \
     --start-time '2005-06-01' \
@@ -103,7 +103,7 @@ pvgis power broadband \
 
 ### Reading from external solar irradiance time series
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.627626 45.81223 200 166 35 \
     --start-time '2014-06-01' \
@@ -119,7 +119,7 @@ pvgis power broadband \
 
 ## Analysis of performance
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis performance broadband \
     8.628 45.812 214 180 0.1 \
     --start-time '2014-01-01' \
