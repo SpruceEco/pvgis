@@ -41,7 +41,7 @@ plot directly in the terminal for uninterrupted interactive work.
 
 ## Time series
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis series plot \
     data/sample_era5landplus_t2m_over_esti.nc \
     8.628 45.812 \
@@ -66,7 +66,7 @@ You can find the newly generated plot in your current working directory.
 
 We can plot in the terminal the photovoltaic power for a single day
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 \
     --start-time '2010-01-27' \
@@ -78,7 +78,7 @@ pvgis power broadband \
 
 For a horizontally flat panel, we get
 
-``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="5"
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="5"
 pvgis power broadband \
     8.628 45.812 214 180 0.000001 \
     --start-time '2010-01-01' \
@@ -95,7 +95,7 @@ pvgis power broadband \
 
 Let's change the tilt to 30 degrees
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 30 \
     --start-time '2010-01-01' \
@@ -107,7 +107,7 @@ pvgis power broadband \
 and then to 45 -- at the same time, we can ask for a simplification of the plot
 via the `--resample-large-series` option
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
     --start-time '2010-01-01' \
@@ -119,7 +119,7 @@ pvgis power broadband \
 
 ### A day of solar incidence angles
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis position overview \
     8.628 45.812 \
     --start-time '2010-01-17' \
@@ -134,7 +134,7 @@ We can repeat the same task
 by using SARAH-3 products
 for the global and direct horizontal irradiance components
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 35 \
     --start-time '2014-01-27' \
@@ -147,7 +147,7 @@ pvgis power broadband \
 
 or indeed use also ERA5 time series data for ambient temperature and wind speed
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 35 \
     --start-time '2014-01-27' \
@@ -173,7 +173,7 @@ pvgis power broadband \
 
 Or for 20 years
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8 45 214 \
     --start-time '2000-01-01' \
@@ -197,7 +197,7 @@ pvgis power broadband \
 `uniplot` will also handle multiple series. This is useful for example in the
 context of the `broadband-multi` command.
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband-multi \
     8 45 214 \
     --start-time '2014-01-27' \

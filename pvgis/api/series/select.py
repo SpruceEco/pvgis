@@ -231,7 +231,7 @@ def select_time_series(
             raise ValueError(error_message)
 
     if location_time_series.size == 1:
-        single_value = float(location_time_series.values)
+        single_value = location_time_series.values.item()
         warning = (
             f"{exclamation_mark} The selected timestamp "
             + f"{location_time_series.time.values}"
@@ -496,7 +496,7 @@ def select_time_series_from_array_or_set(
             raise ValueError(error_message)
 
     if location_time_series.size == 1 and hasattr(location_time_series, "time"):
-        single_value = float(location_time_series.values)
+        single_value = location_time_series.values.item()
         warning = (
             f"{exclamation_mark} The selected timestamp "
             + f"{location_time_series.time.values}"

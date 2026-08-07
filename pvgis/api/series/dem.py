@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from numpy import array
+from numpy import array, asarray
 from pandas import DatetimeIndex, Timestamp
 from xarray import DataArray, Dataset
 
@@ -102,4 +102,4 @@ def dem_from_array_or_set(
             .to_numpy()
             .astype(dtype=dtype)
         )
-    return float(dem)
+    return float(asarray(dem).item())

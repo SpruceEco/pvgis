@@ -18,7 +18,7 @@ in the chain of calculations to estimate photovoltaic power output.
 We start right away with an analysis of the photovoltaic performance for our
 sample location behind the ESTI facilities in the JRC, Ispra.
 
-``` bash exec="true" result="ansi" source="material-block" width="200"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 0.1 \
     --start-time '2014-01-01' \
@@ -66,7 +66,7 @@ PVGIS uses a modified version of the power-rating model by King.
 
 We can _simulate_ the photovoltaic power output via
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
     '2014-01-27 12:00:00'
@@ -74,7 +74,7 @@ pvgis power broadband \
 
 or _estimate_ it by reading external irradiance time series via
 
-``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="4 5 6"
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="4 5 6"
 pvgis power broadband \
     8.628 45.812 214 180 45 \
     '2014-01-27 12:00:00' \
@@ -94,7 +94,7 @@ Let's add it to the power commands :
 
 - simulating the photovoltaic power output
 
-``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="2"
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="2"
 pvgis power broadband \
     8.628 45.812 214 180 0.0001 \
     '2014-01-27 12:00:00'
@@ -102,7 +102,7 @@ pvgis power broadband \
 
 - using SARAH-3 data
 
-``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="4 5"
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="4 5"
 pvgis power broadband \
     8.628 45.812 214 180 0.0001 \
     '2014-01-27 12:00:00' \
@@ -113,7 +113,7 @@ pvgis power broadband \
 
 We can request more details on the calculations
 
-``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="7"
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="7"
 pvgis power broadband \
     8.628 45.812 214 180 0.0001 \
     '2014-01-27 12:00:00' \

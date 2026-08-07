@@ -104,6 +104,10 @@ For support in better understanding and implementing functions for the spectral 
 
 For their invaluable time contributing to a _developers meeting_, suggesting problem-solving ideas.
 
+**Lavanya Malarkannan** (scientist at the National Physical Laboratory) 
+
+For developing the Python implementation of the bifacial method in this version of PVGIS.
+
 ---
 
 ## The PVGIS team

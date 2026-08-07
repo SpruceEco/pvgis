@@ -238,13 +238,13 @@ markdown_extensions:
   - pymdownx.details
   - pymdownx.superfences:
       custom_fences:
+        # Material-native Mermaid: emits <pre class="mermaid"> so the theme
+        # bundle renders diagrams (including gitGraph) with instant navigation.
+        # Do NOT use mermaid2.fence_mermaid — that emits <div class="mermaid">
+        # which Material never picks up.
         - name: mermaid
           class: mermaid
-          # Use the standard formatter (not fence_mermaid_custom). With the
-          # custom formatter the mermaid2 plugin only injects `import mermaid`
-          # plus `window.mermaidConfig` and never calls `mermaid.initialize()`
-          # or `mermaid.run()`, so diagrams stay as raw markup in static builds.
-          format: !!python/name:mermaid2.fence_mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -253,6 +253,8 @@ markdown_extensions:
           - overrides/.icons
 
 extra_javascript:
+  # Custom Mermaid before other page scripts so Material picks up window.mermaid.
+  - js/mermaid.mjs
   - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
   - js/termynal.js
@@ -265,17 +267,6 @@ plugins:
   - badges
   - pagetree
   - section-index
-  - mermaid2:
-      # Pin Mermaid 11.x: needed for the `@{ img: ... }` image-shape syntax
-      # introduced in v11.3.0 (e.g. docs/reference/solar_position.md). The
-      # plugin's bundled default (10.4.0) silently fails to parse it and
-      # leaves the <pre class="mermaid"> block as raw text.
-      javascript: https://unpkg.com/mermaid@11/dist/mermaid.esm.min.mjs
-      arguments:
-        theme: default
-        securityLevel: loose
-        flowchart:
-          htmlLabels: true
   - bibtex:
       bib_file: "docs/references.bib"
       # Bare @Key inline cites clash with Python @decorators and `@foo` in prose.

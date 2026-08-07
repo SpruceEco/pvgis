@@ -63,13 +63,47 @@
   color: #000000 !important;
 }
 
-.grid .tick {
+/* Scope to Mermaid SVG axes only — bare `.grid` breaks Material `.grid.cards`. */
+.md-typeset .mermaid .grid .tick {
   stroke: lightgrey;
   opacity: 0.3;
   shape-rendering: crispEdges;
 }
-.grid path {
+
+.md-typeset .mermaid .grid .tick path,
+.md-typeset .mermaid g.grid > path.domain {
   stroke-width: 0;
+}
+
+/* gitGraph (theme base): ensure commits/arrows stay visible on light pages */
+.md-typeset .mermaid:has(.commit-bullets) svg,
+.md-typeset .mermaid:has(.commit-arrows) svg {
+  min-height: 4rem;
+  overflow: visible;
+}
+
+.md-typeset .mermaid .commit-bullets .commit,
+.md-typeset .mermaid .commit-bullets circle {
+  fill: #003776;
+  stroke: #003776;
+}
+
+.md-typeset .mermaid .commit-arrows path,
+.md-typeset .mermaid path.arrow,
+.md-typeset .mermaid path[class*="arrow"] {
+  stroke: #003776;
+  fill: none;
+}
+
+.md-typeset .mermaid line.branch,
+.md-typeset .mermaid .branch {
+  stroke: #003776;
+}
+
+.md-typeset .mermaid .commit-label,
+.md-typeset .mermaid .branch-label0,
+.md-typeset .mermaid .branchLabel text {
+  fill: #003776;
 }
 
 #tag {

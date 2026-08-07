@@ -43,7 +43,7 @@ pvgis surface introduction
 
 ??? info "Expand to see the _introduction_ to solar position"
 
-    ``` bash exec="true" result="ansi" source="material-block"
+    ``` bash exec="true" result="ansi" source="block" width="120"
     pvgis surface introduction
     ```
 

@@ -18,12 +18,12 @@ or an arbitrarily aggregated energy production of a PV system
 based on spectrally resolved irradiance,
 ambient temperature and wind speed.
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis power spectral --help
 ```
 
 And get the performance analysis using:
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis performance spectral --help
 ```

@@ -401,8 +401,8 @@ def set_location_indexers(
         warning = f"  {check_mark} Coordinates (longitude, latitude) not provided. Selecting center coordinates."
         logger.warning(warning)
 
-        center_longitude = float(data_array[x][len(data_array[x]) // 2])
-        center_latitude = float(data_array[y][len(data_array[y]) // 2])
+        center_longitude = float(data_array[x].values[len(data_array[x]) // 2].item())
+        center_latitude = float(data_array[y].values[len(data_array[y]) // 2].item())
         indexers[x] = center_longitude
         indexers[y] = center_latitude
 

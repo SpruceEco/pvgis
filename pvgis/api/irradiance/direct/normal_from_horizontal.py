@@ -133,7 +133,6 @@ def calculate_direct_normal_from_horizontal_irradiance_series(
         fingerprint=fingerprint,
     )
     direct_normal_irradiance_series = calculated_direct_normal_irradiance_series.value
-    print(f'Direct normal API : {direct_normal_irradiance_series}')
 
     # Building the output dictionary=========================================
 

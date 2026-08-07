@@ -23,9 +23,24 @@ from pvgis.api.power.broadband import (
 from pvgis.api.surface.parameter_models import SurfacePositionOptimizerMode
 from pandas import DatetimeIndex
 from zoneinfo import ZoneInfo
+import base64
+import io
+import math
+
 import matplotlib.pyplot as plt
 import numpy
-import math
+
+
+def _show_figure(fig, alt: str) -> None:
+    """Embed a matplotlib figure as HTML so nbconvert keeps the alt text."""
+    from IPython.display import HTML, display
+
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="png", bbox_inches="tight")
+    plt.close(fig)
+    payload = base64.b64encode(buffer.getvalue()).decode("ascii")
+    safe_alt = alt.replace('"', "&quot;")
+    display(HTML(f'<img alt="{safe_alt}" src="data:image/png;base64,{payload}"/>'))
 
 
 def graph_power_output(
@@ -57,6 +72,7 @@ def graph_power_output(
     optimal_surface_tilt: float = 0,
     optimal_surface_orientation: float = 0,
     optimal_pv_power: float = 0,
+    alt: str = "Photovoltaic power versus surface position",
 ):
 
     mean_power_output_values = []
@@ -94,7 +110,7 @@ def graph_power_output(
         plt.yticks(fontsize=12)
         plt.xticks(fontsize=12)
         # plt.legend(["PV power","Max PV power for optimal tilt"], loc="lower right")
-        plt.show()
+        _show_figure(plt.gcf(), alt)
 
     if mode.value == SurfacePositionOptimizerMode.Orientation:
 
@@ -127,7 +143,7 @@ def graph_power_output(
         plt.yticks(fontsize=12)
         plt.xticks(fontsize=12)
         plt.legend(["PV power", "Max PV power for optimal tilt"], loc="lower right")
-        plt.show()
+        _show_figure(plt.gcf(), alt)
 
     if mode.value == SurfacePositionOptimizerMode.Orientation_and_Tilt:
 
@@ -189,4 +205,4 @@ def graph_power_output(
             ["Max PV power for optimal tilt-orientation", "PV power"], loc="upper left"
         )
 
-        plt.show()
+        _show_figure(fig, alt)

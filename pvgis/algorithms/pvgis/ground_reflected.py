@@ -203,7 +203,7 @@ def calculate_ground_reflected_inclined_irradiance_series_pvgis(
     if np.asarray(ground_reflected_inclined_irradiance_series).shape == ():
         from pvgis.api.series.hardcodings import exclamation_mark
 
-        single_value = float(ground_reflected_inclined_irradiance_series)
+        single_value = np.asarray(ground_reflected_inclined_irradiance_series).item()
         ground_reflected_inclined_irradiance_series = np.array(
             [single_value], dtype=dtype
         )

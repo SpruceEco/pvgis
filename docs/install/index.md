@@ -262,7 +262,7 @@ Similarly to the above [instructions](#using-pip), you can use `uv` to install P
 
 We can verify the installation was successful by running any command (i.e. `pvgis`) or asking for the version of the installed package:
 
-```bash exec="true" result="ansi" source="material-block" width="120"
+```bash exec="true" result="ansi" source="block" width="120"
     pvgis --version
 ```
 

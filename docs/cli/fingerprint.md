@@ -12,7 +12,7 @@ tags:
 For each and every command
 we can request for a **fingerprint** of the output:
 
-``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="6"
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="6"
 pvgis power broadband \
     8 45 214 167 \
     --start-time '2014-01-01' \
@@ -27,7 +27,7 @@ Let's modify slightly the above command
 (set the surface orientation to `168`)
 and re-run it to verify the new fingerprint:
 
-``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="2"
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="2"
 pvgis power broadband \
     8 45 214 168 \
     --start-time '2014-01-01' \
@@ -40,7 +40,7 @@ One more example:
 let's read data from external solar irradiance time series
 and ask for a `--uniplot` along with the `--fingerprint`:
 
-``` bash exec="true" result="ansi" source="material-block" width="120" hl_lines="5 6 9 10"
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="5 6 9 10"
 pvgis power broadband \
     8.628 45.812 214 \
     --start-time '2014-01-27' \

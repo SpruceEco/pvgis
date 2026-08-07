@@ -54,7 +54,7 @@ and follow along.
 
 Define the geographic location and the positioning of our solar surface
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> latitude = 1
 >>> longitude = 1
 >>> elevation = 214
@@ -67,7 +67,7 @@ Define the geographic location and the positioning of our solar surface
 Prepate a series of timestamps as a Pandas DatetimeIndex,
 using _our_ helper function `generate_datetime_series`
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> from pvgis.api.datetime.datetimeindex import generate_datetime_series
 
 
@@ -76,7 +76,7 @@ using _our_ helper function `generate_datetime_series`
 
 and the default UTC timezone as a `ZoneInfo` object
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> from zoneinfo import ZoneInfo
 
 
@@ -85,7 +85,7 @@ and the default UTC timezone as a `ZoneInfo` object
 
 Let's confirm the generation of the timestamps and the timezone :
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> print(f'{timestamps=}')
 >>> print(f'\n{utc_zone=}')
 ```
@@ -96,7 +96,7 @@ First, import required modules and custom data classes
 
 Linke turbidity
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> from pvgis import LinkeTurbidityFactor
 
 
@@ -105,7 +105,7 @@ Linke turbidity
 
 Type of the photovoltaic module
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> from pvgis.api.power.photovoltaic_module import PhotovoltaicModuleModel
 
 
@@ -114,7 +114,7 @@ Type of the photovoltaic module
 
 Temperature and Wind Speed
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> from pvgis import TemperatureSeries, WindSpeedSeries
 
 >>> temperature_series = TemperatureSeries(value=14)
@@ -123,7 +123,7 @@ Temperature and Wind Speed
 
 Spectral factor series
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> from pvgis import SpectralFactorSeries
 
 >>> spectral_factor_series=SpectralFactorSeries(value=1)
@@ -133,7 +133,7 @@ Spectral factor series
 
 Now we can use the API function `calculate_photovoltaic_power_output_series` :
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> from pvgis.api.power.broadband import (calculate_photovoltaic_power_output_series)
 
 >>> power = calculate_photovoltaic_power_output_series(
@@ -154,17 +154,17 @@ Now we can use the API function `calculate_photovoltaic_power_output_series` :
 
 Inspect the `power` output
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> print(f'{power=}')
 ```
 
 or indeed, some of the inner components
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> print(f'Photovoltaic power series : {power.value}')
 ```
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> print(f'Photovoltaic power components : {power.components}')
 ```
 
@@ -176,7 +176,7 @@ With extra verbosity, which means more details
 
 Set `verbosity=1`
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> power = calculate_photovoltaic_power_output_series(
 >>>     longitude=longitude,
 >>>     latitude=latitude,
@@ -196,13 +196,13 @@ Set `verbosity=1`
 
 and again inspect the `power` output
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> print(f'{power=}')
 ```
 
 ### Level 2 and 3
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> power_2 = calculate_photovoltaic_power_output_series(
 >>>     longitude=longitude,
 >>>     latitude=latitude,
@@ -220,7 +220,7 @@ and again inspect the `power` output
 >>> )
 ```
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> power_3 = calculate_photovoltaic_power_output_series(
 >>>     longitude=longitude,
 >>>     latitude=latitude,
@@ -238,7 +238,7 @@ and again inspect the `power` output
 >>> )
 ```
 
-```pycon exec="true" session="power-series" source="material-block"
+```pycon exec="true" session="power-series" source="block" width="120"
 >>> print(f'{power_2=}')
 >>> print(f'{power_3=}')
 ```
@@ -251,7 +251,7 @@ and again inspect the `power` output
 
 The easier way to replicate the above examples is an all-in-one code-block :
 
-```pycon exec="true" session="power-series-all-in-one" source="material-block"
+```pycon exec="true" session="power-series-all-in-one" source="block" width="120"
 >>> from pvgis.api.datetime.datetimeindex import generate_datetime_series
 >>> from zoneinfo import ZoneInfo
 >>> from pvgis import LinkeTurbidityFactor

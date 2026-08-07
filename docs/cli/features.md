@@ -78,7 +78,7 @@ pvgis --help
 It might be useful to know which version of the software we have installed:
 
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis --version
 ```
 

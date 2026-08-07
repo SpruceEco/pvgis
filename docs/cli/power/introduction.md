@@ -71,6 +71,6 @@ for user-defined conditions and surface orientations.
 
 ??? "Introduction in the commmand line"
 
-    ``` bash exec="true" result="ansi" source="material-block" width="120"
+    ``` bash exec="true" result="ansi" source="block" width="120"
     pvgis power introduction
     ```

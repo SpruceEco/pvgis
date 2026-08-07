@@ -23,7 +23,7 @@ from external time series.
 To begin with,
 let's see the available subcommands by running
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance diffuse --help
 ```
 
@@ -33,7 +33,7 @@ Let's calculate the direct inclined irradiance over the location at
 (longitude, latitude, elevation) = $$8.628 45.812 214$$
 
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance diffuse inclined \
     8.628 45.812 214 \
     --start-time '2010-01-27' \
@@ -42,7 +42,7 @@ pvgis irradiance diffuse inclined \
 
 or indeed a bit more detailed
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance diffuse inclined \
     8.628 45.812 214 \
     --start-time '2010-01-27' \
@@ -54,7 +54,7 @@ We can do this for 2 years, for example, and add a quick plot along with a
 fingerprint which can be handy to verify the output in case we want to
 reproduce it
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance diffuse inclined \
     8.628 45.812 214 \
     --start-time '2010-01-01' \
@@ -66,7 +66,7 @@ pvgis irradiance diffuse inclined \
 
 ## Diffuse horizontal
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance diffuse horizontal \
     8.628 45.812 214 \
     --start-time '2013-06-01' \
@@ -78,7 +78,7 @@ pvgis irradiance diffuse horizontal \
 
 We can also use external time series of irradiance to get the diffuse horizontal irradiance like in the example bellow:
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 pvgis irradiance diffuse horizontal-from-external-series \
     data/sample_sarah3_sis_over_esti.nc \
     data/sample_sarah3_sid_over_esti.nc \

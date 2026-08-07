@@ -106,8 +106,8 @@ def plot_series(
             y=0.95,
             # rotation=270,
         )
-        coordinate_x = round(float(data_array[x]), 3)
-        coordinate_y = round(float(data_array[y]), 3)
+        coordinate_x = round(float(data_array[x].item()), 3)
+        coordinate_y = round(float(data_array[y].item()), 3)
         title = f"({data_array[x].name}, {data_array[y].name}) "
         title += f"{coordinate_x}, {coordinate_y}"
         ax.set_title(
@@ -134,9 +134,9 @@ def plot_series(
 
         if tufte_style:
             # First, get minimum and maximum values
-            minimum_value = float(data_array.min())
+            minimum_value = float(data_array.min().item())
             minimum_value = np.fix(minimum_value)  # if close to 0
-            maximum_value = float(data_array.max())
+            maximum_value = float(data_array.max().item())
 
             # X limits
             x_limits = ax.get_xlim()
@@ -356,10 +356,10 @@ def plot_series(
     # Report
     number_of_values = int(data_array.count())
     logger.debug(
-        f"{check_mark} Time series plot of {number_of_values} values over ({float(data_array[x])}, {float(data_array[y])}) exported in {output_filename}!"
+        f"{check_mark} Time series plot of {number_of_values} values over ({float(data_array[x].item())}, {float(data_array[y].item())}) exported in {output_filename}!"
     )
     print(
-        f"[green]{check_mark}[/green] Time series plot of {number_of_values} values over ({float(data_array[x])}, {float(data_array[y])}) exported in '{output_filename}'"
+        f"[green]{check_mark}[/green] Time series plot of {number_of_values} values over ({float(data_array[x].item())}, {float(data_array[y].item())}) exported in '{output_filename}'"
     )
 
     return output_filename
@@ -452,10 +452,10 @@ def plot_outliers(
 
     number_of_outliers = len(outliers_values)
     logger.debug(
-        f"{check_mark} Time series plot of {number_of_outliers} values over ({float(data_array[x])}, {float(data_array[y])}) exported in {output_filename}!"
+        f"{check_mark} Time series plot of {number_of_outliers} values over ({float(data_array[x].item())}, {float(data_array[y].item())}) exported in {output_filename}!"
     )
     print(
-        f"{check_mark} Time series plot of {number_of_outliers} values over ({float(data_array[x])}, {float(data_array[y])}) exported in {output_filename}!"
+        f"{check_mark} Time series plot of {number_of_outliers} values over ({float(data_array[x].item())}, {float(data_array[y].item())}) exported in {output_filename}!"
     )
 
     return output_filename

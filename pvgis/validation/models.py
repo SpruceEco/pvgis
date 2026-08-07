@@ -411,11 +411,11 @@ class SurfaceTiltModel(BaseModel):
         if isinstance(input, SurfaceTilt):
             return input
         if isinstance(input, np.ndarray):
-            return SurfaceTilt(value=float(np.asarray(input, dtype=float)), unit=RADIANS)
+            return SurfaceTilt(value=float(np.asarray(input, dtype=float).item()), unit=RADIANS)
         if isinstance(input, np.generic):
-            return SurfaceTilt(value=float(np.asarray(input, dtype=float)), unit=RADIANS)
+            return SurfaceTilt(value=float(np.asarray(input, dtype=float).item()), unit=RADIANS)
         if isinstance(input, (float, int)):
-            return SurfaceTilt(value=float(np.asarray(input, dtype=float)), unit=RADIANS)
+            return SurfaceTilt(value=float(input), unit=RADIANS)
         raise ValueError(f"{MESSAGE_UNSUPPORTED_TYPE} `surface_tilt`")
 
 
@@ -432,15 +432,15 @@ class SurfaceOrientationModel(BaseModel):
             return input
         if isinstance(input, np.ndarray):
             return SurfaceOrientation(
-                value=float(np.asarray(input, dtype=float)), unit=RADIANS
+                value=float(np.asarray(input, dtype=float).item()), unit=RADIANS
             )
         if isinstance(input, np.generic):
             return SurfaceOrientation(
-                value=float(np.asarray(input, dtype=float)), unit=RADIANS
+                value=float(np.asarray(input, dtype=float).item()), unit=RADIANS
             )
         if isinstance(input, (float, int)):
             return SurfaceOrientation(
-                value=float(np.asarray(input, dtype=float)), unit=RADIANS
+                value=float(input), unit=RADIANS
             )
         raise ValueError(f"{MESSAGE_UNSUPPORTED_TYPE} `surface_orientation`")
 

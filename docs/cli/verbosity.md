@@ -147,7 +147,7 @@ or printing a plot of the output or metadata of the command itself.
 We can _time_ the duration of a command that processes a long time series using
 the terminal's built-in function `time` :
 
-``` bash exec="true" result="ansi" source="material-block" width="120"
+``` bash exec="true" result="ansi" source="block" width="120"
 time \
 pvgis power broadband \
     8 45 214 167 \
