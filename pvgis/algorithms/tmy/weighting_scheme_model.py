@@ -1,23 +1,36 @@
-# Variables weight for the FS statistics under each methodology
+"""Weighting schemes for Finkelstein-Schafer TMY month selection.
 
-# | Index of daily values         | ISO 15927-4_2005 | Sandia Method | NSRDB TMY |
-# |-------------------------------+------------------+---------------+-----------|
-# | Maximum Dry Bulb Temperature  | 0                | 1/24          | 1/20      |
-# | Minimum Dry Bulb Temperature  | 0                | 1/24          | 1/20      |
-# | Mean Dry Bulb Temperature     | 1                | 2/24          | 2/20      |
-# | Maximum Dew Point Temperature | 0                | 1/24          | 1/20      |
-# | Minimum Dew Point Temperature | 0                | 1/24          | 1/20      |
-# | Mean Dew Point Temperature    | 0                | 2/24          | 2/20      |
-# | Maximum Wind Velocity         | 0                | 2/24          | 1/20      |
-# | Mean Wind Velocity            | 0*               | 2/24          | 1/20      |
-# | Mean Relative Humidity        | 1                | 0             | 0         |
-# | Global horizontal irradiance  | 1                | 12/24         | 5/20      |
-# | Direct normal irradiance      | 0                | 0             | 5/20      |
+Variables weight for the FS statistics under each methodology
 
+| Index of daily values         | ISO 15927-4_2005 | Sandia Method | NSRDB TMY |
+|-------------------------------+------------------+---------------+-----------|
+| Maximum Dry Bulb Temperature  | 0                | 1/24          | 1/20      |
+| Minimum Dry Bulb Temperature  | 0                | 1/24          | 1/20      |
+| Mean Dry Bulb Temperature     | 1                | 2/24          | 2/20      |
+| Maximum Dew Point Temperature | 0                | 1/24          | 1/20      |
+| Minimum Dew Point Temperature | 0                | 1/24          | 1/20      |
+| Mean Dew Point Temperature    | 0                | 2/24          | 2/20      |
+| Maximum Wind Velocity         | 0                | 2/24          | 1/20      |
+| Mean Wind Velocity            | 0*               | 2/24          | 1/20      |
+| Mean Relative Humidity        | 1                | 0             | 0         |
+| Global horizontal irradiance  | 1                | 12/24         | 5/20      |
+| Direct normal irradiance      | 0                | 0             | 5/20      |
 
-# iso_15927_4 = "ISO 15927-4_2005"
-# sandia = "Sandia Method"
-# nsrdb = "NSRDB TMY"
+iso_15927_4 = "ISO 15927-4_2005"
+sandia = "Sandia Method"
+nsrdb = "NSRDB TMY"
+
+Literature-based schemes labeled ``[n]`` (for example ``[24,32]``, ``[18]``)
+follow the reference numbering in Sun et al. (2020), Table 1.
+
+References
+----------
+Sun, J., Li, Z., Xiao, F., & Xiao, J. (2020). Generation of typical
+meteorological year for integrated climate based daylight modeling and
+building energy simulation. Renewable Energy, 160, 721-729.
+https://doi.org/10.1016/j.renene.2020.07.024
+https://www.sciencedirect.com/science/article/pii/S0960148120311009
+"""
 
 from enum import Enum
 from typing import Dict
@@ -36,9 +49,32 @@ class MeteorologicalVariable(str, Enum):
     MEAN_RELATIVE_HUMIDITY = "Mean Relative Humidity"
     GLOBAL_HORIZONTAL_IRRADIANCE = "Global Horizontal Irradiance"
     DIRECT_NORMAL_IRRADIANCE = "Direct Normal Irradiance"
+    DIFFUSE_HORIZONTAL_IRRADIANCE = "Diffuse Horizontal Irradiance"
+    SURFACE_THERMAL_RADIATION_DOWNWARDS = "Surface Thermal Radiation Downwards"
+    SURFACE_PRESSURE = "Surface Pressure"
+
+
+def tmy_weighting_variable_display_name(
+    meteorological_variable: MeteorologicalVariable,
+) -> str:
+    """Return the daily statistic label shown in TMY weight panels."""
+    name = meteorological_variable.value
+    if meteorological_variable.name.startswith("MAX_"):
+        return f"Daily Maximum {name.removeprefix('Maximum ')}"
+    if meteorological_variable.name.startswith("MIN_"):
+        return f"Daily Minimum {name.removeprefix('Minimum ')}"
+    if meteorological_variable.name.startswith("MEAN_"):
+        return f"Daily Mean {name.removeprefix('Mean ')}"
+    return f"Daily Mean {name}"
 
 
 class TypicalMeteorologicalMonthWeightingScheme(Enum):
+    """TMY month-selection weighting schemes.
+
+    ``REF_*`` members use citation numbers from Sun et al. (2020); see the
+    module docstring for the full reference.
+    """
+
     all = "All"
     ISO_15927_4 = "ISO-15927-4"
     SANDIA = "Sandia"
@@ -63,6 +99,73 @@ class TypicalMeteorologicalMonthWeightingScheme(Enum):
     REF_50 = "[50]"
 
 
+def _normalize_weighting_scheme_key(value: str) -> str:
+    """Normalize weighting-scheme identifiers for robust alias matching."""
+    return "".join(ch for ch in str(value).lower() if ch.isalnum())
+
+
+WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS: dict[str, TypicalMeteorologicalMonthWeightingScheme] = {
+    "Marion1995Wilcox2008": TypicalMeteorologicalMonthWeightingScheme.REF_16_17,
+    "ASHRAEIWEC2001": TypicalMeteorologicalMonthWeightingScheme.REF_18,
+    "Lund1995Pissimanis1988": TypicalMeteorologicalMonthWeightingScheme.REF_24_32,
+    "Petrakis1996": TypicalMeteorologicalMonthWeightingScheme.REF_33,
+    "AlAzri2016": TypicalMeteorologicalMonthWeightingScheme.REF_34,
+    "Kalogirou2003": TypicalMeteorologicalMonthWeightingScheme.REF_35,
+    "Zang2016": TypicalMeteorologicalMonthWeightingScheme.REF_36,
+    "Skeiker20042009": TypicalMeteorologicalMonthWeightingScheme.REF_37e39,
+    "Sawaqed2005": TypicalMeteorologicalMonthWeightingScheme.REF_40,
+    "Jiang2010": TypicalMeteorologicalMonthWeightingScheme.REF_41,
+    "Lu2004": TypicalMeteorologicalMonthWeightingScheme.REF_42,
+    "Siurna1984": TypicalMeteorologicalMonthWeightingScheme.REF_43,
+    "Yang2011Yang2007": TypicalMeteorologicalMonthWeightingScheme.REF_44_45,
+    "Meyer2009": TypicalMeteorologicalMonthWeightingScheme.REF_46,
+    "Xu2012": TypicalMeteorologicalMonthWeightingScheme.REF_47,
+    "CMA2005": TypicalMeteorologicalMonthWeightingScheme.REF_48,
+    "Petrakis1998": TypicalMeteorologicalMonthWeightingScheme.REF_49,
+    "Pusat2015": TypicalMeteorologicalMonthWeightingScheme.REF_50,
+}
+
+WEIGHTING_SCHEME_REFERENCE_ALIASES: dict[str, TypicalMeteorologicalMonthWeightingScheme] = {
+    _normalize_weighting_scheme_key(alias): scheme
+    for alias, scheme in WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS.items()
+}
+
+
+def weighting_scheme_reference_aliases_display() -> str:
+    """Return a deterministic help-text string for literature aliases."""
+    ordered = sorted(
+        WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS.items(),
+        key=lambda item: item[1].value,
+    )
+    return "; ".join(f"{alias} ({scheme.value})" for alias, scheme in ordered)
+
+
+def coerce_typical_meteorological_month_weighting_scheme(
+    weighting_scheme: TypicalMeteorologicalMonthWeightingScheme | str,
+) -> TypicalMeteorologicalMonthWeightingScheme:
+    """Accept canonical scheme values and readable literature aliases."""
+    if isinstance(weighting_scheme, TypicalMeteorologicalMonthWeightingScheme):
+        return weighting_scheme
+
+    normalized = _normalize_weighting_scheme_key(weighting_scheme)
+
+    # Canonical enum values (e.g. "ISO-15927-4", "[50]")
+    for scheme in TypicalMeteorologicalMonthWeightingScheme:
+        if _normalize_weighting_scheme_key(scheme.value) == normalized:
+            return scheme
+
+    # Human-readable literature aliases (e.g. "Pusat2015")
+    alias_match = WEIGHTING_SCHEME_REFERENCE_ALIASES.get(normalized)
+    if alias_match is not None:
+        return alias_match
+
+    raise ValueError(
+        f"Unknown TMY weighting scheme {weighting_scheme!r}. "
+        "Use a canonical value (e.g. 'Sandia', '[50]') or a supported alias "
+        "(e.g. 'Pusat2015')."
+    )
+
+
 WEIGHTING_SCHEMES: Dict[
     TypicalMeteorologicalMonthWeightingScheme, Dict[MeteorologicalVariable, float]
 ] = {
@@ -78,6 +181,7 @@ WEIGHTING_SCHEMES: Dict[
         MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY: 1,
         MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: 1,
         MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: 0,
+        MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE: 0,
     },
     TypicalMeteorologicalMonthWeightingScheme.SANDIA: {
         MeteorologicalVariable.MAX_DRY_BULB_TEMPERATURE: 1 / 24,
@@ -308,5 +412,5 @@ def get_typical_meteorological_month_weighting_scheme(
 
 
 TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT = (
-    TypicalMeteorologicalMonthWeightingScheme.ISO_15927_4.value
+    TypicalMeteorologicalMonthWeightingScheme.ISO_15927_4
 )

@@ -1,13 +1,27 @@
+from __future__ import annotations
+
+import numpy as np
+from scipy.stats import ecdf
 from pvgis.log import log_function_call
 from xarray import DataArray
 
 
+def valid_sample_values(sample) -> np.ndarray:
+    """Return finite sample values, dropping NaN and infinite entries."""
+    values = np.asarray(sample, dtype=float).ravel()
+    return values[np.isfinite(values)]
+
+
 @log_function_call
 def calculate_ecdf(sample):
-    """Calculate the empirical cumulative distribution function (CDF) of the data, ensuring unique coordinates."""
-    from scipy.stats import ecdf
+    """Calculate the empirical cumulative distribution function (CDF) of the data."""
+    values = valid_sample_values(sample)
+    if values.size == 0:
+        raise ValueError(
+            "Cannot calculate an ECDF from an empty sample after removing NaN values."
+        )
 
-    ecdfs = ecdf(sample)
+    ecdfs = ecdf(values)
     return DataArray(
         ecdfs.cdf.probabilities, coords=[ecdfs.cdf.quantiles], dims=["quantile"]
     )

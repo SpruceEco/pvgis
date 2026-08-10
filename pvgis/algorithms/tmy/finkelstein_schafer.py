@@ -1,23 +1,38 @@
-from pvgis.algorithms.tmy.models import LONG_TERM_MONTHLY_ECDFs_COLUMN_NAME, YEARLY_MONTHLY_ECDFs_COLUMN_NAME
-from pvgis.log import log_function_call
-from pvgis.constants import VERBOSE_LEVEL_DEFAULT
-from pvgis.constants import NEIGHBOR_LOOKUP_DEFAULT
-from pvgis.constants import TOLERANCE_DEFAULT
-from pvgis.constants import MASK_AND_SCALE_FLAG_DEFAULT
-from pvgis.constants import IN_MEMORY_FLAG_DEFAULT
-from xarray import Dataset, DataArray
-from pandas import DatetimeIndex, Timestamp
-from datetime import datetime
-from pvgis.api.series.models import MethodForInexactMatches
-from pvgis.algorithms.tmy.weighting_scheme_model import MeteorologicalVariable, TypicalMeteorologicalMonthWeightingScheme
-from pvgis.algorithms.tmy.weighting_scheme_model import TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT
-from pvgis.api.series.select import select_time_series
-from pvgis.algorithms.tmy.cumulative_distribution import calculate_yearly_monthly_ecdfs, calculate_long_term_monthly_ecdfs
-from pvgis.algorithms.tmy.weighting_scheme_model import get_typical_meteorological_month_weighting_scheme
 from pvgis.constants import (
+    DAILY_STATISTICS_COLUMN_NAME,
     DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
+    FINKELSTEIN_SCHAEFER_COLUMN_NAME,
+    FINKELSTEIN_SCHAEFER_METHOD_COLUMN_NAME,
+    RANKED_COLUMN_NAME,
+    VERBOSE_LEVEL_DEFAULT,
+    WEIGHTED_COLUMN_NAME,
+    WEIGHTING_SCHEME_COLUMN_NAME,
+    WEIGHTING_VARIABLE_COLUMN_NAME,
+    WEIGHTS_COLUMN_NAME,
+    LONG_TERM_MONTHLY_ECDFS_COLUMN_NAME,
+    YEARLY_MONTHLY_ECDFS_COLUMN_NAME,
+)
+from pvgis.log import log_function_call
+from xarray import Dataset, DataArray
+from pvgis.algorithms.tmy.weighting_scheme_model import (
+    MeteorologicalVariable,
+    TypicalMeteorologicalMonthWeightingScheme,
+    TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT,
+    get_typical_meteorological_month_weighting_scheme,
+)
+from pvgis.algorithms.tmy.cumulative_distribution import (
+    calculate_yearly_monthly_ecdfs,
+    calculate_long_term_monthly_ecdfs,
 )
 from devtools import debug
+import numpy as np
+
+
+def drop_invalid_hourly_values(data_array: DataArray) -> DataArray:
+    """Drop hourly timesteps that are missing or non-finite."""
+    if not data_array.isnull().any() and np.isfinite(data_array.values).all():
+        return data_array
+    return data_array.where(np.isfinite(data_array), drop=True)
 
 
 @log_function_call
@@ -28,8 +43,14 @@ def calculate_daily_univariate_statistics(
     Calculate daily maximum, minimum, and mean for each variable in the dataset using pandas.
     Preserves latitude (lat) and longitude (lon) coordinates of the original data.
     """
+    data_array = drop_invalid_hourly_values(data_array)
+
     # Convert xarray DataArray to pandas DataFrame and resample to daily frequency and compute statistics
-    daily_statistics = data_array.to_dataframe(name="value").resample("1D").agg(["max", "min", "mean"])
+    daily_statistics = (
+        data_array.to_dataframe(name="value")
+        .resample("1D")
+        .agg(["max", "min", "mean"], skipna=True)
+    )
 
     # Extract lat/lon from the original data_array
     lat = data_array.coords["lat"].values if "lat" in data_array.coords else None
@@ -49,7 +70,8 @@ def calculate_daily_univariate_statistics(
         },
     )
 
-    return result
+    valid_days = np.isfinite(result["mean"].values)
+    return result.isel(time=valid_days)
 
 
 @log_function_call
@@ -133,6 +155,7 @@ def calculate_finkelstein_schafer_statistics(
 
     return finkelstein_schafer_statistic, daily_statistics, yearly_monthly_ecdfs, long_term_monthly_ecdfs
 
+
 @log_function_call
 def calculate_weighted_finkelstein_schafer_statistics(
     location_series_data_array: DataArray | Dataset,
@@ -158,42 +181,39 @@ def calculate_weighted_finkelstein_schafer_statistics(
         Results in a dictionary including metadata, Finkelstein-Schafer statistic, CDFs and daily statistics
     """
 
-    finkelstein_schafer_statistic, daily_statistics, yearly_monthly_ecdfs, long_term_monthly_ecdfs = calculate_finkelstein_schafer_statistics(location_series_data_array)
+    (
+        finkelstein_schafer_statistic,
+        daily_statistics,
+        yearly_monthly_ecdfs,
+        long_term_monthly_ecdfs,
+    ) = calculate_finkelstein_schafer_statistics(location_series_data_array)
 
-    # Weighting as per alternative TMY algorithms
     typical_meteorological_month_weights = (
         get_typical_meteorological_month_weighting_scheme(
             weighting_scheme=weighting_scheme,
             meteorological_variable=meteorological_variable,
         )
     )
-    weighted_finkelstein_schafer_statistic = finkelstein_schafer_statistic * typical_meteorological_month_weights
-    ranked_finkelstein_schafer_statistic = weighted_finkelstein_schafer_statistic.rank(dim='year', keep_attrs=True)
-
-    components_container = {
-        "Metadata": lambda: {
-        },
-        "Finkelstein-Schafer statistic": lambda: {
-            "Ranked": ranked_finkelstein_schafer_statistic,
-            "Weighted": weighted_finkelstein_schafer_statistic,
-            "Weights": typical_meteorological_month_weights,
-            "Weighting scheme": weighting_scheme,
-            "Weighting variable": meteorological_variable,
-            "Finkelstein-Schafer": finkelstein_schafer_statistic,
-        },
-        "Cumulative Distribution": lambda: {
-            LONG_TERM_MONTHLY_ECDFs_COLUMN_NAME: long_term_monthly_ecdfs,
-            YEARLY_MONTHLY_ECDFs_COLUMN_NAME: yearly_monthly_ecdfs,
-        },
-        "Daily statistics": lambda: {
-            "Daily statistics": daily_statistics,
-        },
-    }
-    components = {}
-    for _, component in components_container.items():
-        components.update(component())
+    weighted_finkelstein_schafer_statistic = (
+        finkelstein_schafer_statistic * typical_meteorological_month_weights
+    )
+    ranked_finkelstein_schafer_statistic = weighted_finkelstein_schafer_statistic.rank(
+        dim="year",
+        keep_attrs=True,
+    )
 
     if verbose > DEBUG_AFTER_THIS_VERBOSITY_LEVEL:
         debug(locals())
 
-    return components
+    return {
+        FINKELSTEIN_SCHAEFER_METHOD_COLUMN_NAME: "ISO-15927-4-ECDF",
+        RANKED_COLUMN_NAME: ranked_finkelstein_schafer_statistic,
+        WEIGHTED_COLUMN_NAME: weighted_finkelstein_schafer_statistic,
+        WEIGHTS_COLUMN_NAME: typical_meteorological_month_weights,
+        WEIGHTING_SCHEME_COLUMN_NAME: weighting_scheme,
+        WEIGHTING_VARIABLE_COLUMN_NAME: meteorological_variable,
+        FINKELSTEIN_SCHAEFER_COLUMN_NAME: finkelstein_schafer_statistic,
+        DAILY_STATISTICS_COLUMN_NAME: daily_statistics,
+        LONG_TERM_MONTHLY_ECDFS_COLUMN_NAME: long_term_monthly_ecdfs,
+        YEARLY_MONTHLY_ECDFS_COLUMN_NAME: yearly_monthly_ecdfs,
+    }

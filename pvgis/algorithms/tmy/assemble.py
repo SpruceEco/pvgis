@@ -1,0 +1,228 @@
+"""Assemble and smooth the Typical Meteorological Year time series."""
+
+from __future__ import annotations
+
+from typing import Sequence
+
+import numpy as np
+import pandas as pd
+from pandas.tseries.frequencies import to_offset
+from xarray import DataArray, Dataset, concat
+
+from pvgis.api.datetime.frequency import (
+    pandas_resample_frequency,
+    resolve_frequency_from_data,
+    resolve_timestep_hours_from_timestamps,
+)
+from pvgis.log import log_function_call
+
+BOUNDARY_HOURS = 8
+
+
+def _data_vars(dataset: DataArray | Dataset) -> list[str]:
+    if isinstance(dataset, DataArray):
+        return [dataset.name or "value"]
+    return list(dataset.data_vars)
+
+
+def _resolve_assembly_frequency(month_slices: Sequence[DataArray | Dataset]) -> str:
+    """Infer the native sample frequency from the first month slice."""
+    timestamps = pd.DatetimeIndex(month_slices[0].get_index("time"))
+    frequency, _ = resolve_frequency_from_data(timestamps)
+    if frequency is not None and frequency != "Single":
+        return pandas_resample_frequency(frequency)
+
+    period_hours = resolve_timestep_hours_from_timestamps(timestamps)
+    return to_offset(pd.Timedelta(hours=period_hours)).freqstr
+
+
+def _advance_timestamp(timestamp: pd.Timestamp, frequency: str) -> pd.Timestamp:
+    return timestamp + to_offset(frequency)
+
+
+@log_function_call
+def assemble_typical_meteorological_year(
+    location_series: DataArray | Dataset,
+    typical_month_indices: DataArray,
+    reference_statistics: DataArray,
+    *,
+    reference_year: int | None = None,
+    use_source_year_calendar: bool = False,
+) -> DataArray | Dataset:
+    """Concatenate selected calendar months into one continuous TMY series."""
+    years = reference_statistics.year.values
+    month_slices = []
+    source_years_per_month: list[int] = []
+
+    for month in typical_month_indices.month.values:
+        year_index = int(typical_month_indices.sel(month=month).values)
+        source_year = int(years[year_index])
+        source_years_per_month.append(source_year)
+        month_slice = location_series.sel(time=f"{source_year}-{int(month):02d}")
+        month_slices.append(month_slice)
+
+    tmy = concat(month_slices, dim="time")
+    frequency = _resolve_assembly_frequency(month_slices)
+
+    if use_source_year_calendar:
+        new_times = _build_source_year_time_index(
+            month_slices,
+            typical_month_indices.month.values,
+            source_years_per_month,
+            frequency=frequency,
+        )
+    else:
+        if reference_year is None:
+            reference_year = int(years[0])
+        new_times = _build_reference_year_time_index(
+            month_slices,
+            reference_year,
+            frequency=frequency,
+        )
+
+    source_years = np.repeat(
+        source_years_per_month,
+        [slice_.sizes["time"] for slice_ in month_slices],
+    )
+
+    tmy = tmy.assign_coords(
+        time=new_times,
+        source_year=("time", source_years),
+        tmy_month=("time", np.repeat(typical_month_indices.month.values, [slice_.sizes["time"] for slice_ in month_slices])),
+    )
+    return tmy
+
+
+def _build_source_year_time_index(
+    month_slices: Sequence[DataArray | Dataset],
+    months: Sequence[int],
+    source_years: Sequence[int],
+    *,
+    frequency: str,
+) -> pd.DatetimeIndex:
+    """Build timestamps using each typical month's source calendar year."""
+    timestamps: list[pd.Timestamp] = []
+    for month_slice, month, source_year in zip(month_slices, months, source_years):
+        periods = month_slice.sizes["time"]
+        month_times = pd.date_range(
+            start=pd.Timestamp(int(source_year), int(month), 1),
+            periods=periods,
+            freq=frequency,
+        )
+        timestamps.extend(month_times)
+    return pd.DatetimeIndex(timestamps)
+
+
+def _build_reference_year_time_index(
+    month_slices: Sequence[DataArray | Dataset],
+    reference_year: int,
+    *,
+    frequency: str,
+) -> pd.DatetimeIndex:
+    timestamps: list[pd.Timestamp] = []
+    next_start = pd.Timestamp(reference_year, 1, 1)
+
+    for month_slice in month_slices:
+        periods = month_slice.sizes["time"]
+        month_times = pd.date_range(start=next_start, periods=periods, freq=frequency)
+        timestamps.extend(month_times)
+        next_start = _advance_timestamp(month_times[-1], frequency)
+
+    return pd.DatetimeIndex(timestamps)
+
+
+def _apply_linear_boundary_smoothing(
+    values: np.ndarray,
+    left_indices: np.ndarray,
+    right_indices: np.ndarray,
+) -> np.ndarray:
+    if len(left_indices) == 0 or len(right_indices) == 0:
+        return values
+
+    window_indices = np.concatenate([left_indices, right_indices])
+    x_values = np.arange(len(window_indices), dtype=float)
+    window_values = values[window_indices]
+    finite = np.isfinite(window_values)
+    if finite.sum() < 2:
+        return values
+    slope, intercept = np.polyfit(x_values[finite], window_values[finite], deg=1)
+    fitted = intercept + slope * x_values
+
+    updated = values.copy()
+    updated[window_indices] = fitted
+    return updated
+
+
+def _smooth_array_boundaries(
+    values: np.ndarray,
+    tmy_month: np.ndarray,
+    *,
+    boundary_hours: int,
+) -> np.ndarray:
+    month_values = [int(month) for month in np.unique(tmy_month)]
+    month_starts = {
+        month: int(np.flatnonzero(tmy_month == month)[0])
+        for month in month_values
+    }
+    month_sizes = {
+        month: int(np.sum(tmy_month == month))
+        for month in month_values
+    }
+
+    updated = values.copy()
+
+    for left_month, right_month in zip(month_values[:-1], month_values[1:]):
+        left_start = month_starts[left_month]
+        left_size = month_sizes[left_month]
+        right_start = month_starts[right_month]
+        left_indices = np.arange(left_start + left_size - boundary_hours, left_start + left_size)
+        right_indices = np.arange(right_start, right_start + boundary_hours)
+        updated = _apply_linear_boundary_smoothing(updated, left_indices, right_indices)
+
+    december = month_values[-1]
+    january = month_values[0]
+    left_start = month_starts[december]
+    left_size = month_sizes[december]
+    right_start = month_starts[january]
+    left_indices = np.arange(left_start + left_size - boundary_hours, left_start + left_size)
+    right_indices = np.arange(right_start, right_start + boundary_hours)
+    return _apply_linear_boundary_smoothing(updated, left_indices, right_indices)
+
+
+@log_function_call
+def smooth_month_boundaries(
+    tmy: DataArray | Dataset,
+    *,
+    variables: Sequence[str] | None = None,
+    boundary_hours: int = BOUNDARY_HOURS,
+) -> DataArray | Dataset:
+    """Smooth transitions between consecutive TMY months.
+
+    Applies linear interpolation across ``2 * boundary_hours`` samples centred
+    on each month boundary, following the legacy PVGIS ``tmy_hourly`` approach.
+    """
+    if variables is None:
+        variables = _data_vars(tmy)
+
+    tmy_month = tmy.tmy_month.values
+
+    if isinstance(tmy, Dataset):
+        smoothed_variables = {}
+        for variable in variables:
+            if variable not in tmy:
+                continue
+            smoothed_variables[variable] = tmy[variable].copy(deep=True)
+            smoothed_variables[variable].values[:] = _smooth_array_boundaries(
+                tmy[variable].values,
+                tmy_month,
+                boundary_hours=boundary_hours,
+            )
+        return Dataset(smoothed_variables, coords=tmy.coords, attrs=tmy.attrs)
+
+    smoothed = tmy.copy(deep=True)
+    smoothed.values[:] = _smooth_array_boundaries(
+        tmy.values,
+        tmy_month,
+        boundary_hours=boundary_hours,
+    )
+    return smoothed
