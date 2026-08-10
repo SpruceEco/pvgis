@@ -317,4 +317,5 @@ tags
 # NetCDF
 *.nc
 
-# End of https://www.toptal.com/developers/gitignore/api/images
+# EPW files
+*.epw
