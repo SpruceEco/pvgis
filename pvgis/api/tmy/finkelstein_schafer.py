@@ -1,4 +1,3 @@
-from pvgis.algorithms.tmy.models import LONG_TERM_MONTHLY_ECDFs_COLUMN_NAME, YEARLY_MONTHLY_ECDFs_COLUMN_NAME
 from pvgis.log import log_function_call
 from pvgis.constants import VERBOSE_LEVEL_DEFAULT
 from pvgis.constants import NEIGHBOR_LOOKUP_DEFAULT
@@ -38,6 +37,7 @@ def model_weighted_finkelstein_schafer_statistics(
     mask_and_scale: bool = MASK_AND_SCALE_FLAG_DEFAULT,
     in_memory: bool = IN_MEMORY_FLAG_DEFAULT,
     weighting_scheme: TypicalMeteorologicalMonthWeightingScheme = TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT, # type: ignore[assignment]
+    variable: str | None = None,
     verbose: int = VERBOSE_LEVEL_DEFAULT,
 )->dict:
     """Wrapper API function for calculating Finkelstein-Schafer statistics.
@@ -89,6 +89,7 @@ def model_weighted_finkelstein_schafer_statistics(
             timestamps=timestamps,
             start_time=start_time,
             end_time=end_time,
+            variable=variable,
             mask_and_scale=mask_and_scale,
             neighbor_lookup=neighbor_lookup,
             tolerance=tolerance,
