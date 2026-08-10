@@ -254,3 +254,101 @@ def resolve_native_timestep_hours(
     if period_hours is not None:
         return period_hours
     return resolve_timestep_hours_from_timestamps(timestamps)
+
+
+def require_hourly_timestamps(
+    timestamps: DatetimeIndex,
+    *,
+    context: str = "time series",
+) -> None:
+    """Raise ``ValueError`` unless ``timestamps`` are hourly.
+
+    Parameters
+    ----------
+    timestamps : DatetimeIndex
+        Time axis to validate.
+    context : str, optional
+        Label included in the error message.
+
+    Raises
+    ------
+    ValueError
+        If fewer than two timestamps are given, or the native timestep is not
+        one hour.
+    """
+    if timestamps is None or len(timestamps) < 2:
+        raise ValueError(
+            f"Expected multi-year hourly data; {context} has "
+            f"{0 if timestamps is None else len(timestamps)} timestamp(s)."
+        )
+
+    frequency, label = resolve_frequency_from_data(timestamps, None)
+    if frequency == "Single":
+        raise ValueError(
+            f"Expected multi-year hourly data; {context} has a single timestamp."
+        )
+
+    normalized = normalize_frequency_code(frequency) if frequency is not None else None
+    if normalized == "h":
+        return
+
+    period_hours = frequency_to_timestep_hours(normalized)
+    if period_hours is None:
+        period_hours = resolve_timestep_hours_from_timestamps(timestamps)
+
+    if numpy.isclose(period_hours, 1.0, atol=1e-6):
+        return
+
+    raise ValueError(
+        "Expected hourly data "
+        f"(native timestep 1 h); {context} has frequency "
+        f"{frequency!r} ({label}), about {period_hours:g} h."
+    )
+
+
+def require_at_least_daily_timestamps(
+    timestamps: DatetimeIndex,
+    *,
+    context: str = "time series",
+) -> None:
+    """Raise ``ValueError`` unless ``timestamps`` are daily or finer.
+
+    TMY month selection aggregates input series to daily statistics. Native
+    timesteps coarser than one day (for example weekly) are rejected.
+
+    Parameters
+    ----------
+    timestamps : DatetimeIndex
+        Time axis to validate.
+    context : str, optional
+        Label included in the error message.
+
+    Raises
+    ------
+    ValueError
+        If fewer than two timestamps are given, or the native timestep exceeds
+        one day.
+    """
+    if timestamps is None or len(timestamps) < 2:
+        raise ValueError(
+            f"TMY requires multi-year input at daily resolution or finer; "
+            f"{context} has "
+            f"{0 if timestamps is None else len(timestamps)} timestamp(s)."
+        )
+
+    frequency, label = resolve_frequency_from_data(timestamps, None)
+    if frequency == "Single":
+        raise ValueError(
+            f"TMY requires multi-year input at daily resolution or finer; "
+            f"{context} has a single timestamp."
+        )
+
+    period_hours = resolve_native_timestep_hours(timestamps)
+    if period_hours <= 24.0 + 1e-6:
+        return
+
+    raise ValueError(
+        "TMY requires input at daily resolution or finer "
+        f"(native timestep <= 24 h); {context} has frequency "
+        f"{frequency!r} ({label}), about {period_hours:g} h."
+    )

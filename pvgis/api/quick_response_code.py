@@ -1,3 +1,4 @@
+import calendar
 from datetime import datetime
 from enum import Enum
 
@@ -217,6 +218,57 @@ def generate_quick_response_code(
 
     data += f"PVGIS v6 ({__version__})"
 
+    return _encode_quick_response_code(data, output_type=output_type)
+
+
+def generate_quick_response_code_tmy(
+    source_years,
+    longitude: float,
+    latitude: float,
+    elevation: float | None = None,
+    weighting_scheme: str | None = None,
+    algorithm: str | None = None,
+    fingerprint: str | None = None,
+    rounding_places: int = ROUNDING_PLACES_DEFAULT,
+    output_type: QuickResponseCode = QuickResponseCode.Base64,
+) -> str | Image | None:
+    """Generate a QR code summarising a TMY selection.
+
+    Encodes location, the twelve typical months with their source years,
+    weighting scheme, Finkelstein-Schafer algorithm, optional fingerprint,
+    and PVGIS version — not the full hourly TMY series.
+    """
+    from pvgis._version import __version__
+
+    lines = [
+        "Typical Meteorological Year (TMY)",
+        f"Latitude: {round_float_values(latitude, rounding_places)}",
+        f"Longitude: {round_float_values(longitude, rounding_places)}",
+    ]
+    if elevation is not None:
+        lines.append(f"Elevation: {int(elevation)}")
+
+    lines.append("Typical months:")
+    for month in source_years.month.values:
+        year = int(source_years.sel(month=month).values)
+        lines.append(f"  {calendar.month_name[int(month)]}: {year}")
+
+    if weighting_scheme is not None:
+        lines.append(f"Weighting scheme: {weighting_scheme}")
+    if algorithm is not None:
+        lines.append(f"Algorithm: {algorithm}")
+    if fingerprint is not None:
+        lines.append(f"Fingerprint: {fingerprint}")
+    lines.append(f"PVGIS v6 ({__version__})")
+
+    return _encode_quick_response_code("\n".join(lines), output_type=output_type)
+
+
+def _encode_quick_response_code(
+    data: str,
+    output_type: QuickResponseCode = QuickResponseCode.Base64,
+) -> str | Image | None:
+    """Build a QR code from a payload string."""
     qr = qrcode.QRCode(
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_L,
@@ -233,7 +285,6 @@ def generate_quick_response_code(
         import base64
         from io import BytesIO
 
-        buffer = BytesIO()
         image = qr.make_image()
         buffer = BytesIO()
         image.save(buffer, format="PNG")
@@ -331,28 +382,4 @@ def generate_quick_response_code_optimal_surface_position(
 
     data += f"PVGIS v6 ({__version__})"
 
-    qr = qrcode.QRCode(
-        version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_L,
-        box_size=10,
-        border=4,
-    )
-    qr.add_data(data)
-    qr.make(fit=True)
-
-    if output_type == QuickResponseCode.Image:
-        return qr  # needs to .make_image()
-
-    if output_type == QuickResponseCode.Base64:
-        import base64
-        from io import BytesIO
-
-        buffer = BytesIO()
-        image = qr.make_image()
-        buffer = BytesIO()
-        image.save(buffer, format="PNG")
-        image_bytes = buffer.getvalue()
-        image_base64 = base64.b64encode(image_bytes).decode("utf-8")
-        return image_base64
-
-    return None
+    return _encode_quick_response_code(data, output_type=output_type)
