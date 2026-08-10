@@ -7,6 +7,7 @@ from pvgis.api.quick_response_code import (
     QuickResponseCode,
     generate_quick_response_code,
     generate_quick_response_code_optimal_surface_position,
+    generate_quick_response_code_tmy,
 )
 from pvgis.constants import (
     ARRAY_BACKEND_DEFAULT,
@@ -56,6 +57,39 @@ def print_quick_response_code(
             output_type=output_type,
         )
 
+    _print_encoded_quick_response_code(quick_response_code, output_type=output_type)
+
+
+def print_quick_response_code_tmy(
+    source_years,
+    longitude: float,
+    latitude: float,
+    elevation: float | None = None,
+    weighting_scheme: str | None = None,
+    algorithm: str | None = None,
+    fingerprint: str | None = None,
+    rounding_places: int = ROUNDING_PLACES_DEFAULT,
+    output_type: QuickResponseCode = QuickResponseCode.Base64,
+) -> None:
+    """Print a QR code for a TMY typical-month selection."""
+    quick_response_code = generate_quick_response_code_tmy(
+        source_years=source_years,
+        longitude=longitude,
+        latitude=latitude,
+        elevation=elevation,
+        weighting_scheme=weighting_scheme,
+        algorithm=algorithm,
+        fingerprint=fingerprint,
+        rounding_places=rounding_places,
+        output_type=output_type,
+    )
+    _print_encoded_quick_response_code(quick_response_code, output_type=output_type)
+
+
+def _print_encoded_quick_response_code(
+    quick_response_code,
+    output_type: QuickResponseCode = QuickResponseCode.Base64,
+) -> None:
     if output_type.value == QuickResponseCode.Base64:
         print(quick_response_code)
 
