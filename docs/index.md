@@ -47,7 +47,7 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
     - :material-sun-wireless-outline: Solar Radiation
     - :material-thermometer: Temperature
     - :wind_blowing_face: Wind Speed 
-    - :material-weather-partly-cloudy: Typical Meteorological Year ==_(Planned)_==
+    - :material-weather-partly-cloudy: [Typical Meteorological Year](cli/meteo/tmy.md)
     
 - :material-map:{ .lg .middle } __Coverage & Maps__
 

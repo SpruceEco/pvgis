@@ -80,7 +80,7 @@ while aiming to preserve all capabilities of the previous generation.
     |------------------------------|-----|------------------|
     | Solar irradiance time series | Yes | Yes              |
     | Meteorological time series   | Yes | Yes              |
-    | TMY                          | Yes | Work-in-progress |
+    | TMY                          | Yes | Yes              |
     | Fingerprinted results        | -   | Yes              |
     | QR-Code shareable output     | -   | Yes              |
 
