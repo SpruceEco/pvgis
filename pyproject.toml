@@ -53,6 +53,7 @@ dependencies = [
   "click==8.1.7",
   "geopandas>=0.14.0",
   "shapely>=2.0.0",
+  "timezonefinder",
 ]
 classifiers = [
   'Development Status :: 4 - Beta',
