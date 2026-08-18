@@ -442,7 +442,7 @@ def tmy(
         source_years = reference_statistics[SOURCE_YEARS_COLUMN_NAME]
         qr_fingerprint = generate_hash(
             {
-                meteorological_variable.name: (
+                meteorological_variable.value: (
                     tmy_results[meteorological_variable][TMY_COLUMN_NAME].to_dict()
                 )
                 for meteorological_variable in meteorological_variables
@@ -575,7 +575,7 @@ def tmy(
             dictionary={
                 FINGERPRINT_COLUMN_NAME: generate_hash(
                     {
-                        meteorological_variable.name: (
+                        meteorological_variable.value: (
                             tmy_results[meteorological_variable][
                                 TMY_COLUMN_NAME
                             ].to_dict()

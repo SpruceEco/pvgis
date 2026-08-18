@@ -53,29 +53,24 @@ from pvgis.cli.print.helpers import (
 )
 from pvgis.log import logger
 from pvgis.constants import (
-    DIRECT_NORMAL_IRRADIANCE_COLUMN_NAME,
     ELEVATION_COLUMN_NAME_WITH_SYMBOL,
     END_TIME_COLUMN_NAME_WITH_SYMBOL,
     FREQUENCY_COLUMN_NAME_WITH_SYMBOL,
-    GLOBAL_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
     IRRADIANCE_UNIT,
     LATITUDE_COLUMN_NAME_WITH_SYMBOL,
     LOG_LEVEL_DEFAULT,
     LONGITUDE_COLUMN_NAME_WITH_SYMBOL,
     NOT_AVAILABLE,
-    RELATIVE_HUMIDITY_COLUMN_NAME,
     SOURCE_YEARS_COLUMN_NAME,
     START_TIME_COLUMN_NAME_WITH_SYMBOL,
     SYMBOL_PERCENTAGE,
     SYMBOL_UNIT_TEMPERATURE,
     SYMBOL_UNIT_WIND_SPEED,
-    TEMPERATURE_COLUMN_NAME,
     TIME_COLUMN_NAME,
     TIMEZONE_NAME,
     TIMEZONE_UTC,
     TMY_COLUMN_NAME,
     TYPICAL_MONTHS_COLUMN_NAME,
-    WIND_SPEED_COLUMN_NAME,
 )
 
 LITERATURE_WEIGHTING_SCHEME_REFERENCES: dict[int, str] = {
@@ -115,18 +110,22 @@ def _tmy_series(statistics: dict) -> DataArray:
 def tmy_source_year_timestamps(tmy_series: DataArray) -> pd.DatetimeIndex:
     """Return the TMY time index with each row's real source ("typical") year.
 
-    The assembled TMY series lives on an arbitrary reference year, but each month
-    is drawn from a different source year. For statistics we want timestamps that
-    reflect the actual provenance (e.g. the coldest hour keeps its real year).
+    The assembled TMY time axis already uses source years by default. If a
+    caller remapped onto a synthetic reference year, rewrite each timestamp
+    with the ``source_year`` coordinate so statistics keep the real provenance
+    (e.g. the coldest hour keeps its real year).
     """
-    reference_index = pd.DatetimeIndex(tmy_series.get_index("time"))
+    time_index = pd.DatetimeIndex(tmy_series.get_index("time"))
     if "source_year" not in tmy_series.coords:
-        return reference_index
+        return time_index
 
-    source_years = tmy_series["source_year"].values
+    source_years = np.asarray(tmy_series["source_year"].values, dtype=int)
+    if np.array_equal(time_index.year.to_numpy(), source_years):
+        return time_index
+
     timestamps = [
         timestamp.replace(year=int(source_year))
-        for timestamp, source_year in zip(reference_index, source_years)
+        for timestamp, source_year in zip(time_index, source_years)
     ]
     return pd.DatetimeIndex(timestamps)
 
@@ -187,6 +186,19 @@ def _resolve_tmy_period_bounds(
     return "—", "—"
 
 
+def _assembled_tmy_frequency_timestamps(tmy: DataArray) -> pd.DatetimeIndex:
+    """Return a monotonic slice of the TMY time axis for frequency inference.
+
+    Source-year timestamps jump at month boundaries, so infer frequency from
+    the first typical month rather than the full January–December series.
+    """
+    timestamps = pd.DatetimeIndex(tmy.get_index("time"))
+    if "tmy_month" not in tmy.coords or tmy.sizes.get("time", 0) < 2:
+        return timestamps
+    months = np.asarray(tmy["tmy_month"].values)
+    return timestamps[months == months[0]]
+
+
 def _resolve_tmy_frequency_display(
     *,
     timestamps,
@@ -198,7 +210,7 @@ def _resolve_tmy_frequency_display(
         for statistics in statistics_by_variable.values():
             tmy = statistics.get(TMY_COLUMN_NAME)
             if tmy is not None and tmy.sizes.get("time", 0) >= 2:
-                frequency_timestamps = pd.DatetimeIndex(tmy.get_index("time"))
+                frequency_timestamps = _assembled_tmy_frequency_timestamps(tmy)
                 break
     if frequency_timestamps is None and timestamps is not None and len(timestamps) >= 2:
         frequency_timestamps = pd.DatetimeIndex(timestamps)
@@ -349,7 +361,7 @@ def build_tmy_method_panel(
     table.add_row("Algorithm:", f"[bold yellow]{finkelstein_schafer_method}[/bold yellow]")
     table.add_row(
         "Variables:",
-        f"[bold magenta]{', '.join(variable.value for variable in meteorological_variables)}[/bold magenta]",
+        f"[bold magenta]{', '.join(get_display_column_name(variable.value) for variable in meteorological_variables)}[/bold magenta]",
     )
     table.add_row("Weights:", f"[bold white]{weights_text}[/bold white]")
     return Panel(
@@ -690,13 +702,20 @@ def _monthly_summary_series(
     """
     time_index = pd.DatetimeIndex(tmy_series.get_index("time"))
     values = pd.Series(tmy_series.values.astype(float), index=time_index)
-
+    # Group by calendar parts so mixed source years (a non-monotonic index)
+    # still yield one value per TMY month.
     if meteorological_variable.name.startswith("MAX_"):
-        monthly = values.resample("D").max().groupby(lambda stamp: stamp.month).mean()
+        daily = values.groupby(
+            [time_index.year, time_index.month, time_index.day]
+        ).max()
+        monthly = daily.groupby(level=1).mean()
     elif meteorological_variable.name.startswith("MIN_"):
-        monthly = values.resample("D").min().groupby(lambda stamp: stamp.month).mean()
+        daily = values.groupby(
+            [time_index.year, time_index.month, time_index.day]
+        ).min()
+        monthly = daily.groupby(level=1).mean()
     else:
-        monthly = values.groupby(values.index.month).mean()
+        monthly = values.groupby(time_index.month).mean()
 
     return DataArray(
         monthly.to_numpy(),
@@ -745,7 +764,6 @@ def print_tmy_verbose(
 
     columns: dict[str, np.ndarray] = {}
     time_index: pd.DatetimeIndex | None = None
-    source_years: np.ndarray | None = None
     for meteorological_variable, statistics in statistics_by_variable.items():
         tmy = _tmy_series(statistics)
         values = tmy.values.astype(float)
@@ -754,8 +772,6 @@ def print_tmy_verbose(
         columns[_tmy_variable_display_name(meteorological_variable)] = values
         if time_index is None:
             time_index = pd.DatetimeIndex(tmy.get_index("time"))
-            if "source_year" in tmy.coords:
-                source_years = tmy["source_year"].values
 
     if time_index is None:
         return
@@ -771,22 +787,16 @@ def print_tmy_verbose(
     )
     if index:
         table.add_column("#", justify="right", style="bright_blue", no_wrap=True)
-    # Drop the (arbitrary) reference year from the time axis; the meaningful year
-    # is the source ("typical") year each month was drawn from, shown separately.
-    table.add_column("Date (MM-DD)", justify="left", no_wrap=True)
-    if source_years is not None:
-        table.add_column("Typical year", justify="right", style="green", no_wrap=True)
+    table.add_column("Time", justify="left", no_wrap=True)
     for label in columns:
         table.add_column(label, justify="right", style="cyan")
 
-    time_labels = time_index.strftime("%m-%d %H:%M")
+    time_labels = time_index.strftime("%Y-%m-%d %H:%M:%S")
     for row_index, time_label in enumerate(time_labels):
         cells: list[str] = []
         if index:
             cells.append(str(row_index))
         cells.append(time_label)
-        if source_years is not None:
-            cells.append(str(int(source_years[row_index])))
         cells.extend(str(values[row_index]) for values in columns.values())
         table.add_row(*cells)
 
@@ -798,18 +808,6 @@ def print_tmy_verbose(
     )
     console.print(panel)
 
-
-TMY_VARIABLE_COLUMN_NAMES: dict[MeteorologicalVariable, str] = {
-    MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE: TEMPERATURE_COLUMN_NAME,
-    MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY: RELATIVE_HUMIDITY_COLUMN_NAME,
-    MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: (
-        GLOBAL_HORIZONTAL_IRRADIANCE_COLUMN_NAME
-    ),
-    MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: (
-        DIRECT_NORMAL_IRRADIANCE_COLUMN_NAME
-    ),
-    MeteorologicalVariable.MEAN_WIND_SPEED: WIND_SPEED_COLUMN_NAME,
-}
 
 TMY_VARIABLE_UNITS: dict[MeteorologicalVariable, str] = {
     MeteorologicalVariable.MAX_DRY_BULB_TEMPERATURE: SYMBOL_UNIT_TEMPERATURE,
@@ -823,6 +821,9 @@ TMY_VARIABLE_UNITS: dict[MeteorologicalVariable, str] = {
     MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY: SYMBOL_PERCENTAGE,
     MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: IRRADIANCE_UNIT,
     MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: IRRADIANCE_UNIT,
+    MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE: IRRADIANCE_UNIT,
+    MeteorologicalVariable.SURFACE_THERMAL_RADIATION_DOWNWARDS: IRRADIANCE_UNIT,
+    MeteorologicalVariable.SURFACE_PRESSURE: "Pa",
 }
 
 # Matplotlib defaults to DejaVu Sans, which lacks CLI emoji/special symbols.
@@ -838,6 +839,9 @@ TMY_VARIABLE_PLOT_UNITS: dict[MeteorologicalVariable, str] = {
     MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY: "%",
     MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: IRRADIANCE_UNIT,
     MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: IRRADIANCE_UNIT,
+    MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE: IRRADIANCE_UNIT,
+    MeteorologicalVariable.SURFACE_THERMAL_RADIATION_DOWNWARDS: IRRADIANCE_UNIT,
+    MeteorologicalVariable.SURFACE_PRESSURE: "Pa",
 }
 
 MONTH_COLUMN_NAME = "month"
@@ -845,8 +849,8 @@ YEAR_COLUMN_NAME = "year"
 
 
 def _tmy_column_name(variable: MeteorologicalVariable) -> str:
-    """Return the snake_case column key for a variable (constants when available)."""
-    return TMY_VARIABLE_COLUMN_NAMES.get(variable, variable.name.lower())
+    """Return the snake_case API/component key for a meteorological variable."""
+    return variable.value
 
 
 def _tmy_variable_display_name(variable: MeteorologicalVariable) -> str:
@@ -875,9 +879,9 @@ def uniplot_tmy_series(
 ) -> None:
     """Plot each TMY series in the terminal against a yearless day-of-year axis.
 
-    A TMY has no single real calendar year (each month comes from a different
-    source year), so plotting against a datetime axis would show a misleading
-    year. Day-of-year keeps the series continuous and chronological instead.
+    Each typical month keeps its real source year on the time coordinate, so a
+    datetime x-axis would jump between years. Day-of-year keeps the series in
+    calendar order from January to December.
     """
     terminal_columns, _ = shutil.get_terminal_size()
     plot_width = int(terminal_columns * terminal_width_fraction)
@@ -929,7 +933,7 @@ def plot_tmy_year_results(
     console = Console()
 
     for meteorological_variable, statistics in statistics_by_variable.items():
-        variable_suffix = meteorological_variable.name.lower()
+        variable_suffix = meteorological_variable.value
         plot_path = _tmy_variable_plot_path(
             plot_output_dir, default_filename, variable_suffix
         )
@@ -978,7 +982,7 @@ def plot_tmy_statistic_results(
     console = Console()
 
     for meteorological_variable, variable_statistics in statistics_by_variable.items():
-        variable_suffix = meteorological_variable.name.lower()
+        variable_suffix = meteorological_variable.value
         for statistic in statistics:
             if statistic == TMYStatisticModel.tmy:
                 continue
@@ -1032,6 +1036,20 @@ def plot_tmy_statistic_results(
                     plot_path=str(plot_path),
                     title=f"Finkelstein-Schafer statistic — {variable_label}",
                     colorbar_label="Finkelstein-Schafer statistic",
+                )
+            elif statistic == TMYStatisticModel.yearly_ecdf:
+                variable_label = _tmy_variable_plot_label(meteorological_variable)
+                plot_function(
+                    statistic_data,
+                    plot_path=str(plot_path),
+                    title=f"Yearly monthly ECDFs — {variable_label}",
+                )
+            elif statistic == TMYStatisticModel.long_term_ecdf:
+                variable_label = _tmy_variable_plot_label(meteorological_variable)
+                plot_function(
+                    statistic_data,
+                    plot_path=str(plot_path),
+                    title=f"Long-term monthly ECDFs — {variable_label}",
                 )
             else:
                 plot_function(statistic_data, plot_path=str(plot_path))

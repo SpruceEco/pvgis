@@ -8,6 +8,7 @@ from pvgis.algorithms.tmy.models import (
 )
 from pvgis.algorithms.tmy.assemble import (
     assemble_typical_meteorological_year,
+    name_tmy_series,
     smooth_month_boundaries,
 )
 from pvgis.algorithms.tmy.finkelstein_schafer import calculate_daily_univariate_statistics
@@ -426,9 +427,11 @@ def _calculate_iso_tmy(
             typical_month_indices,
             reference_ranked,
             reference_year=reference_year,
+            use_source_year_calendar=True,
         )
         if smooth_boundaries:
             tmy = smooth_month_boundaries(tmy)
+        tmy = name_tmy_series(tmy, meteorological_variable.value)
 
         components_container = {
             "metadata": lambda: {},

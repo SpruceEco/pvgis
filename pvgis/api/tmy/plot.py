@@ -15,6 +15,8 @@ from pvgis.algorithms.tmy.models import (
 )
 from pvgis.core.hashing import generate_hash
 
+MONTH_LABEL_FONTSIZE = 7
+
 def plot_data_distribution(distribution, variable):
     plt.figure(figsize=(10, 6))
     plt.hist(distribution, bins=100, alpha=0.75)
@@ -27,6 +29,8 @@ def plot_data_distribution(distribution, variable):
 def plot_yearly_monthly_ecdfs(
     yearly_monthly_cdfs,
     plot_path="yearly_monthly_ecdfs.png",
+    *,
+    title: str = "",
 ):
     """Plot and save ECDFs for each month in a 3x4 grid."""
     fig, axes = plt.subplots(nrows=3, ncols=4, figsize=(20, 15))  # 3x4 grid of subplots
@@ -39,7 +43,12 @@ def plot_yearly_monthly_ecdfs(
         ax.set_xlabel("Value")
         ax.set_ylabel("ECDF")
 
-    plt.tight_layout()  # prevent overlap ?
+    if title:
+        fig.suptitle(title)
+        fig.tight_layout()
+        fig.subplots_adjust(top=0.93)
+    else:
+        plt.tight_layout()  # prevent overlap ?
     plt.savefig(plot_path)
     plt.close(fig)
 
@@ -65,13 +74,15 @@ def plot_yearly_monthly_ecdfs(
 def plot_long_term_monthly_ecdfs(
     long_term_ecdf,
     plot_path="long_term_monthly_ecdfs.png",
+    *,
+    title: str = "",
 ):
     """Plot and save ECDFs for each month."""
     fig, ax = plt.subplots(figsize=(10, 6))
     long_term_ecdf.plot(ax=ax)
-    ax.set_title('Long-term Monthly Empirical Cumulative Distribution Function')
-    ax.set_xlabel('Value')
-    ax.set_ylabel('Month')
+    ax.set_title(title or "Long-term Monthly Empirical Cumulative Distribution Function")
+    ax.set_xlabel("Value")
+    ax.set_ylabel("Month")
     fig.tight_layout()
     plt.savefig(plot_path)
     plt.close(fig)
@@ -190,7 +201,15 @@ def plot_ranked_finkelstein_schafer_statistic(
         year_index, month_index = idx
         month = ranked_finkelstein_schafer_statistic.month.values[month_index]
         month_str = pd.to_datetime(f"{int(round(float(month)))}", format='%m').strftime('%b')
-        ax.text(month_index, year_index, month_str, ha='center', va='center', color='white')
+        ax.text(
+            month_index,
+            year_index,
+            month_str,
+            ha="center",
+            va="center",
+            color="white",
+            fontsize=MONTH_LABEL_FONTSIZE,
+        )
 
     _configure_fs_heatmap_axes(ax, ranked_finkelstein_schafer_statistic)
 
@@ -215,6 +234,11 @@ def _source_year_for_month(
 ) -> int:
     year_index = int(typical_months.sel(month=month).values)
     return int(finkelstein_schafer_statistic.isel(year=year_index).year.values)
+
+
+def _tmy_month_annotation_text(month: int, source_year: int) -> str:
+    """Full month name and source year, e.g. ``January\\n2015``."""
+    return f"{calendar.month_name[int(month)]}\n{int(source_year)}"
 
 
 def _typical_month_at_source_time(
@@ -257,9 +281,9 @@ def plot_tmy(
     """
     Plot the input time series in grey with typical months highlighted in colour.
 
-    Typical months are drawn at their source calendar dates (e.g. May 2014,
-    January 2015), not on the synthetic reference-year timeline used internally
-    for the assembled TMY series.
+    Typical months are drawn at their source calendar dates on the input series
+    (e.g. May 2014, January 2015). The assembled TMY series uses those same
+    source years on its time coordinate, ordered January–December.
     """
     fig, ax = plt.subplots(figsize=(width, height))
     if isinstance(tmy_series, DataArray):
@@ -342,13 +366,12 @@ def plot_tmy(
 
         midpoint_time = tmy_month.isel(time=tmy_month.time.size // 2).time.values
         average = float(tmy_month.mean().values.item())
-        month_name = calendar.month_name[month]
         ax.annotate(
-            f"{month_name}\n{source_year}",
+            _tmy_month_annotation_text(month, source_year),
             xy=(midpoint_time, average),
             xytext=(midpoint_time, average + 1),
             ha="center",
-            fontsize=9,
+            fontsize=MONTH_LABEL_FONTSIZE,
             color="0.2",
             zorder=3,
         )

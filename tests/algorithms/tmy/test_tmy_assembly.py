@@ -6,6 +6,7 @@ from xarray import DataArray
 
 from pvgis.algorithms.tmy.assemble import (
     assemble_typical_meteorological_year,
+    name_tmy_series,
     smooth_month_boundaries,
 )
 from pvgis.algorithms.tmy.month_selection import (
@@ -119,13 +120,24 @@ def test_assemble_typical_meteorological_year_concatenates_months():
         series,
         typical_month_indices,
         ranked,
-        reference_year=2000,
     )
 
     assert tmy.sizes["time"] == 31 * 24 + 28 * 24
     assert int(tmy.tmy_month.values[0]) == 1
     assert int(tmy.tmy_month.values[-1]) == 2
-    assert tmy.time.values[0] == np.datetime64("2000-01-01T00:00:00")
+    assert tmy.time.values[0] == np.datetime64("2010-01-01T00:00:00")
+    assert tmy.time.values[-1] == np.datetime64("2011-02-28T23:00:00")
+    assert int(tmy.source_year.values[0]) == 2010
+    assert int(tmy.source_year.values[-1]) == 2011
+
+
+def test_name_tmy_series_uses_snake_case_variable_key():
+    series = DataArray([1.0, 2.0], dims=["time"], name="sis")
+    named = name_tmy_series(
+        series,
+        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE.value,
+    )
+    assert named.name == "mean_global_horizontal_irradiance"
 
 
 def test_assemble_typical_meteorological_year_preserves_half_hourly_frequency():
@@ -152,12 +164,35 @@ def test_assemble_typical_meteorological_year_preserves_half_hourly_frequency():
         series,
         typical_month_indices,
         ranked,
-        reference_year=2000,
     )
 
     assert tmy.sizes["time"] == (31 + 28) * 48
+    assert tmy.time.values[0] == np.datetime64("2010-01-01T00:00:00")
+    assert tmy.time.values[1] == np.datetime64("2010-01-01T00:30:00")
+    assert tmy.time.values[-1] == np.datetime64("2011-02-28T23:30:00")
+
+
+def test_assemble_typical_meteorological_year_can_remap_to_reference_year():
+    years = [2010, 2011]
+    series = _hourly_temperature_series(years)
+    ranked = _ranked_statistics_for_temperature(years)
+    typical_month_indices = DataArray(
+        [0, 1],
+        coords={"month": [1, 2]},
+        dims=["month"],
+    )
+
+    tmy = assemble_typical_meteorological_year(
+        series,
+        typical_month_indices,
+        ranked,
+        reference_year=2000,
+        use_source_year_calendar=False,
+    )
+
     assert tmy.time.values[0] == np.datetime64("2000-01-01T00:00:00")
-    assert tmy.time.values[1] == np.datetime64("2000-01-01T00:30:00")
+    assert int(tmy.source_year.values[0]) == 2010
+    assert int(tmy.source_year.values[-1]) == 2011
 
 
 def test_smooth_month_boundaries_reduces_discontinuity():

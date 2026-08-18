@@ -17,6 +17,7 @@ from pvgis.algorithms.tmy.weighting_scheme_model import MeteorologicalVariable
 from pvgis.api.tmy.plot import (
     _format_fs_month_labels,
     _format_fs_year_labels,
+    _tmy_month_annotation_text,
     _source_year_for_month,
     _typical_month_at_source_time,
     plot_daily_statistics,
@@ -124,6 +125,11 @@ def test_format_fs_year_labels_as_integers():
 
 def test_format_fs_month_labels_as_abbreviations():
     assert _format_fs_month_labels([1, 2, 12]) == ["Jan", "Feb", "Dec"]
+
+
+def test_tmy_month_annotation_text_uses_full_month_name():
+    assert _tmy_month_annotation_text(1, 2015) == "January\n2015"
+    assert _tmy_month_annotation_text(12, 2014) == "December\n2014"
 
 
 def test_plot_finkelstein_schafer_statistic_uses_plain_colorbar_label(tmp_path):

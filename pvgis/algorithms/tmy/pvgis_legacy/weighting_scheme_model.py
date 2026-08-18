@@ -18,7 +18,7 @@ class PvgisLegacyMeteorologicalVariable(str, Enum):
     GLOBAL_HORIZONTAL_IRRADIANCE = (
         MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE.value
     )
-    LEGACY_BEAM_COEFFICIENT = "Legacy Beam Coefficient"
+    LEGACY_BEAM_COEFFICIENT = "mean_legacy_beam_coefficient"
     DIFFUSE_HORIZONTAL_IRRADIANCE = (
         MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE.value
     )

@@ -35,37 +35,32 @@ https://www.sciencedirect.com/science/article/pii/S0960148120311009
 from enum import Enum
 from typing import Dict
 
+from pvgis.core.labels import column_display_name
+
 
 class MeteorologicalVariable(str, Enum):
-    all = "All"
-    MAX_DRY_BULB_TEMPERATURE = "Maximum Dry Bulb Temperature"
-    MIN_DRY_BULB_TEMPERATURE = "Minimum Dry Bulb Temperature"
-    MEAN_DRY_BULB_TEMPERATURE = "Mean Dry Bulb Temperature"
-    MAX_DEW_POINT_TEMPERATURE = "Maximum Dew Point Temperature"
-    MIN_DEW_POINT_TEMPERATURE = "Minimum Dew Point Temperature"
-    MEAN_DEW_POINT_TEMPERATURE = "Mean Dew Point Temperature"
-    MAX_WIND_SPEED = "Maximum Wind Velocity"
-    MEAN_WIND_SPEED = "Mean Wind Velocity"
-    MEAN_RELATIVE_HUMIDITY = "Mean Relative Humidity"
-    GLOBAL_HORIZONTAL_IRRADIANCE = "Global Horizontal Irradiance"
-    DIRECT_NORMAL_IRRADIANCE = "Direct Normal Irradiance"
-    DIFFUSE_HORIZONTAL_IRRADIANCE = "Diffuse Horizontal Irradiance"
-    SURFACE_THERMAL_RADIATION_DOWNWARDS = "Surface Thermal Radiation Downwards"
-    SURFACE_PRESSURE = "Surface Pressure"
+    all = "all"
+    MAX_DRY_BULB_TEMPERATURE = "maximum_dry_bulb_temperature"
+    MIN_DRY_BULB_TEMPERATURE = "minimum_dry_bulb_temperature"
+    MEAN_DRY_BULB_TEMPERATURE = "mean_dry_bulb_temperature"
+    MAX_DEW_POINT_TEMPERATURE = "maximum_dew_point_temperature"
+    MIN_DEW_POINT_TEMPERATURE = "minimum_dew_point_temperature"
+    MEAN_DEW_POINT_TEMPERATURE = "mean_dew_point_temperature"
+    MAX_WIND_SPEED = "maximum_wind_velocity"
+    MEAN_WIND_SPEED = "mean_wind_velocity"
+    MEAN_RELATIVE_HUMIDITY = "mean_relative_humidity"
+    GLOBAL_HORIZONTAL_IRRADIANCE = "mean_global_horizontal_irradiance"
+    DIRECT_NORMAL_IRRADIANCE = "mean_direct_normal_irradiance"
+    DIFFUSE_HORIZONTAL_IRRADIANCE = "mean_diffuse_horizontal_irradiance"
+    SURFACE_THERMAL_RADIATION_DOWNWARDS = "mean_surface_thermal_radiation_downwards"
+    SURFACE_PRESSURE = "mean_surface_pressure"
 
 
 def tmy_weighting_variable_display_name(
     meteorological_variable: MeteorologicalVariable,
 ) -> str:
     """Return the daily statistic label shown in TMY weight panels."""
-    name = meteorological_variable.value
-    if meteorological_variable.name.startswith("MAX_"):
-        return f"Daily Maximum {name.removeprefix('Maximum ')}"
-    if meteorological_variable.name.startswith("MIN_"):
-        return f"Daily Minimum {name.removeprefix('Minimum ')}"
-    if meteorological_variable.name.startswith("MEAN_"):
-        return f"Daily Mean {name.removeprefix('Mean ')}"
-    return f"Daily Mean {name}"
+    return f"Daily {column_display_name(meteorological_variable.value)}"
 
 
 class TypicalMeteorologicalMonthWeightingScheme(Enum):
@@ -391,7 +386,7 @@ def get_typical_meteorological_month_weighting_scheme(
             if meteorological_variable:
                 weight = scheme_weights.get(meteorological_variable)
                 output.append(
-                    f"{scheme_name.value}: {weight if weight is not None else f'No weight for {meteorological_variable.name}'}"
+                    f"{scheme_name.value}: {weight if weight is not None else f'No weight for {meteorological_variable.value}'}"
                 )
             else:
                 output.append(f"{scheme_name}: {scheme_weights}")
@@ -405,7 +400,7 @@ def get_typical_meteorological_month_weighting_scheme(
     if meteorological_variable:
         weight = scheme_weights.get(meteorological_variable)
         if weight is None:
-            raise ValueError(f"No weight defined for '{meteorological_variable.name}' in scheme {weighting_scheme.name}.")
+            raise ValueError(f"No weight defined for '{meteorological_variable.value}' in scheme {weighting_scheme.name}.")
         return weight
     
     return scheme_weights  # Return the full scheme if no specific variable is requested

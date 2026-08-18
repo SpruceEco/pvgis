@@ -4,10 +4,14 @@ from pandas import date_range
 from xarray import DataArray
 
 from pvgis.algorithms.tmy.models import FinkelsteinSchaferStatisticModel
+from pvgis.algorithms.tmy.pvgis_legacy.weighting_scheme_model import (
+    PvgisLegacyMeteorologicalVariable,
+)
 from pvgis.algorithms.tmy.weighting_scheme_model import (
     MeteorologicalVariable,
     tmy_weighting_variable_display_name,
 )
+from pvgis.core.labels import column_display_name
 from pvgis.api.datetime.frequency import (
     require_at_least_daily_timestamps,
     require_hourly_timestamps,
@@ -20,6 +24,49 @@ from pvgis.constants import (
     TMY_COLUMN_NAME,
     TYPICAL_MONTHS_COLUMN_NAME,
 )
+
+
+def test_tmy_meteorological_variable_keys_are_snake_case():
+    for variable in MeteorologicalVariable:
+        assert variable.value == variable.value.lower()
+        assert " " not in variable.value
+    assert MeteorologicalVariable.MEAN_WIND_SPEED.value == "mean_wind_velocity"
+    assert (
+        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE.value
+        == "mean_global_horizontal_irradiance"
+    )
+    assert (
+        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE.value
+        == "mean_direct_normal_irradiance"
+    )
+    assert (
+        MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE.value
+        == "mean_diffuse_horizontal_irradiance"
+    )
+    assert (
+        MeteorologicalVariable.SURFACE_THERMAL_RADIATION_DOWNWARDS.value
+        == "mean_surface_thermal_radiation_downwards"
+    )
+    assert MeteorologicalVariable.SURFACE_PRESSURE.value == "mean_surface_pressure"
+    for variable in PvgisLegacyMeteorologicalVariable:
+        assert variable.value == variable.value.lower()
+        assert " " not in variable.value
+    assert (
+        PvgisLegacyMeteorologicalVariable.LEGACY_BEAM_COEFFICIENT.value
+        == "mean_legacy_beam_coefficient"
+    )
+    assert (
+        column_display_name(MeteorologicalVariable.MEAN_WIND_SPEED.value)
+        == "Mean Wind Velocity"
+    )
+    assert (
+        column_display_name(MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE.value)
+        == "Mean Global Horizontal Irradiance"
+    )
+    assert (
+        column_display_name(MeteorologicalVariable.MAX_DRY_BULB_TEMPERATURE.value)
+        == "Maximum Dry Bulb Temperature"
+    )
 
 
 def test_tmy_weighting_variable_display_name_uses_daily_labels():

@@ -47,9 +47,16 @@ def assemble_typical_meteorological_year(
     reference_statistics: DataArray,
     *,
     reference_year: int | None = None,
-    use_source_year_calendar: bool = False,
+    use_source_year_calendar: bool = True,
 ) -> DataArray | Dataset:
-    """Concatenate selected calendar months into one continuous TMY series."""
+    """Concatenate selected calendar months into one TMY series.
+
+    By default the time coordinate uses each month's real source (typical)
+    year, so January 2015 can be followed by February 2014. The series is
+    ordered January–December; the datetime index is therefore not necessarily
+    monotonic. Pass ``use_source_year_calendar=False`` to remap onto a single
+    synthetic ``reference_year`` instead.
+    """
     years = reference_statistics.year.values
     month_slices = []
     source_years_per_month: list[int] = []
@@ -90,6 +97,16 @@ def assemble_typical_meteorological_year(
         source_year=("time", source_years),
         tmy_month=("time", np.repeat(typical_month_indices.month.values, [slice_.sizes["time"] for slice_ in month_slices])),
     )
+    return tmy
+
+
+def name_tmy_series(
+    tmy: DataArray | Dataset,
+    variable_key: str,
+) -> DataArray | Dataset:
+    """Set the assembled TMY series name to the snake_case variable key."""
+    if isinstance(tmy, DataArray):
+        return tmy.rename(variable_key)
     return tmy
 
 

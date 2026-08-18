@@ -13,6 +13,7 @@ from xarray import DataArray, Dataset
 
 from pvgis.algorithms.tmy.assemble import (
     assemble_typical_meteorological_year,
+    name_tmy_series,
     smooth_month_boundaries,
 )
 from pvgis.algorithms.tmy.models import FinkelsteinSchaferStatisticModel
@@ -484,6 +485,7 @@ def calculate_pvgis_legacy_tmy(
             and output_variable not in LEGACY_IRRADIANCE_OUTPUT_VARIABLES
         ):
             tmy = smooth_month_boundaries(tmy)
+        tmy = name_tmy_series(tmy, output_variable.value)
 
         components = {
             TMY_COLUMN_NAME: tmy,
