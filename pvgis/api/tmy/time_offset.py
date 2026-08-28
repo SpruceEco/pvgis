@@ -11,6 +11,8 @@ import pandas as pd
 from timezonefinder import TimezoneFinder
 from xarray import DataArray
 
+_TIMEZONE_FINDER = TimezoneFinder()
+
 from pvgis.api.series.open import read_data_array_or_set, select_coordinates
 
 DEFAULT_IRRADIANCE_TIME_OFFSET_HOURS = 0.0
@@ -27,9 +29,9 @@ def _scalar_to_hours(value) -> float:
 
 
 def resolve_irradiance_time_offset_hours(
-    irradiance_time_offset: float
-    | Path
-    | DataArray = DEFAULT_IRRADIANCE_TIME_OFFSET_HOURS,
+    irradiance_time_offset: (
+        float | Path | DataArray
+    ) = DEFAULT_IRRADIANCE_TIME_OFFSET_HOURS,
     *,
     longitude: float | None = None,
     latitude: float | None = None,
@@ -93,8 +95,7 @@ def calculate_timezone_offset_from_longitude(longitude: float) -> float:
 @lru_cache(maxsize=1024)
 def timezone_name_from_location(*, longitude: float, latitude: float) -> str | None:
     """Resolve IANA timezone name for a location, if available."""
-    resolver = TimezoneFinder()
-    return resolver.timezone_at(lat=float(latitude), lng=float(longitude))
+    return _TIMEZONE_FINDER.timezone_at(lat=float(latitude), lng=float(longitude))
 
 
 def calculate_standard_timezone_offset_from_location(

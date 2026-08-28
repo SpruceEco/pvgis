@@ -1089,32 +1089,13 @@ def write_tmy_selection_csv(
     path.write_text("\n".join(lines) + "\n")
 
 
-def write_tmy_series_csv(
+def format_tmy_series_csv(
     statistics_by_variable: dict[MeteorologicalVariable, dict],
-    path: Path,
     *,
     rounding_places: int | None,
     timezone: ZoneInfo | None = None,
-) -> None:
-    """Write the assembled TMY time series, one column per variable (CLI labels).
-
-    Parameters
-    ----------
-    statistics_by_variable : dict
-        TMY results keyed by meteorological variable.
-    path : Path
-        Destination CSV path.
-    rounding_places : int or None
-        Decimal places applied to series values.
-    timezone : ZoneInfo or None, optional
-        Display timezone for the time column. When ``None``, times are written
-        as UTC.
-
-    Returns
-    -------
-    None
-        Writes ``path`` to disk.
-    """
+) -> str:
+    """Return the assembled TMY time series as a CSV string (CLI labels)."""
     columns: dict[str, np.ndarray] = {}
     time_index: pd.DatetimeIndex | None = None
     for meteorological_variable, statistics in statistics_by_variable.items():
@@ -1128,7 +1109,7 @@ def write_tmy_series_csv(
             time_index = pd.DatetimeIndex(tmy.get_index("time"))
 
     if time_index is None:
-        return
+        return ""
 
     time_index = convert_utc_timestamps_for_display(time_index, timezone)
     time_labels = time_index.strftime("%Y-%m-%d %H:%M:%S")
@@ -1138,7 +1119,24 @@ def write_tmy_series_csv(
         row_values = ",".join(str(values[row_index]) for values in columns.values())
         lines.append(f"{time_label},{row_values}")
 
-    path.write_text("\n".join(lines) + "\n")
+    return "\n".join(lines) + "\n"
+
+
+def write_tmy_series_csv(
+    statistics_by_variable: dict[MeteorologicalVariable, dict],
+    path: Path,
+    *,
+    rounding_places: int | None,
+    timezone: ZoneInfo | None = None,
+) -> None:
+    """Write the assembled TMY time series CSV to ``path`` (CLI labels)."""
+    path.write_text(
+        format_tmy_series_csv(
+            statistics_by_variable,
+            rounding_places=rounding_places,
+            timezone=timezone,
+        )
+    )
 
 
 def build_epw_input_hourly_series(

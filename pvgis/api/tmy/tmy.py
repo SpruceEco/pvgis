@@ -11,11 +11,15 @@ from pvgis.algorithms.tmy.assemble import (
     name_tmy_series,
     smooth_month_boundaries,
 )
-from pvgis.algorithms.tmy.finkelstein_schafer import calculate_daily_univariate_statistics
+from pvgis.algorithms.tmy.finkelstein_schafer import (
+    calculate_daily_univariate_statistics,
+    calculate_weighted_finkelstein_schafer_statistics,
+)
 from pvgis.algorithms.tmy.month_selection import (
     combine_ranked_finkelstein_schafer_statistics,
     calculate_monthly_mean_wind_speed,
     normalize_weighting_scheme,
+    reject_incompletely_covered_months,
     select_typical_months,
     typical_month_source_years,
 )
@@ -35,6 +39,7 @@ from pvgis.constants import (
 )
 from pvgis.constants import (
     COMBINED_SCORE_COLUMN_NAME,
+    DAILY_STATISTICS_COLUMN_NAME,
     SOURCE_YEARS_COLUMN_NAME,
     TMY_COLUMN_NAME,
     TYPICAL_MONTHS_COLUMN_NAME,
@@ -53,9 +58,6 @@ from pvgis.algorithms.tmy.weighting_scheme_model import (
 from pvgis.algorithms.tmy.pvgis_legacy.weighting_scheme_model import (
     coerce_pvgis_legacy_weighting_scheme,
     selection_variables_for_pvgis_legacy_scheme,
-)
-from pvgis.api.tmy.finkelstein_schafer import (
-    model_weighted_finkelstein_schafer_statistics,
 )
 from pvgis.api.tmy.pvgis_legacy.conversion import (
     convert_meteorological_time_series_to_legacy,
@@ -109,6 +111,16 @@ def _select_location_series(
     return location_series
 
 
+def _time_indexes_for_coverage(
+    location_series_by_variable: Mapping[MeteorologicalVariable, DataArray | Dataset],
+) -> list[DatetimeIndex]:
+    """Time axis of every scored series. Coverage is the intersection."""
+    return [
+        DatetimeIndex(series.get_index("time"))
+        for series in location_series_by_variable.values()
+    ]
+
+
 def _wind_speed_daily_means(
     location_series: DataArray | Dataset,
     meteorological_variable: MeteorologicalVariable,
@@ -158,6 +170,7 @@ def calculate_tmy(
     ``finkelstein_schafer_method`` is ``PVGIS-legacy-sorted``; otherwise uses
     the ISO 15927-4 ECDF method.
     """
+    logger.debug(f"Calculating TMY ({finkelstein_schafer_method.value})")
     if finkelstein_schafer_method == FinkelsteinSchaferMethod.PVGIS_LEGACY_SORTED:
         legacy_scheme = coerce_pvgis_legacy_weighting_scheme(weighting_scheme)
         legacy_variables = selection_variables_for_pvgis_legacy_scheme(legacy_scheme)
@@ -252,6 +265,7 @@ def _calculate_iso_tmy(
     ranked_statistics: dict[MeteorologicalVariable, DataArray] = {}
     weighted_statistics: dict[MeteorologicalVariable, DataArray] = {}
     finkelstein_schafer_statistics_by_variable: dict[MeteorologicalVariable, dict] = {}
+    location_series_by_variable: dict[MeteorologicalVariable, DataArray | Dataset] = {}
     reference_ranked: DataArray | None = None
     yearly_monthly_wind = None
     long_term_monthly_wind = None
@@ -274,14 +288,10 @@ def _calculate_iso_tmy(
             variable=variable,
             data_variables=data_variables,
         )
-        if isinstance(variable_time_series, DataArray | Dataset):
-            require_at_least_daily_timestamps(
-                DatetimeIndex(variable_time_series.get_index("time")),
-                context=f"{meteorological_variable.value} series",
-            )
-        finkelstein_schafer_statistics = model_weighted_finkelstein_schafer_statistics(
-            time_series=variable_time_series,
-            meteorological_variable=meteorological_variable,
+        location_series = _select_location_series(
+            variable_time_series,
+            meteorological_variable,
+            variable=variable_name,
             longitude=longitude,
             latitude=latitude,
             timestamps=timestamps,
@@ -291,10 +301,17 @@ def _calculate_iso_tmy(
             neighbor_lookup=neighbor_lookup,
             tolerance=tolerance,
             in_memory=in_memory,
-            weighting_scheme=scheme,
             variable_name_as_suffix=variable_name_as_suffix,
-            variable=variable_name,
             verbose=verbose,
+        )
+        location_series_by_variable[meteorological_variable] = location_series
+        finkelstein_schafer_statistics = (
+            calculate_weighted_finkelstein_schafer_statistics(
+                location_series_data_array=location_series,
+                meteorological_variable=meteorological_variable,
+                weighting_scheme=scheme,
+                verbose=verbose,
+            )
         )
         ranked_finkelstein_schafer_statistic = finkelstein_schafer_statistics.get(
             FinkelsteinSchaferStatisticModel.ranked, NOT_AVAILABLE
@@ -313,32 +330,15 @@ def _calculate_iso_tmy(
         reference_ranked = ranked_finkelstein_schafer_statistic
 
         if meteorological_variable == MeteorologicalVariable.MEAN_WIND_SPEED:
-            location_series = _select_location_series(
-                variable_time_series,
-                meteorological_variable,
-                variable=variable_name,
-                longitude=longitude,
-                latitude=latitude,
-                timestamps=timestamps,
-                start_time=start_time,
-                end_time=end_time,
-                mask_and_scale=mask_and_scale,
-                neighbor_lookup=neighbor_lookup,
-                tolerance=tolerance,
-                in_memory=in_memory,
-                variable_name_as_suffix=variable_name_as_suffix,
-                verbose=verbose,
+            daily_wind_means = finkelstein_schafer_statistics[
+                DAILY_STATISTICS_COLUMN_NAME
+            ]["mean"]
+            yearly_monthly_wind, long_term_monthly_wind = (
+                calculate_monthly_mean_wind_speed(daily_wind_means)
             )
-            daily_wind_means = _wind_speed_daily_means(
-                location_series,
-                meteorological_variable,
-            )
-            if daily_wind_means is not None:
-                yearly_monthly_wind, long_term_monthly_wind = (
-                    calculate_monthly_mean_wind_speed(daily_wind_means)
-                )
 
     if wind_for_tiebreak and yearly_monthly_wind is None:
+        logger.debug("Loading wind speed series for ISO month tie-break")
         wind_time_series = meteorological_time_series[
             MeteorologicalVariable.MEAN_WIND_SPEED
         ]
@@ -380,6 +380,10 @@ def _calculate_iso_tmy(
         scheme,
         weighted_statistics=weighted_statistics,
     )
+    combined_score = reject_incompletely_covered_months(
+        combined_score,
+        _time_indexes_for_coverage(location_series_by_variable),
+    )
     typical_month_indices = select_typical_months(
         combined_score,
         weighting_scheme=scheme,
@@ -391,36 +395,12 @@ def _calculate_iso_tmy(
         f"Typical month source indices: {typical_month_indices.values.tolist()}"
     )
     source_years = typical_month_source_years(typical_month_indices, reference_ranked)
-    logger.info(f"Typical month source years: {source_years.values.tolist()}")
+    logger.debug(f"Typical month source years: {source_years.values.tolist()}")
 
     tmy_statistics = {}
     for meteorological_variable in meteorological_variables:
-        variable_time_series = resolve_meteorological_time_series(
-            meteorological_variable,
-            time_series=time_series,
-            meteorological_time_series=meteorological_time_series,
-        )
-        variable_name = resolve_meteorological_data_variable(
-            meteorological_variable,
-            variable=variable,
-            data_variables=data_variables,
-        )
-        location_series = _select_location_series(
-            variable_time_series,
-            meteorological_variable,
-            variable=variable_name,
-            longitude=longitude,
-            latitude=latitude,
-            timestamps=timestamps,
-            start_time=start_time,
-            end_time=end_time,
-            mask_and_scale=mask_and_scale,
-            neighbor_lookup=neighbor_lookup,
-            tolerance=tolerance,
-            in_memory=in_memory,
-            variable_name_as_suffix=variable_name_as_suffix,
-            verbose=verbose,
-        )
+        logger.debug(f"Assembling TMY series for {meteorological_variable.value}")
+        location_series = location_series_by_variable[meteorological_variable]
 
         tmy = assemble_typical_meteorological_year(
             location_series,

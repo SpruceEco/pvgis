@@ -14,7 +14,7 @@ from pvgis.api.datetime.frequency import (
     resolve_frequency_from_data,
     resolve_timestep_hours_from_timestamps,
 )
-from pvgis.log import log_function_call
+from pvgis.log import log_function_call, logger
 
 BOUNDARY_HOURS = 8
 
@@ -40,6 +40,19 @@ def _advance_timestamp(timestamp: pd.Timestamp, frequency: str) -> pd.Timestamp:
     return timestamp + to_offset(frequency)
 
 
+def _drop_leap_day(series: DataArray | Dataset) -> DataArray | Dataset:
+    """Remove 29 February so the TMY is always a 365-day year.
+
+    A typical February may come from a leap year. ISO 15927-4, PVGIS legacy,
+    and EPW all use a 28-day February.
+    """
+    timestamps = pd.DatetimeIndex(series.get_index("time"))
+    leap_day = (timestamps.month == 2) & (timestamps.day == 29)
+    if not leap_day.any():
+        return series
+    return series.isel(time=np.flatnonzero(~leap_day))
+
+
 @log_function_call
 def assemble_typical_meteorological_year(
     location_series: DataArray | Dataset,
@@ -56,7 +69,11 @@ def assemble_typical_meteorological_year(
     ordered January–December; the datetime index is therefore not necessarily
     monotonic. Pass ``use_source_year_calendar=False`` to remap onto a single
     synthetic ``reference_year`` instead.
+
+    The result is always a 365-day year: 29 February is omitted if a typical
+    February was taken from a leap year.
     """
+    logger.debug("Assembling typical meteorological year")
     years = reference_statistics.year.values
     month_slices = []
     source_years_per_month: list[int] = []
@@ -65,7 +82,9 @@ def assemble_typical_meteorological_year(
         year_index = int(typical_month_indices.sel(month=month).values)
         source_year = int(years[year_index])
         source_years_per_month.append(source_year)
-        month_slice = location_series.sel(time=f"{source_year}-{int(month):02d}")
+        month_slice = _drop_leap_day(
+            location_series.sel(time=f"{source_year}-{int(month):02d}")
+        )
         month_slices.append(month_slice)
 
     tmy = concat(month_slices, dim="time")
@@ -218,6 +237,7 @@ def smooth_month_boundaries(
     Applies linear interpolation across ``2 * boundary_hours`` samples centred
     on each month boundary, following the legacy PVGIS ``tmy_hourly`` approach.
     """
+    logger.debug("Smoothing TMY month boundaries")
     if variables is None:
         variables = _data_vars(tmy)
 
