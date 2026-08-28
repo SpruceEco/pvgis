@@ -26,10 +26,10 @@ input series (for example half-hourly or hourly).
 | Stage | Requirement |
 |-------|-------------|
 | TMY input | Daily or finer (half-hourly, hourly, …). Weekly or coarser series are rejected. |
-| TMY assembly | Native sample period of the input is preserved in the output series. |
+| TMY assembly | Native sample period of the input is preserved. The series is always a **365-day** year: 29 February is omitted if a typical February came from a leap year. |
 | Synthesised reference grid | When constants or clear-sky values are expanded without a temperature file, the time axis is built from `--start-time` / `--end-time` at `--frequency` (default `h`). |
 | NetCDF files | The file’s native timestep is used; `--frequency` does not override it. |
-| EPW export (`--epw`) | The assembled TMY must be **hourly** (8760 values per non-leap year). |
+| EPW export (`--epw`) | The assembled TMY must be **hourly** (8760 values). |
 
 Month selection always works on **daily statistics** derived from the input
 (hourly values are aggregated to daily mean, maximum, or minimum before the
@@ -189,8 +189,8 @@ Typical meteorological year plots for the ISO-15927-4 variables:
 </figure>
 
 <figure markdown="span">
-  ![Typical meteorological year — global horizontal irradiance](../../images/typical_meteorological_year_global_horizontal_irradiance.png){height=360px}
-  <figcaption>Typical Meteorological Year — global horizontal irradiance</figcaption>
+  ![Typical meteorological year — mean global horizontal irradiance](../../images/typical_meteorological_year_mean_global_horizontal_irradiance.png){height=360px}
+  <figcaption>Typical Meteorological Year — mean global horizontal irradiance</figcaption>
 </figure>
 
 Finkelstein–Schafer diagnostic plots (temperature):
