@@ -22,24 +22,37 @@ from pvgis.constants import (
 
 
 def _daily_hourly_series(years: list[int], january_values: dict[int, list[float]]) -> DataArray:
+    """Build an hourly series whose calendar-day means match ``january_values``.
+
+    Legacy FS uses sequential 24-hour blocks, so each calendar day is 24 identical
+    hourly samples. Remaining January days are filled with a large sentinel so the
+    C 31-day month layout stays valid without NaNs.
+    """
+    january_fill = 100.0
     timestamps: list[pd.Timestamp] = []
     values: list[float] = []
     for year in years:
-        for day, value in enumerate(january_values[year], start=1):
-            hour = pd.Timestamp(year=year, month=1, day=day, hour=12)
-            timestamps.append(hour)
-            values.append(value)
-        for day in range(len(january_values[year]) + 1, 32):
-            hour = pd.Timestamp(year=year, month=1, day=day, hour=12)
-            timestamps.append(hour)
-            values.append(np.nan)
+        for day in range(1, 32):
+            day_value = (
+                january_values[year][day - 1]
+                if day <= len(january_values[year])
+                else january_fill
+            )
+            for hour in range(24):
+                timestamps.append(pd.Timestamp(year=year, month=1, day=day, hour=hour))
+                values.append(day_value)
         for month in range(2, 13):
             days_in_month = 30 if month in {4, 6, 9, 11} else 31
             if month == 2:
-                days_in_month = 29 if pd.Timestamp(year=year, month=2, day=1).is_leap_year else 28
+                days_in_month = (
+                    29 if pd.Timestamp(year=year, month=2, day=1).is_leap_year else 28
+                )
             for day in range(1, days_in_month + 1):
-                timestamps.append(pd.Timestamp(year=year, month=month, day=day, hour=12))
-                values.append(float(month))
+                for hour in range(24):
+                    timestamps.append(
+                        pd.Timestamp(year=year, month=month, day=day, hour=hour)
+                    )
+                    values.append(float(month))
 
     return DataArray(
         values,
@@ -59,11 +72,15 @@ def test_calculate_pvgis_finkelstein_schafer_statistics_matches_legacy_formula()
 
     fs, _ = calculate_pvgis_finkelstein_schafer_statistics(series)
 
-    pooled_sorted = np.sort([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
-    year_2010_sorted = np.sort([1.0, 2.0, 3.0])
-    year_2011_sorted = np.sort([4.0, 5.0, 6.0])
-    expected_2010 = float(np.abs(pooled_sorted[[0, 2, 4]] - year_2010_sorted).sum())
-    expected_2011 = float(np.abs(pooled_sorted[[0, 2, 4]] - year_2011_sorted).sum())
+    january_fill = 100.0
+    january_2010 = np.array(january_values[2010] + [january_fill] * 28)
+    january_2011 = np.array(january_values[2011] + [january_fill] * 28)
+    pooled_sorted = np.sort(np.concatenate([january_2010, january_2011]))
+    year_2010_sorted = np.sort(january_2010)
+    year_2011_sorted = np.sort(january_2011)
+    reference = pooled_sorted[2 * np.arange(31)]
+    expected_2010 = float(np.abs(reference - year_2010_sorted).sum())
+    expected_2011 = float(np.abs(reference - year_2011_sorted).sum())
 
     assert fs.sel(year=2010, month=1).values == expected_2010
     assert fs.sel(year=2011, month=1).values == expected_2011

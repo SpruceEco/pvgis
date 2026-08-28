@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 from xarray import DataArray
 
 from pvgis.algorithms.tmy.assemble import (
@@ -11,6 +12,7 @@ from pvgis.algorithms.tmy.assemble import (
 )
 from pvgis.algorithms.tmy.month_selection import (
     combine_ranked_finkelstein_schafer_statistics,
+    reject_incompletely_covered_months,
     select_typical_months,
     typical_month_source_years,
 )
@@ -170,6 +172,174 @@ def test_assemble_typical_meteorological_year_preserves_half_hourly_frequency():
     assert tmy.time.values[0] == np.datetime64("2010-01-01T00:00:00")
     assert tmy.time.values[1] == np.datetime64("2010-01-01T00:30:00")
     assert tmy.time.values[-1] == np.datetime64("2011-02-28T23:30:00")
+
+
+def test_reject_incompletely_covered_months_excludes_truncated_month():
+    # December 2011 stops a day early, so it must not be selectable even
+    # though an absent or short month otherwise scores best.
+    timestamps = pd.date_range("2010-01-01", "2011-12-30 23:00", freq="h")
+    combined = DataArray(
+        [[5.0, 5.0], [5.0, 0.0]],
+        coords={"year": [2010, 2011], "month": [1, 12]},
+        dims=["year", "month"],
+    )
+
+    usable = reject_incompletely_covered_months(combined, timestamps)
+
+    assert usable.sel(year=2011, month=12).values == np.inf
+    assert usable.sel(year=2010, month=12).values == 5.0
+    assert int(usable.argmin(dim="year").sel(month=12).values) == 0
+
+
+def test_reject_incompletely_covered_months_raises_when_month_never_complete():
+    timestamps = pd.date_range("2010-01-01", "2010-11-30 23:00", freq="h")
+    combined = DataArray(
+        [[5.0, 0.0]],
+        coords={"year": [2010], "month": [1, 12]},
+        dims=["year", "month"],
+    )
+
+    with pytest.raises(ValueError, match="complete calendar month"):
+        reject_incompletely_covered_months(combined, timestamps)
+
+
+def test_reject_incompletely_covered_months_keeps_leap_february_without_leap_day():
+    # 2012 is a leap year; many climate products omit 29 February. That must
+    # not make February 2012 unselectable, even when it scores best.
+    timestamps = pd.date_range("2011-01-01", "2012-12-31 23:00", freq="h")
+    timestamps = timestamps[~((timestamps.month == 2) & (timestamps.day == 29))]
+    combined = DataArray(
+        [[5.0, 5.0], [5.0, 0.0]],
+        coords={"year": [2011, 2012], "month": [1, 2]},
+        dims=["year", "month"],
+    )
+
+    usable = reject_incompletely_covered_months(combined, timestamps)
+
+    assert usable.sel(year=2012, month=2).values == 0.0
+    assert usable.sel(year=2011, month=2).values == 5.0
+    assert int(usable.argmin(dim="year").sel(month=2).values) == 1
+
+
+def test_reject_incompletely_covered_months_keeps_full_leap_february():
+    timestamps = pd.date_range("2012-01-01", "2012-12-31 23:00", freq="h")
+    combined = DataArray(
+        [[5.0, 1.0]],
+        coords={"year": [2012], "month": [1, 2]},
+        dims=["year", "month"],
+    )
+
+    usable = reject_incompletely_covered_months(combined, timestamps)
+
+    assert usable.sel(year=2012, month=2).values == 1.0
+
+
+def test_reject_incompletely_covered_months_excludes_truncated_leap_february():
+    # 27 days is incomplete even though the leap day itself is optional.
+    timestamps = pd.date_range("2011-01-01", "2012-02-27 23:00", freq="h")
+    combined = DataArray(
+        [[5.0, 5.0], [5.0, 0.0]],
+        coords={"year": [2011, 2012], "month": [1, 2]},
+        dims=["year", "month"],
+    )
+
+    usable = reject_incompletely_covered_months(combined, timestamps)
+
+    assert usable.sel(year=2012, month=2).values == np.inf
+    assert usable.sel(year=2011, month=2).values == 5.0
+    assert int(usable.argmin(dim="year").sel(month=2).values) == 0
+
+
+def test_reject_incompletely_covered_months_intersects_series_coverage():
+    # Irradiance is complete through 2011; temperature stops a day early in
+    # December 2011. The shared source year cannot be 2011.
+    temperature = pd.date_range("2010-01-01", "2011-12-30 23:00", freq="h")
+    irradiance = pd.date_range("2010-01-01", "2011-12-31 23:00", freq="h")
+    combined = DataArray(
+        [[5.0, 5.0], [5.0, 0.0]],
+        coords={"year": [2010, 2011], "month": [1, 12]},
+        dims=["year", "month"],
+    )
+
+    usable = reject_incompletely_covered_months(
+        combined, [temperature, irradiance]
+    )
+
+    assert usable.sel(year=2011, month=12).values == np.inf
+    assert usable.sel(year=2010, month=12).values == 5.0
+    assert int(usable.argmin(dim="year").sel(month=12).values) == 0
+
+
+def test_reject_incompletely_covered_months_requires_a_shared_complete_year():
+    # Temperature has a complete December only in 2010; irradiance only in 2011.
+    temperature = pd.date_range("2010-01-01", "2011-12-30 23:00", freq="h")
+    irradiance = pd.DatetimeIndex(
+        np.concatenate(
+            [
+                pd.date_range("2010-01-01", "2010-12-30 23:00", freq="h"),
+                pd.date_range("2011-01-01", "2011-12-31 23:00", freq="h"),
+            ]
+        )
+    )
+    combined = DataArray(
+        [[5.0, 5.0], [5.0, 0.0]],
+        coords={"year": [2010, 2011], "month": [1, 12]},
+        dims=["year", "month"],
+    )
+
+    with pytest.raises(ValueError, match="complete calendar month"):
+        reject_incompletely_covered_months(combined, [temperature, irradiance])
+
+
+def test_assemble_typical_meteorological_year_drops_leap_day():
+    years = [2011, 2012]
+    series = _hourly_temperature_series(years)
+    ranked = _ranked_statistics_for_temperature(years)
+    typical_month_indices = DataArray(
+        [1, 1],
+        coords={"month": [1, 2]},
+        dims=["month"],
+    )
+
+    tmy = assemble_typical_meteorological_year(
+        series,
+        typical_month_indices,
+        ranked,
+    )
+    times = pd.DatetimeIndex(tmy.get_index("time"))
+
+    assert tmy.sizes["time"] == (31 + 28) * 24
+    assert not ((times.month == 2) & (times.day == 29)).any()
+    assert times[-1] == pd.Timestamp("2012-02-28 23:00")
+
+
+def test_assemble_typical_meteorological_year_skips_leap_day_when_remapping():
+    # 29 February from 2012 must not spill into March when laid onto a
+    # non-leap reference year.
+    years = [2011, 2012]
+    series = _hourly_temperature_series(years)
+    ranked = _ranked_statistics_for_temperature(years)
+    typical_month_indices = DataArray(
+        [1, 1],
+        coords={"month": [1, 2]},
+        dims=["month"],
+    )
+
+    tmy = assemble_typical_meteorological_year(
+        series,
+        typical_month_indices,
+        ranked,
+        reference_year=2011,
+        use_source_year_calendar=False,
+    )
+    times = pd.DatetimeIndex(tmy.get_index("time"))
+
+    assert tmy.sizes["time"] == (31 + 28) * 24
+    assert not ((times.month == 2) & (times.day == 29)).any()
+    assert not (times.month == 3).any()
+    assert times[0] == pd.Timestamp("2011-01-01")
+    assert times[-1] == pd.Timestamp("2011-02-28 23:00")
+    assert int(tmy.source_year.values[-1]) == 2012
 
 
 def test_assemble_typical_meteorological_year_can_remap_to_reference_year():
