@@ -90,8 +90,7 @@ def _print_encoded_quick_response_code(
     quick_response_code,
     output_type: QuickResponseCode = QuickResponseCode.Base64,
 ) -> None:
-    if output_type.value == QuickResponseCode.Base64:
+    if output_type == QuickResponseCode.Base64:
         print(quick_response_code)
-
-    if output_type.value == QuickResponseCode.Image:
+    elif output_type == QuickResponseCode.Image:
         quick_response_code.print_ascii()
