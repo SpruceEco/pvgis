@@ -1,6 +1,6 @@
 from collections.abc import Iterable, Mapping
 
-from pvgis.core.labels import column_display_name
+from pvgis.core.labels import column_display_name, parse_individual_surface_series_key
 from pvgis.constants import (
     ANGLE_UNITS_COLUMN_NAME,
     COLUMN_NAME_TO_COLUMN_NAME_WITH_SYMBOL_MAP,
@@ -29,6 +29,7 @@ COMPACT_TABLE_COLUMN_THRESHOLD = 12
 _COMPACT_LABEL_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     ("Rear Side ", "Rear "),
     ("Photovoltaic ", "PV "),
+    ("Surface ", "S"),
     (" without ", " w/o "),
     ("Standard Deviation ", "Std "),
     ("Percentage", "%"),
@@ -253,6 +254,9 @@ def get_symbolized_column_name(column_name: str) -> str:
 
 def get_column_symbols(column_name: str) -> str:
     """Return the symbols associated with a column name."""
+    parsed_surface_series = parse_individual_surface_series_key(column_name)
+    if parsed_surface_series is not None:
+        return get_column_symbols(parsed_surface_series[1])
     if column_name in COLUMN_NAME_TO_SYMBOL_MAP:
         return COLUMN_NAME_TO_SYMBOL_MAP[column_name]
     plain_name = _COLUMN_NAME_WITH_SYMBOL_TO_COLUMN_NAME_MAP.get(column_name)
