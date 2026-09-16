@@ -23,7 +23,7 @@ from pvgis import (
 from pvgis.api.irradiance.diffuse.horizontal_from_sarah import (
     read_horizontal_irradiance_components_from_sarah,
 )
-from pvgis.api.statistics.energy import effective_irradiance_to_energy_wh_per_timestep
+from pvgis.api.statistics.energy import flux_irradiation_increment_wh_per_m2
 from pvgis.api.irradiance.models import (
     MethodForInexactMatches,
     ModuleTemperatureAlgorithm,
@@ -520,12 +520,15 @@ def photovoltaic_power_output_series(
         from pvgis.cli.print.series import print_series_statistics
 
         print_series_statistics(
-            data_array=photovoltaic_power_output_series.value,
+            data_array=photovoltaic_power_output_series.components[
+                PHOTOVOLTAIC_POWER_COLUMN_NAME
+            ],
             data_units=POWER_UNIT,
-            energy_array=effective_irradiance_to_energy_wh_per_timestep(
-                photovoltaic_power_output_series.value,
+            energy_array=flux_irradiation_increment_wh_per_m2(
+                photovoltaic_power_output_series.components[
+                    PHOTOVOLTAIC_POWER_COLUMN_NAME
+                ],
                 timestamps,
-                peak_power,
                 photovoltaic_power_output_series.components,
             ),
             energy_units=ENERGY_UNIT,
@@ -882,6 +885,7 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
             surface_tilt=True,
             timestamps=timestamps,
             rounding_places=rounding_places,
+            output_type=quick_response_code,
         )
         return
 
@@ -913,22 +917,20 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
         )
         for component in photovoltaic_power_output_series.components:
             if is_individual_surface_component(component):
-                surface_peak_power = photovoltaic_power_output_series.components[
-                    component
-                ][PEAK_POWER_COLUMN_NAME]
                 surface_power = photovoltaic_power_output_series.components[component][
                     PHOTOVOLTAIC_POWER_COLUMN_NAME
                 ]
                 sum_of_photovoltaic_power_output_series += (
-                    effective_irradiance_to_energy_wh_per_timestep(
+                    flux_irradiation_increment_wh_per_m2(
                         surface_power,
                         timestamps,
-                        surface_peak_power,
                         photovoltaic_power_output_series.components,
                     )
                 )
         print_series_statistics(
-            data_array=photovoltaic_power_output_series.value,
+            data_array=photovoltaic_power_output_series.components[
+                PHOTOVOLTAIC_POWER_COLUMN_NAME
+            ],
             data_units=POWER_UNIT,
             energy_array=sum_of_photovoltaic_power_output_series,
             energy_units=ENERGY_UNIT,

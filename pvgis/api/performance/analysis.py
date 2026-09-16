@@ -8,7 +8,7 @@ from pvgis.core.arrays import create_array
 from pvgis.api.performance.helpers import kilofy_unit
 from pvgis.api.statistics.energy import (
     count_aggregation_periods,
-    integrate_effective_irradiance_to_energy_wh,
+    integrate_flux_to_irradiation_wh_per_m2,
 )
 from pvgis.api.statistics.polars import (
     calculate_mean_of_series_per_time_unit,
@@ -355,10 +355,9 @@ def analyse_photovoltaic_performance(
                 dictionary=dictionary,
             )
         )
-        photovoltaic_energy = integrate_effective_irradiance_to_energy_wh(
+        photovoltaic_energy = integrate_flux_to_irradiation_wh_per_m2(
             photovoltaic_power_series,
             timestamps,
-            peak_power,
             dictionary,
         )
         n_periods = count_aggregation_periods(timestamps, frequency)
@@ -383,10 +382,9 @@ def analyse_photovoltaic_performance(
                     dictionary=dictionary,
                 )
             )
-            photovoltaic_energy += integrate_effective_irradiance_to_energy_wh(
+            photovoltaic_energy += integrate_flux_to_irradiation_wh_per_m2(
                 photovoltaic_power_series,
                 timestamps,
-                peak_power_value,
                 dictionary,
             )
         photovoltaic_energy_mean = photovoltaic_energy / n_periods
