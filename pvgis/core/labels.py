@@ -17,8 +17,11 @@ from __future__ import annotations
 import re
 
 # Particles kept lowercase when they are not the first word of a label.
-_DISPLAY_NAME_PARTICLES = frozenset({"for", "of", "and", "per", "to", "in", "on", "at"})
+_DISPLAY_NAME_PARTICLES = frozenset(
+    {"for", "of", "and", "per", "to", "in", "on", "at", "without"}
+)
 _INDIVIDUAL_SURFACE_COMPONENT_KEY = re.compile(r"^surface_\d+$")
+_INDIVIDUAL_SURFACE_SERIES_KEY = re.compile(r"^surface_(\d+)_(.+)$")
 
 # Labels that cannot be inferred from snake_case (abbreviations, symbols, etc.).
 COLUMN_DISPLAY_NAME_OVERRIDES: dict[str, str] = {
@@ -53,9 +56,11 @@ COLUMN_DISPLAY_NAME_OVERRIDES: dict[str, str] = {
     "title": "Title",
     "total_spectral_effect": "Total Spectral effect",
     "unit_for_energy": "Unit for Energy",
+    "unit_for_power": "Unit for Power",
     "unit_for_global": "Unit for Global",
     "unit_for_mean_effect": "Unit for Mean Effect",
     "unit_for_mean_energy": "Unit for Mean Energy",
+    "unit_for_mean_power": "Unit for Mean Power",
     "unit_for_mean_global": "Unit for Global",
     "unit_for_mean_spectral_effect": "Unit for Mean Spectral effect",
     "unit_for_rear_mean_power": "Unit for Rear Mean Power",
@@ -68,12 +73,25 @@ COLUMN_DISPLAY_NAME_OVERRIDES: dict[str, str] = {
 _STATISTIC_DISPLAY_NAME_OVERRIDES: dict[str, str] = {}
 
 
+def parse_individual_surface_series_key(key: str) -> tuple[int, str] | None:
+    """Split ``surface_{n}_{quantity}`` into the surface index and quantity."""
+    match = _INDIVIDUAL_SURFACE_SERIES_KEY.match(key)
+    if match is None:
+        return None
+    return int(match.group(1)), match.group(2)
+
+
 def column_display_name(key: str) -> str:
     """Convert a snake_case API/component key to a human-readable title."""
     if key in COLUMN_DISPLAY_NAME_OVERRIDES:
         return COLUMN_DISPLAY_NAME_OVERRIDES[key]
     if key in _STATISTIC_DISPLAY_NAME_OVERRIDES:
         return _STATISTIC_DISPLAY_NAME_OVERRIDES[key]
+
+    parsed_surface_series = parse_individual_surface_series_key(key)
+    if parsed_surface_series is not None:
+        index, quantity = parsed_surface_series
+        return f"Surface {index} {column_display_name(quantity)}"
 
     words = key.split("_")
     parts: list[str] = []
