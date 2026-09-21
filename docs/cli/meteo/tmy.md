@@ -234,11 +234,19 @@ pvgis meteo tmy 8.6 45.8 \
 
 ??? note "tmy.csv"
 
-    {{ read_csv('docs/data/tmy.csv') }}
+    ```python exec="true"
+    from pandas import read_csv
+
+    print(read_csv("docs/data/tmy.csv").to_markdown(index=False))
+    ```
 
 ??? note "tmy.series.csv (first 24 hours)"
 
-    {{ read_csv('docs/data/tmy.series.csv', nrows=24) }}
+    ```python exec="true"
+    from pandas import read_csv
+
+    print(read_csv("docs/data/tmy.series.csv", nrows=24).to_markdown(index=False))
+    ```
 
 ### EPW
 
@@ -286,9 +294,11 @@ pvgis meteo tmy 8.6 45.8 \
     --epw tmy.epw
 ```
 
-??? note "tmy.epw"
+??? note "tmy.epw (header and first day)"
 
-    --8<-- "docs/data/tmy_epw_sample.epw"
+    ```bash exec="true" result="text"
+    head -n 32 tmy.epw
+    ```
 
 `--irradiance-time-offset` accepts a float in hours (default `0`) or a NetCDF
 path sampled at the requested location (for example SARAH-3 auxiliary time
