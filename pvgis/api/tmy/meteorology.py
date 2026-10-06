@@ -7,6 +7,7 @@ from pvgis.constants import (
     SEA_LEVEL_PRESSURE_PA,
     STEFAN_BOLTZMANN_CONSTANT,
 )
+from pvgis.log import logger
 
 
 def calculate_dew_point_temperature_from_relative_humidity(
@@ -55,12 +56,19 @@ def calculate_relative_humidity_from_dew_point_temperature(
     ndarray
         Relative humidity in percent, clipped to the closed interval ``[0, 100]``.
     """
+    logger.debug(
+        "Calculating relative humidity from dry-bulb and dew-point temperatures..."
+    )
     temperature_k = np.asarray(dry_bulb_temperature, dtype=float) + 273.15
     dew_point_k = np.asarray(dew_point_temperature, dtype=float) + 273.15
+
     relative_humidity = 100.0 * np.exp(
         LATENT_HEAT_OVER_GAS_CONSTANT_K * ((1.0 / temperature_k) - (1.0 / dew_point_k))
     )
-    return np.clip(relative_humidity, 0.0, 100.0)
+    relative_humidity = np.where(relative_humidity < 100, relative_humidity, 100)
+    relative_humidity = np.where(relative_humidity > 0, relative_humidity, 0)
+
+    return relative_humidity
 
 
 def calculate_pressure_correction_for_elevation(elevation_m: float) -> float:
