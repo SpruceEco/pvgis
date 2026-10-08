@@ -150,7 +150,7 @@ WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS: dict[
     str, TypicalMeteorologicalMonthWeightingScheme
 ] = {
     "Marion1995Wilcox2008": TypicalMeteorologicalMonthWeightingScheme.REF_16_17,
-    "ASHRAEIWEC2001": TypicalMeteorologicalMonthWeightingScheme.REF_18,
+    "AshraeIwec2001": TypicalMeteorologicalMonthWeightingScheme.REF_18,
     "Lund1995Pissimanis1988": TypicalMeteorologicalMonthWeightingScheme.REF_24_32,
     "Petrakis1996": TypicalMeteorologicalMonthWeightingScheme.REF_33,
     "AlAzri2016": TypicalMeteorologicalMonthWeightingScheme.REF_34,
@@ -164,7 +164,7 @@ WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS: dict[
     "Yang2011Yang2007": TypicalMeteorologicalMonthWeightingScheme.REF_44_45,
     "Meyer2009": TypicalMeteorologicalMonthWeightingScheme.REF_46,
     "Xu2012": TypicalMeteorologicalMonthWeightingScheme.REF_47,
-    "CMA2005": TypicalMeteorologicalMonthWeightingScheme.REF_48,
+    "Cma2005": TypicalMeteorologicalMonthWeightingScheme.REF_48,
     "Petrakis1998": TypicalMeteorologicalMonthWeightingScheme.REF_49,
     "Pusat2015": TypicalMeteorologicalMonthWeightingScheme.REF_50,
 }
