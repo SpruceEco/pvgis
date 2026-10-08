@@ -76,8 +76,6 @@ from pvgis.constants import (
 )
 
 LITERATURE_WEIGHTING_SCHEME_REFERENCES: dict[int, str] = {
-    16: "Marion & Urban (1995), NREL.",
-    17: "Wilcox & Marion (2008), NREL.",
     18: "ASHRAE (2001).",
     24: "Lund (1995).",
     32: "Pissimanis et al. (1988), Solar Energy.",

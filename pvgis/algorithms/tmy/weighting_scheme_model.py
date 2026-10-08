@@ -99,7 +99,6 @@ class TypicalMeteorologicalMonthWeightingScheme(Enum):
     REF_24_32 = "[24,32]"
     REF_18 = "[18]"
     REF_33 = "[33]"
-    REF_16_17 = "[16,17]"
     REF_34 = "[34]"
     REF_35 = "[35]"
     REF_36 = "[36]"
@@ -149,7 +148,6 @@ def _normalize_weighting_scheme_key(value: str) -> str:
 WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS: dict[
     str, TypicalMeteorologicalMonthWeightingScheme
 ] = {
-    "Marion1995Wilcox2008": TypicalMeteorologicalMonthWeightingScheme.REF_16_17,
     "AshraeIwec2001": TypicalMeteorologicalMonthWeightingScheme.REF_18,
     "Lund1995Pissimanis1988": TypicalMeteorologicalMonthWeightingScheme.REF_24_32,
     "Petrakis1996": TypicalMeteorologicalMonthWeightingScheme.REF_33,
@@ -310,18 +308,6 @@ WEIGHTING_SCHEMES: Dict[
         MeteorologicalVariable.MEAN_WIND_SPEED: 1 / 24,
         MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: 12 / 24,
         MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: 5 / 20,
-    },
-    TypicalMeteorologicalMonthWeightingScheme.REF_16_17: {
-        MeteorologicalVariable.MAX_DRY_BULB_TEMPERATURE: 1 / 20,
-        MeteorologicalVariable.MIN_DRY_BULB_TEMPERATURE: 1 / 20,
-        MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE: 2 / 20,
-        MeteorologicalVariable.MAX_DEW_POINT_TEMPERATURE: 1 / 20,
-        MeteorologicalVariable.MIN_DEW_POINT_TEMPERATURE: 1 / 20,
-        MeteorologicalVariable.MEAN_DEW_POINT_TEMPERATURE: 2 / 20,
-        MeteorologicalVariable.MAX_WIND_SPEED: 1 / 20,
-        MeteorologicalVariable.MEAN_WIND_SPEED: 1 / 20,
-        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: 5 / 20,
-        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: 8 / 32,
     },
     TypicalMeteorologicalMonthWeightingScheme.REF_34: {
         MeteorologicalVariable.MAX_DRY_BULB_TEMPERATURE: 1 / 10,
