@@ -18,13 +18,32 @@ Variables weight for the FS statistics under each methodology
 
 iso_15927_4 = "ISO 15927-4_2005"
 sandia = "Sandia Method"
-nsrdb = "NSRDB TMY"
+nsrdb_tmy = "NSRDB TMY"
 
 Literature-based schemes labeled ``[n]`` (for example ``[24,32]``, ``[18]``)
 follow the reference numbering in Sun et al. (2020), Table 1.
 
 References
 ----------
+International Organization for Standardization. (2005). ISO 15927-4:2005.
+Hygrothermal performance of buildings — Calculation and presentation of
+climatic data — Part 4: Hourly data for assessing the annual energy use
+for heating and cooling. https://www.iso.org/standard/41371.html
+
+Hall, I. J., Prairie, R. R., Anderson, H. E., & Boes, E. C. (1978).
+Generation of Typical Meteorological Years for 26 SOLMET Stations.
+SAND78-1601. Albuquerque, NM: Sandia National Laboratories.
+
+Marion, W., & Urban, K. (1995). User's Manual for TMY2s (Typical
+Meteorological Years). NREL/SP-463-7668. Golden, CO: National Renewable
+Energy Laboratory.
+
+Wilcox, S., & Marion, W. (2008). Users Manual for TMY3 Data Sets.
+Technical Report NREL/TP-581-43156, Revised May 2008. Golden, CO:
+National Renewable Energy Laboratory. https://doi.org/10.2172/928611
+Table 2-1 labels one weight column "NSRDB TMY". The scheme name is
+``NSRDB-TMY``. Those weights are used for both the TMY2 and TMY3 data sets.
+
 Sun, J., Li, Z., Xiao, F., & Xiao, J. (2020). Generation of typical
 meteorological year for integrated climate based daylight modeling and
 building energy simulation. Renewable Energy, 160, 721-729.
@@ -67,13 +86,16 @@ class TypicalMeteorologicalMonthWeightingScheme(Enum):
     """TMY month-selection weighting schemes.
 
     ``REF_*`` members use citation numbers from Sun et al. (2020); see the
-    module docstring for the full reference.
+    module docstring for the full reference. ``ISO_15927_4``, ``SANDIA``, and
+    ``NSRDB`` cite the sources in ``WEIGHTING_SCHEME_REFERENCES``.
+    ``NSRDB`` is Wilcox and Marion's Table 2-1 column ``NSRDB TMY``, the
+    weights used for both TMY2 and TMY3.
     """
 
     all = "All"
-    ISO_15927_4 = "ISO-15927-4"
+    ISO_15927_4 = "ISO-TMY"
     SANDIA = "Sandia"
-    NSRDB = "NSRDB"
+    NSRDB = "NSRDB-TMY"
     REF_24_32 = "[24,32]"
     REF_18 = "[18]"
     REF_33 = "[33]"
@@ -94,12 +116,39 @@ class TypicalMeteorologicalMonthWeightingScheme(Enum):
     REF_50 = "[50]"
 
 
+WEIGHTING_SCHEME_REFERENCES: dict[TypicalMeteorologicalMonthWeightingScheme, str] = {
+    TypicalMeteorologicalMonthWeightingScheme.ISO_15927_4: (
+        "International Organization for Standardization. (2005). "
+        "ISO 15927-4:2005. Hygrothermal performance of buildings — "
+        "Calculation and presentation of climatic data — Part 4: Hourly data "
+        "for assessing the annual energy use for heating and cooling. "
+        "https://www.iso.org/standard/41371.html"
+    ),
+    TypicalMeteorologicalMonthWeightingScheme.SANDIA: (
+        "Hall, I. J., Prairie, R. R., Anderson, H. E., & Boes, E. C. (1978). "
+        "Generation of Typical Meteorological Years for 26 SOLMET Stations. "
+        "SAND78-1601. Albuquerque, NM: Sandia National Laboratories."
+    ),
+    TypicalMeteorologicalMonthWeightingScheme.NSRDB: (
+        "NSRDB TMY weights (Wilcox & Marion 2008, Table 2-1), used for both "
+        "TMY2 and TMY3. "
+        "Marion, W., & Urban, K. (1995). User's Manual for TMY2s "
+        "(Typical Meteorological Years). NREL/SP-463-7668. "
+        "Wilcox, S., & Marion, W. (2008). Users Manual for TMY3 Data Sets. "
+        "Technical Report NREL/TP-581-43156, Revised May 2008. "
+        "https://doi.org/10.2172/928611"
+    ),
+}
+
+
 def _normalize_weighting_scheme_key(value: str) -> str:
     """Normalize weighting-scheme identifiers for robust alias matching."""
     return "".join(ch for ch in str(value).lower() if ch.isalnum())
 
 
-WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS: dict[str, TypicalMeteorologicalMonthWeightingScheme] = {
+WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS: dict[
+    str, TypicalMeteorologicalMonthWeightingScheme
+] = {
     "Marion1995Wilcox2008": TypicalMeteorologicalMonthWeightingScheme.REF_16_17,
     "ASHRAEIWEC2001": TypicalMeteorologicalMonthWeightingScheme.REF_18,
     "Lund1995Pissimanis1988": TypicalMeteorologicalMonthWeightingScheme.REF_24_32,
@@ -120,9 +169,20 @@ WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS: dict[str, TypicalMeteorologicalMonthWei
     "Pusat2015": TypicalMeteorologicalMonthWeightingScheme.REF_50,
 }
 
-WEIGHTING_SCHEME_REFERENCE_ALIASES: dict[str, TypicalMeteorologicalMonthWeightingScheme] = {
+WEIGHTING_SCHEME_REFERENCE_ALIASES: dict[
+    str, TypicalMeteorologicalMonthWeightingScheme
+] = {
     _normalize_weighting_scheme_key(alias): scheme
     for alias, scheme in WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS.items()
+}
+
+
+WEIGHTING_SCHEME_NAME_ALIASES: dict[str, TypicalMeteorologicalMonthWeightingScheme] = {
+    _normalize_weighting_scheme_key(alias): scheme
+    for alias, scheme in {
+        "TMY2": TypicalMeteorologicalMonthWeightingScheme.NSRDB,
+        "TMY3": TypicalMeteorologicalMonthWeightingScheme.NSRDB,
+    }.items()
 }
 
 
@@ -142,12 +202,25 @@ def coerce_typical_meteorological_month_weighting_scheme(
     if isinstance(weighting_scheme, TypicalMeteorologicalMonthWeightingScheme):
         return weighting_scheme
 
+    if any(character.isspace() for character in str(weighting_scheme)):
+        raise ValueError(
+            f"Unknown TMY weighting scheme {weighting_scheme!r}. "
+            "Scheme names cannot contain spaces. "
+            "Use a canonical value (e.g. 'NSRDB-TMY', '[50]') or a supported alias "
+            "(e.g. 'TMY2', 'Pusat2015')."
+        )
+
     normalized = _normalize_weighting_scheme_key(weighting_scheme)
 
-    # Canonical enum values (e.g. "ISO-15927-4", "[50]")
+    # Canonical enum values (e.g. "ISO-TMY", "[50]")
     for scheme in TypicalMeteorologicalMonthWeightingScheme:
         if _normalize_weighting_scheme_key(scheme.value) == normalized:
             return scheme
+
+    # TMY2 and TMY3 are the data sets that use the NSRDB TMY weights.
+    product_alias = WEIGHTING_SCHEME_NAME_ALIASES.get(normalized)
+    if product_alias is not None:
+        return product_alias
 
     # Human-readable literature aliases (e.g. "Pusat2015")
     alias_match = WEIGHTING_SCHEME_REFERENCE_ALIASES.get(normalized)
@@ -379,7 +452,7 @@ def get_typical_meteorological_month_weighting_scheme(
     weighting_scheme: TypicalMeteorologicalMonthWeightingScheme,
     meteorological_variable: MeteorologicalVariable | None = None,
 ) -> float | str:
-    """Retrieve the specific weight or full scheme for a variable under a meteorological month weighting scheme."""    
+    """Retrieve the specific weight or full scheme for a variable under a meteorological month weighting scheme."""
     if weighting_scheme == TypicalMeteorologicalMonthWeightingScheme.all:
         output = []
         for scheme_name, scheme_weights in WEIGHTING_SCHEMES.items():
@@ -400,9 +473,11 @@ def get_typical_meteorological_month_weighting_scheme(
     if meteorological_variable:
         weight = scheme_weights.get(meteorological_variable)
         if weight is None:
-            raise ValueError(f"No weight defined for '{meteorological_variable.value}' in scheme {weighting_scheme.name}.")
+            raise ValueError(
+                f"No weight defined for '{meteorological_variable.value}' in scheme {weighting_scheme.name}."
+            )
         return weight
-    
+
     return scheme_weights  # Return the full scheme if no specific variable is requested
 
 

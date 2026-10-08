@@ -24,6 +24,7 @@ from pvgis.algorithms.tmy.models import (
     tmy_statistic_result_key,
 )
 from pvgis.algorithms.tmy.pvgis_legacy.weighting_scheme_model import (
+    PVGIS_LEGACY_WEIGHTING_SCHEME_REFERENCES,
     PvgisLegacyMeteorologicalVariable,
     coerce_pvgis_legacy_weighting_scheme,
     get_pvgis_legacy_weight,
@@ -32,6 +33,7 @@ from pvgis.algorithms.tmy.weighting_scheme_model import MeteorologicalVariable
 from pvgis.algorithms.tmy.weighting_scheme_model import (
     TypicalMeteorologicalMonthWeightingScheme,
     WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS,
+    WEIGHTING_SCHEME_REFERENCES,
     coerce_typical_meteorological_month_weighting_scheme,
     get_typical_meteorological_month_weighting_scheme,
     tmy_weighting_variable_display_name,
@@ -289,8 +291,21 @@ def format_weighting_scheme_label_and_reference(
     label : str
         Display label for the scheme, including a literature alias when known.
     reference : str or None
-        Citation text for literature schemes, otherwise ``None``.
+        Citation text for named schemes (``ISO-TMY``, ``Sandia``,
+        ``NSRDB-TMY``), PVGIS-legacy schemes, and literature schemes,
+        otherwise ``None``.
     """
+    if str(weighting_scheme).startswith("PVGIS-legacy-"):
+        try:
+            legacy_scheme = coerce_pvgis_legacy_weighting_scheme(weighting_scheme)
+        except ValueError:
+            legacy_scheme = None
+        if legacy_scheme is not None:
+            return (
+                legacy_scheme.value,
+                PVGIS_LEGACY_WEIGHTING_SCHEME_REFERENCES.get(legacy_scheme),
+            )
+
     try:
         scheme = coerce_typical_meteorological_month_weighting_scheme(weighting_scheme)
         scheme_value = scheme.value
@@ -334,6 +349,10 @@ def format_weighting_scheme_label_and_reference(
         if alias is not None:
             label = f"{label} ({alias})"
         return label, "\n".join(references) if references else None
+    if scheme is not None:
+        named_reference = WEIGHTING_SCHEME_REFERENCES.get(scheme)
+        if named_reference is not None:
+            return scheme_value, named_reference
     return scheme_value, None
 
 

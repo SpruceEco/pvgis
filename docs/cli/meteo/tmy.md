@@ -82,7 +82,7 @@ missing:
 | Files provided | TMY month selection | EPW irradiance |
 |-------------|---------------------|----------------|
 | GHI / SIS file only | GHI from file | GHI from assembled TMY; BHI from clear-sky; DHI = GHI − BHI |
-| GHI / SIS + BHI / SID files | GHI from file (BHI ignored under ISO schemes such as `ISO-15927-4`) | GHI from assembled TMY; BHI from file; DHI = GHI − BHI |
+| GHI / SIS + BHI / SID files | GHI from file (BHI ignored under ISO schemes such as `ISO-TMY`) | GHI from assembled TMY; BHI from file; DHI = GHI − BHI |
 | No irradiance files | Clear-sky GHI | Clear-sky GHI, BHI, and DHI = GHI − BHI |
 
 There is no `--*-series` option for diffuse horizontal irradiance (DHI). EPW
@@ -96,12 +96,46 @@ same period as the other inputs.
 
 Choose the month-selection weights with `--weighting-scheme`.
 
-- ISO / ECDF schemes such as `ISO-15927-4`, `Sandia`, and `NSRDB`
+- Named schemes `ISO-TMY`, `Sandia`, and `NSRDB-TMY`. `NSRDB-TMY` is
+  the NSRDB TMY weight column in [Wilcox and Marion (2008)](https://doi.org/10.2172/928611), Table 2-1, used
+  for both TMY2 and TMY3. `NSRDB-TMY`, `TMY2`, and `TMY3` are accepted as aliases.
 - Literature aliases such as `Pusat2015`, `Lund1995Pissimanis1988`, or bracket
   forms like `[50]` ([Sun et al., 2020](https://doi.org/10.1016/j.renene.2020.07.024),
   Table 1)
-- PVGIS-legacy schemes when using
-  `--finkelstein-schafer-method PVGIS-legacy-sorted`
+- PVGIS-legacy schemes (`PVGIS-legacy-ISO`, `PVGIS-legacy-PV`) when using
+  `--finkelstein-schafer-method PVGIS-legacy-sorted`. These follow earlier versions of PVGIS' TMY (version <`5.3`) described by [Huld et al. (2018)](https://doi.org/10.3390/atmos9020053).
+
+### References
+
+`ISO-TMY`
+
+: International Organization for Standardization. (2005). *ISO 15927-4:2005.
+  Hygrothermal performance of buildings — Calculation and presentation of
+  climatic data — Part 4: Hourly data for assessing the annual energy use for
+  heating and cooling.* <https://www.iso.org/standard/41371.html>
+
+`Sandia`
+
+: Hall, I. J., Prairie, R. R., Anderson, H. E., & Boes, E. C. (1978).
+  *Generation of Typical Meteorological Years for 26 SOLMET Stations.*
+  SAND78-1601. Albuquerque, NM: Sandia National Laboratories.
+
+`NSRDB-TMY`
+
+: NSRDB TMY weights from [Wilcox and Marion (2008)](https://doi.org/10.2172/928611), Table 2-1, used for both
+  TMY2 and TMY3. Marion, W., & Urban, K. (1995). *User's Manual for TMY2s
+  (Typical Meteorological Years).* NREL/SP-463-7668. Wilcox, S., & Marion, W.
+  (2008). *Users Manual for TMY3 Data Sets.* Technical Report
+  NREL/TP-581-43156, Revised May 2008.
+  <https://doi.org/10.2172/928611>
+
+`PVGIS-legacy-ISO`, `PVGIS-legacy-PV`
+
+: Huld, T., Paietta, E., Zangheri, P., & Pinedo Pascua, I. (2018).
+  *Assembling Typical Meteorological Year Data Sets for Building Energy
+  Performance Using Reanalysis and Satellite-Based Data.* Atmosphere, 9(2),
+  53. <https://doi.org/10.3390/atmos9020053>
+  <https://www.mdpi.com/2073-4433/9/2/53>
 
 !!! note
 
@@ -110,20 +144,28 @@ Choose the month-selection weights with `--weighting-scheme`.
 Inspect weights without running a full TMY calculation:
 
 ```bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
-pvgis meteo weighting --weighting-scheme ISO-15927-4
+pvgis meteo weighting --weighting-scheme ISO-TMY
+```
+
+```bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
+pvgis meteo weighting --weighting-scheme Sandia
+```
+
+```bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
+pvgis meteo weighting --weighting-scheme NSRDB-TMY
 ```
 
 ## Examples
 
 Minimal example using temperature over a multi-year window with the
-`ISO-15927-4` weighting scheme:
+`ISO-TMY` weighting scheme:
 
 ```bash exec="true" result="ansi" source="above" width="120"
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
-    --weighting-scheme ISO-15927-4
+    --weighting-scheme ISO-TMY
 ```
 
 Using separate NetCDF files for temperature, wind, global horizontal
@@ -137,7 +179,7 @@ pvgis meteo tmy 8.6 45.8 \
     --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
-    --weighting-scheme ISO-15927-4
+    --weighting-scheme ISO-TMY
 ```
 
 ### Uniplot
@@ -153,7 +195,7 @@ pvgis meteo tmy 8.6 45.8 \
     --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
-    --weighting-scheme ISO-15927-4 \
+    --weighting-scheme ISO-TMY \
     --quiet \
     --uniplot
 ```
@@ -171,12 +213,12 @@ pvgis meteo tmy 8.6 45.8 \
     --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
-    --weighting-scheme ISO-15927-4 \
+    --weighting-scheme ISO-TMY \
     --plot-statistic all \
     --plot-output-dir ./docs/images
 ```
 
-Typical meteorological year plots for the ISO-15927-4 variables:
+Typical meteorological year plots for the ISO-TMY variables:
 
 <figure markdown="span">
   ![Typical meteorological year — mean dry-bulb temperature](../../images/typical_meteorological_year_mean_dry_bulb_temperature.png){height=360px}
@@ -257,7 +299,7 @@ with `--epw`. The assembled TMY must be hourly; sub-daily TMY (for example
 EPW fields come from:
 
 - **TMY results** for variables included in the weighting scheme (for example
-  temperature, relative humidity, and GHI under `ISO-15927-4`)
+  temperature, relative humidity, and GHI under `ISO-TMY`)
 - **Supplemental hourly inputs** loaded from `--*-series` options when a variable
   is needed for EPW but was not part of month selection (typical for BHI / SID
   under ISO schemes)
@@ -265,7 +307,7 @@ EPW fields come from:
   surface pressure from `--elevation`, thermal radiation from meteorology, and
   clear-sky BHI with DHI derived as GHI − BHI
 
-Under `ISO-15927-4`, month selection uses GHI only; `--direct-horizontal-irradiance-series`
+Under `ISO-TMY`, month selection uses GHI only; `--direct-horizontal-irradiance-series`
 (BHI / SID) is still used for EPW beam when provided. DHI is derived as GHI − BHI.
 
 ```bash exec="true" result="ansi" source="block" width="120" hl_lines="9"

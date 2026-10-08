@@ -8,6 +8,7 @@ import typer
 from pvgis.algorithms.tmy.pvgis_legacy.models import PvgisLegacyWeightingScheme
 from pvgis.algorithms.tmy.weighting_scheme_model import (
     TypicalMeteorologicalMonthWeightingScheme,
+    WEIGHTING_SCHEME_REFERENCES,
     weighting_scheme_reference_aliases_display,
 )
 from pvgis.cli.rich_help_panel_names import (
@@ -32,20 +33,35 @@ _ISO_WEIGHTING_SCHEME_CHOICES = _format_enum_choices(
 )
 _LEGACY_WEIGHTING_SCHEME_CHOICES = _format_enum_choices(PvgisLegacyWeightingScheme)
 _LITERATURE_WEIGHTING_SCHEME_ALIASES = weighting_scheme_reference_aliases_display()
+_NAMED_WEIGHTING_SCHEME_CITATIONS = "\n".join(
+    f"  {scheme.value}: {reference}"
+    for scheme, reference in WEIGHTING_SCHEME_REFERENCES.items()
+)
+_WEIGHTING_SCHEME_HELP = (
+    "TMY month-selection weighting scheme.\n"
+    "ISO-15927-4-ECDF schemes: "
+    f"{_ISO_WEIGHTING_SCHEME_CHOICES}.\n"
+    "NSRDB-TMY is the NSRDB TMY weight column in Wilcox & Marion (2008), "
+    "Table 2-1. Those weights are used for both TMY2 and TMY3. "
+    "NSRDB-TMY, TMY2, and TMY3 are accepted.\n"
+    "Citations:\n"
+    f"{_NAMED_WEIGHTING_SCHEME_CITATIONS}\n"
+    "Literature aliases (name and bracket forms):\n"
+    f"  {_LITERATURE_WEIGHTING_SCHEME_ALIASES}\n"
+    "Examples: `Pusat2015`, `Lund1995Pissimanis1988`, `[50]`.\n"
+    "Reference: Sun et al. (2020) "
+    "https://www.sciencedirect.com/science/article/pii/S0960148120311009."
+)
 
 typer_option_weighting_scheme = typer.Option(
     "--weighting-scheme",
     help=(
-        "TMY month-selection weighting scheme.\n"
-        "ISO-15927-4-ECDF schemes: "
-        f"{_ISO_WEIGHTING_SCHEME_CHOICES}.\n"
-        "Literature aliases (name and bracket forms):\n"
-        f"  {_LITERATURE_WEIGHTING_SCHEME_ALIASES}\n"
-        "Examples: `Pusat2015`, `Lund1995Pissimanis1988`, `[50]`.\n"
-        "Reference: Sun et al. (2020) "
-        "https://www.sciencedirect.com/science/article/pii/S0960148120311009.\n"
+        f"{_WEIGHTING_SCHEME_HELP}\n"
         "PVGIS-legacy-sorted schemes: "
-        f"{_LEGACY_WEIGHTING_SCHEME_CHOICES}."
+        f"{_LEGACY_WEIGHTING_SCHEME_CHOICES}.\n"
+        "PVGIS legacy TMY: Huld, Paietta, Zangheri, and Pinedo Pascua (2018) "
+        "https://doi.org/10.3390/atmos9020053 "
+        "https://www.mdpi.com/2073-4433/9/2/53."
     ),
     show_default=True,
     case_sensitive=False,
@@ -54,16 +70,7 @@ typer_option_weighting_scheme = typer.Option(
 
 typer_option_iso_weighting_scheme = typer.Option(
     "--weighting-scheme",
-    help=(
-        "TMY month-selection weighting scheme.\n"
-        "ISO-15927-4-ECDF schemes: "
-        f"{_ISO_WEIGHTING_SCHEME_CHOICES}.\n"
-        "Literature aliases (name and bracket forms):\n"
-        f"  {_LITERATURE_WEIGHTING_SCHEME_ALIASES}\n"
-        "Examples: `Pusat2015`, `Lund1995Pissimanis1988`, `[50]`.\n"
-        "Reference: Sun et al. (2020) "
-        "https://www.sciencedirect.com/science/article/pii/S0960148120311009."
-    ),
+    help=_WEIGHTING_SCHEME_HELP,
     show_default=True,
     case_sensitive=False,
     rich_help_panel=rich_help_panel_meteorology,

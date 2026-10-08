@@ -24,6 +24,19 @@ class PvgisLegacyMeteorologicalVariable(str, Enum):
     )
 
 
+PVGIS_LEGACY_TMY_REFERENCE = (
+    "Huld, T., Paietta, E., Zangheri, P., & Pinedo Pascua, I. (2018). "
+    "Assembling Typical Meteorological Year Data Sets for Building Energy "
+    "Performance Using Reanalysis and Satellite-Based Data. "
+    "Atmosphere, 9(2), 53. https://doi.org/10.3390/atmos9020053 "
+    "https://www.mdpi.com/2073-4433/9/2/53"
+)
+
+PVGIS_LEGACY_WEIGHTING_SCHEME_REFERENCES: dict[PvgisLegacyWeightingScheme, str] = {
+    scheme: PVGIS_LEGACY_TMY_REFERENCE for scheme in PvgisLegacyWeightingScheme
+}
+
+
 PVGIS_LEGACY_WEIGHTING_SCHEMES: Dict[
     PvgisLegacyWeightingScheme, Dict[PvgisLegacyMeteorologicalVariable, float]
 ] = {

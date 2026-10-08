@@ -99,7 +99,7 @@ def tmy_weighting(
         When set, print only the weight for this variable.
     weighting_scheme : str, optional
         Canonical scheme value or literature alias. Default is
-        ``ISO-15927-4``.
+        ``ISO-TMY``.
 
     Returns
     -------
