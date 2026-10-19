@@ -314,8 +314,10 @@ tags
 *.3dm
 *.max
 
-# NetCDF
+# NetCDF (keep sample datasets under data/)
 *.nc
+!data/*.nc
+
 
 # EPW files
 *.epw
