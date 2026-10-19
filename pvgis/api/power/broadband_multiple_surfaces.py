@@ -88,13 +88,13 @@ from pvgis.constants import (
     PEAK_POWER_COLUMN_NAME,
     PERIGEE_OFFSET,
     PERIGEE_OFFSET_COLUMN_NAME,
-    PHOTOVOLTAIC_MODULE_DEFAULT,
-    PHOTOVOLTAIC_POWER_NAME,
     PHOTOVOLTAIC_POWER_COLUMN_NAME,
+    PHOTOVOLTAIC_POWER_NAME,
+    PHOTOVOLTAIC_POWER_UNIT,
+    PHOTOVOLTAIC_MODULE_DEFAULT,
     PHOTOVOLTAIC_POWER_WITHOUT_SYSTEM_LOSS_COLUMN_NAME,
     POSITION_ALGORITHM_COLUMN_NAME,
     POWER_MODEL_COLUMN_NAME,
-    POWER_UNIT,
     RADIANS,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
@@ -181,6 +181,113 @@ def finalise_profiling(disable_profiling, profiler, verbose):
 
     if verbose > DEBUG_AFTER_THIS_VERBOSITY_LEVEL:
         print(s.getvalue())
+
+
+def _individual_surface_series_quantities(verbose: int) -> tuple[str, ...]:
+    """Quantities shown for the aggregate at this verbosity, in table order."""
+    quantities: list[str] = [
+        PHOTOVOLTAIC_POWER_COLUMN_NAME,
+    ]
+    if verbose > 1:
+        quantities.append(
+            PHOTOVOLTAIC_POWER_WITHOUT_SYSTEM_LOSS_COLUMN_NAME
+        )
+    if verbose > 2:
+        quantities.append(EFFICIENCY_COLUMN_NAME)
+    if verbose > 3:
+        quantities.extend(
+            [
+                EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME,
+                EFFECTIVE_DIRECT_IRRADIANCE_COLUMN_NAME,
+                EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
+                EFFECTIVE_GROUND_REFLECTED_IRRADIANCE_COLUMN_NAME,
+                SPECTRAL_EFFECT_COLUMN_NAME,
+                SPECTRAL_EFFECT_PERCENTAGE_COLUMN_NAME,
+                SPECTRAL_FACTOR_COLUMN_NAME,
+            ]
+        )
+    if verbose > 4:
+        quantities.extend(
+            [
+                GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
+                DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
+                DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+                REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME,
+                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_COLUMN_NAME,
+                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_COLUMN_NAME,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_COLUMN_NAME,
+            ]
+        )
+    if verbose > 5:
+        quantities.extend(
+            [
+                GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                REAR_SIDE_GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
+            ]
+        )
+    if verbose > 6:
+        quantities.extend(
+            [
+                REFLECTIVITY_COLUMN_NAME,
+                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+                DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+                DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+                GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+                REAR_SIDE_REFLECTIVITY_COLUMN_NAME,
+                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
+                REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+                REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+                REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+                DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
+                DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
+                REAR_SIDE_DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
+                REAR_SIDE_DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
+            ]
+        )
+    return tuple(quantities)
+
+
+def _insert_individual_surface_series_columns(
+    components: dict,
+    individual_photovoltaic_power_outputs,
+    verbose: int,
+) -> dict:
+    """Place each surface's series next to the matching aggregate column."""
+    if len(individual_photovoltaic_power_outputs) <= 1:
+        return components
+    quantities = _individual_surface_series_quantities(verbose)
+    per_quantity: dict[str, dict] = {quantity: {} for quantity in quantities}
+    for index, output in enumerate(individual_photovoltaic_power_outputs, start=1):
+        surface_components = output.components
+        for quantity in quantities:
+            value = surface_components.get(quantity)
+            if not isinstance(value, np.ndarray) or value.ndim < 1:
+                continue
+            per_quantity[quantity][f"surface_{index}_{quantity}"] = value
+
+    rebuilt = {}
+    inserted = set()
+    for key, value in components.items():
+        rebuilt[key] = value
+        extra = per_quantity.get(key)
+        if extra:
+            rebuilt.update(extra)
+            inserted.add(key)
+    for quantity, extra in per_quantity.items():
+        if quantity not in inserted:
+            rebuilt.update(extra)
+    return rebuilt
 
 
 @log_function_call
@@ -522,8 +629,10 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
         )
 
     for photovoltaic_power_output in individual_photovoltaic_power_outputs:
-        # NOTE TOTAL ENERGY OUTPUT
-        photovoltaic_power_output_series += photovoltaic_power_output.value
+        # NOTE TOTAL POWER AND ENERGY OUTPUT
+        photovoltaic_power_output_series += photovoltaic_power_output.components[
+            PHOTOVOLTAIC_POWER_COLUMN_NAME
+        ]
 
         # NOTE EFFECTIVE IRRADIANCE COMPONENTS
         global_irradiance_series += photovoltaic_power_output.components[
@@ -760,6 +869,17 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
     )
 
     components_container = {
+        "Power": lambda: {
+            TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME,
+            PHOTOVOLTAIC_POWER_COLUMN_NAME: photovoltaic_power_output_series,
+            PEAK_POWER_COLUMN_NAME: peak_power,
+            PEAK_POWER_UNIT_NAME: PEAK_POWER_UNIT,
+            TECHNOLOGY_COLUMN_NAME: photovoltaic_module.value,
+            PHOTOVOLTAIC_MODULE_TYPE_NAME: photovoltaic_module_type.value,
+            POWER_MODEL_COLUMN_NAME: (
+                power_model.value if power_model else NOT_AVAILABLE
+            ),
+        },
         "Metadata": lambda: {
             POSITION_ALGORITHM_COLUMN_NAME: individual_photovoltaic_power_outputs[
                 0
@@ -770,17 +890,6 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
             SOLAR_CONSTANT_COLUMN_NAME: solar_constant,
             PERIGEE_OFFSET_COLUMN_NAME: perigee_offset,
             ECCENTRICITY_CORRECTION_FACTOR_COLUMN_NAME: eccentricity_correction_factor,
-        },
-        "Power": lambda: {
-            TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME,
-            PHOTOVOLTAIC_POWER_COLUMN_NAME: photovoltaic_power_output_series,
-            TECHNOLOGY_COLUMN_NAME: photovoltaic_module.value,
-            PHOTOVOLTAIC_MODULE_TYPE_NAME: photovoltaic_module_type.value,
-            PEAK_POWER_COLUMN_NAME: peak_power,
-            PEAK_POWER_UNIT_NAME: PEAK_POWER_UNIT,
-            POWER_MODEL_COLUMN_NAME: (
-                power_model.value if power_model else NOT_AVAILABLE
-            ),
         },
         "Power extended": lambda: (
             {
@@ -801,7 +910,7 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
         ),
         "Effective irradiance": lambda: (
             {
-                TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_COLUMN_NAME
+                TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME
                 + " & effective components",
                 EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME: total_effective_global_irradiance,
                 EFFECTIVE_DIRECT_IRRADIANCE_COLUMN_NAME: total_effective_direct_irradiance,
@@ -869,7 +978,7 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
         ),
         "Inclined irradiance before reflectivity": lambda: (
             {
-                TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_COLUMN_NAME
+                TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME
                 + ", in-plane irradiance before reflectivity",
                 GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: total_global_inclined_irradiance_before_reflectivity,
                 DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: total_direct_inclined_irradiance_before_reflectivity,
@@ -959,6 +1068,12 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
     for key, component in components_container.items():
         components.update(component())
 
+    components = _insert_individual_surface_series_columns(
+        components,
+        individual_photovoltaic_power_outputs,
+        verbose,
+    )
+
     if verbose > DEBUG_AFTER_THIS_VERBOSITY_LEVEL:
         debug(locals())
 
@@ -977,7 +1092,7 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
 
     return PhotovoltaicPowerMultipleModules(
         value=photovoltaic_power_output_series,
-        unit=POWER_UNIT,
+        unit=PHOTOVOLTAIC_POWER_UNIT,
         position_algorithm="",
         timing_algorithm="",
         elevation=elevation,

@@ -248,45 +248,36 @@ def calculate_degree_days(
         "average_cooling_days": average_cooling_days,
         "mean_temperature": mean_temperature,
         "temperature_output_units": unit_value,
-        **(
-            {
-                FINGERPRINT_COLUMN_NAME: generate_hash(
-                    {
-                        "heating_days": {
-                            k: round(v, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT)
-                            for k, v in heating_days.items()
-                        }
-                        if heating_days is not None
-                        else {},
-                        "cooling_days": {
-                            k: round(v, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT)
-                            for k, v in cooling_days.items()
-                        }
-                        if cooling_days is not None
-                        else {},
-                        "average_temperature": {
-                            k: round(v, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT)
-                            for k, v in average_temperature.items()
-                        },
-                        "average_heating_days": round(
-                            average_heating_days,
-                            ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT,
-                        ),
-                        "average_cooling_days": round(
-                            average_cooling_days,
-                            ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT,
-                        ),
-                        "mean_temperature": round(
-                            mean_temperature, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT
-                        ),
-                        "temperature_output_units": unit_value,
-                    }
-                )
-            }
-            if fingerprint
-            else {}
-        ),
     }
+    if fingerprint:
+        fingerprint_payload = {"temperature_output_units": unit_value}
+        if heating_days is not None:
+            fingerprint_payload["heating_days"] = {
+                key: round(value, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT)
+                for key, value in heating_days.items()
+            }
+        if cooling_days is not None:
+            fingerprint_payload["cooling_days"] = {
+                key: round(value, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT)
+                for key, value in cooling_days.items()
+            }
+        fingerprint_payload["average_temperature"] = {
+            key: round(value, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT)
+            for key, value in average_temperature.items()
+        }
+        if average_heating_days is not None:
+            fingerprint_payload["average_heating_days"] = round(
+                average_heating_days, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT
+            )
+        if average_cooling_days is not None:
+            fingerprint_payload["average_cooling_days"] = round(
+                average_cooling_days, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT
+            )
+        if mean_temperature is not None:
+            fingerprint_payload["mean_temperature"] = round(
+                mean_temperature, ROUNDING_PLACES_DEFAULT_FOR_FINGERPRINT
+            )
+        degree_days[FINGERPRINT_COLUMN_NAME] = generate_hash(fingerprint_payload)
 
     log_data_fingerprint(
         data=degree_days,

@@ -1,5 +1,5 @@
 Package: pyzmq
-License: BSD License
+License: BSD-3-Clause
 License file: LICENSE.md
 
 BSD 3-Clause License

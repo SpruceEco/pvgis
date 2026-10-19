@@ -1,5 +1,5 @@
 Package: xarray
-License: Apache Software License
+License: Apache-2.0
 License file: LICENSE
 
 Apache License

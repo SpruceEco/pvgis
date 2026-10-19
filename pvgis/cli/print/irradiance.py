@@ -25,6 +25,7 @@ from pvgis.cli.formatting import (
     style_for_shading_state,
 )
 from pvgis.cli.print.legend import build_legend_table
+from pvgis.core.labels import parse_individual_surface_series_key
 
 from pvgis.constants import (
     EFFICIENCY_COLUMN_NAME,
@@ -96,6 +97,7 @@ from pvgis.constants import (
     SYMBOL_SUMMATION,
     SYMBOL_SUMMATION_NAME,
     SYSTEM_EFFICIENCY_COLUMN_NAME,
+    TECHNOLOGY_COLUMN_NAME,
     TECHNOLOGY_NAME,
     TEMPERATURE_COLUMN_NAME,
     TEMPERATURE_NAME,
@@ -163,7 +165,7 @@ KEYS_TO_EXCLUDE = {
     IRRADIANCE_SOURCE_COLUMN_NAME,
     RADIATION_MODEL_COLUMN_NAME,
     TECHNOLOGY_NAME,
-    PEAK_POWER_COLUMN_NAME,
+    TECHNOLOGY_COLUMN_NAME,
     PEAK_POWER_UNIT_NAME,
     POWER_MODEL_COLUMN_NAME,
     FINGERPRINT_COLUMN_NAME,
@@ -215,6 +217,7 @@ REAR_SIDE_KEYS_TO_SUM = {
     REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
 }
 KEYS_TO_AVERAGE = {
+    PEAK_POWER_COLUMN_NAME,
     EFFICIENCY_COLUMN_NAME,
     REAR_SIDE_EFFICIENCY_COLUMN_NAME,
     SYSTEM_EFFICIENCY_COLUMN_NAME,
@@ -410,6 +413,99 @@ def _resolve_table_layout(
     )
 
 
+def _peak_power_values(peak_power):
+    """Return peak-power values as a list of floats, or None."""
+    if peak_power is None:
+        return None
+    if isinstance(peak_power, ndarray):
+        if peak_power.ndim == 0:
+            return [float(peak_power)]
+        return [float(value) for value in peak_power.tolist()]
+    if isinstance(peak_power, (list, tuple)):
+        return [float(value) for value in peak_power]
+    if isinstance(peak_power, (float, int)):
+        return [float(peak_power)]
+    return None
+
+
+def _expand_peak_power_table_columns(peak_power) -> dict:
+    """Map peak power to table columns: one column, or one per surface."""
+    values = _peak_power_values(peak_power)
+    if not values:
+        return {}
+    if len(values) == 1:
+        return {PEAK_POWER_COLUMN_NAME: values[0]}
+    return {
+        f"{PEAK_POWER_COLUMN_NAME}_{index}": value
+        for index, value in enumerate(values, start=1)
+    }
+
+
+def _is_peak_power_table_column(key: str) -> bool:
+    if key == PEAK_POWER_COLUMN_NAME:
+        return True
+    prefix = f"{PEAK_POWER_COLUMN_NAME}_"
+    return key.startswith(prefix) and key[len(prefix) :].isdigit()
+
+
+def _individual_surface_series_quantity(key: str) -> str | None:
+    parsed = parse_individual_surface_series_key(key)
+    if parsed is None:
+        return None
+    return parsed[1]
+
+
+def _is_individual_surface_series_to_sum(key: str) -> bool:
+    quantity = _individual_surface_series_quantity(key)
+    if quantity is None:
+        return False
+    return (
+        quantity == PHOTOVOLTAIC_POWER_COLUMN_NAME
+        or quantity in KEYS_TO_SUM
+        or quantity in REAR_SIDE_KEYS_TO_SUM
+    )
+
+
+def _is_individual_surface_series_to_average(key: str) -> bool:
+    quantity = _individual_surface_series_quantity(key)
+    if quantity is None:
+        return False
+    return quantity in KEYS_TO_AVERAGE
+
+
+def _format_peak_power_caption(peak_power, unit) -> str:
+    values = _peak_power_values(peak_power)
+    unit_suffix = ""
+    if unit not in (None, "None"):
+        unit_suffix = f" [dim]{unit}[/dim]"
+    if values is None:
+        return f"{peak_power}{unit_suffix}"
+    return f"{', '.join(str(value) for value in values)}{unit_suffix}"
+
+
+def _insert_peak_power_table_columns(dictionary: dict, verbose: int) -> dict:
+    """Replace a peak-power list with per-surface columns for the table."""
+    table_data = dict(dictionary)
+    if verbose <= 1:
+        return table_data
+    expanded = _expand_peak_power_table_columns(
+        table_data.get(PEAK_POWER_COLUMN_NAME)
+    )
+    if not expanded:
+        return table_data
+    rebuilt = {}
+    inserted = False
+    for key, value in table_data.items():
+        if key == PEAK_POWER_COLUMN_NAME:
+            rebuilt.update(expanded)
+            inserted = True
+        else:
+            rebuilt[key] = value
+    if not inserted:
+        rebuilt.update(expanded)
+    return rebuilt
+
+
 def _is_per_timestamp_series(value, n_timestamps: int) -> bool:
     if isinstance(value, (float, int, str)):
         return True
@@ -584,14 +680,18 @@ def print_irradiance_table_2(
         )
 
     photovoltaic_module_type = dictionary.get(PHOTOVOLTAIC_MODULE_TYPE_NAME, None)
-    technology_name_and_type = dictionary.get(TECHNOLOGY_NAME, None)
+    technology_name_and_type = dictionary.get(TECHNOLOGY_NAME) or dictionary.get(
+        TECHNOLOGY_COLUMN_NAME
+    )
     photovoltaic_module, mount_type = (
         technology_name_and_type.split(":")
-        if technology_name_and_type
-        else (None, None)
+        if isinstance(technology_name_and_type, str) and ":" in technology_name_and_type
+        else (technology_name_and_type, None)
     )
-    peak_power = str(dictionary.get(PEAK_POWER_COLUMN_NAME, None))
-    peak_power += f" [dim]{dictionary.get(PEAK_POWER_UNIT_NAME, None)}[/dim]"
+    peak_power = _format_peak_power_caption(
+        dictionary.get(PEAK_POWER_COLUMN_NAME),
+        dictionary.get(PEAK_POWER_UNIT_NAME),
+    )
 
     algorithms = dictionary.get(POWER_MODEL_COLUMN_NAME, None)
     irradiance_data_source = dictionary.get(IRRADIANCE_SOURCE_COLUMN_NAME, None)
@@ -644,11 +744,14 @@ def print_irradiance_table_2(
 
     # Photovoltaic Module
 
-    if photovoltaic_module:
+    if photovoltaic_module or dictionary.get(PEAK_POWER_COLUMN_NAME) is not None:
         caption += "\n[underline]Module[/underline]  "
-        caption += f"Type: [bold]{photovoltaic_module_type}[/bold], "
-        caption += f"{TECHNOLOGY_NAME}: [bold]{photovoltaic_module}[/bold], "
-        caption += f"Mount: [bold]{mount_type}[/bold], "
+        if photovoltaic_module_type:
+            caption += f"Type: [bold]{photovoltaic_module_type}[/bold], "
+        if photovoltaic_module:
+            caption += f"{TECHNOLOGY_NAME}: [bold]{photovoltaic_module}[/bold], "
+        if mount_type:
+            caption += f"Mount: [bold]{mount_type}[/bold], "
         caption += (
             f"{get_display_column_name(PEAK_POWER_COLUMN_NAME)}: [bold]{peak_power}[/bold]"
         )
@@ -775,10 +878,14 @@ def print_irradiance_table_2(
 
     n_timestamps = len(timestamps)
     dictionary.pop(TITLE_KEY_NAME, NOT_AVAILABLE)
+    dictionary = _insert_peak_power_table_columns(dictionary, verbose)
+    excluded_keys = KEYS_TO_EXCLUDE
+    if verbose <= 1:
+        excluded_keys = KEYS_TO_EXCLUDE | {PEAK_POWER_COLUMN_NAME}
     visible_column_keys = [
         key
         for key in dictionary
-        if key not in KEYS_TO_EXCLUDE
+        if key not in excluded_keys
         and _is_per_timestamp_series(dictionary[key], n_timestamps)
     ]
 
@@ -853,7 +960,11 @@ def print_irradiance_table_2(
             value = dictionary[key]
             header = get_table_column_header(key, compact=compact_headers)
             header_width = _header_display_width(header)
-            if key in KEYS_TO_SUM or key in REAR_SIDE_KEYS_TO_SUM:
+            if (
+                key in KEYS_TO_SUM
+                or key in REAR_SIDE_KEYS_TO_SUM
+                or _is_individual_surface_series_to_sum(key)
+            ):
                 if isinstance(value, ndarray) and value.dtype.kind in "if":
                     table.add_column(
                         header,
@@ -865,7 +976,11 @@ def print_irradiance_table_2(
                         no_wrap=True,
                         min_width=header_width,
                     )
-            elif key in KEYS_TO_AVERAGE:
+            elif (
+                key in KEYS_TO_AVERAGE
+                or _is_peak_power_table_column(key)
+                or _is_individual_surface_series_to_average(key)
+            ):
                 if (isinstance(value, ndarray) and value.dtype.kind in "if") | isinstance(
                     value, float
                 ):

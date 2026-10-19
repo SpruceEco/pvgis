@@ -90,7 +90,8 @@ def print_series_statistics(
     monthly_overview: bool = False,
     rounding_places: int | None = None,
     verbose: int = VERBOSE_LEVEL_DEFAULT,
-) -> None:
+    return_panel: bool = False,
+) -> None | Panel:
     """ """
     rename_monthly_output_rows = {
         "Sum of Group Means": "Yearly PV energy",
@@ -223,5 +224,8 @@ def print_series_statistics(
 
     # Create and display Panel with Table
     panel = Panel(table, title="Statistics", expand=False)
+    if return_panel:
+        return panel
     console = Console()
     console.print(panel)
+    return None

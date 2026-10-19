@@ -506,6 +506,7 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
             surface_tilt=True,
             timestamps=timestamps,
             rounding_places=rounding_places,
+            output_type=quick_response_code,
         )
         return
     if not quiet:

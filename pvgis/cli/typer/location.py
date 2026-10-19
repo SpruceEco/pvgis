@@ -55,6 +55,12 @@ typer_argument_elevation = typer.Argument(
     # default_factory=0,
     show_default=False,
 )
+typer_option_elevation = typer.Option(
+    "--elevation",
+    help="Topographical elevation in metres",
+    min=ELEVATION_MINIMUM,
+    max=ELEVATION_MAXIMUM,
+)
 typer_argument_horizon_heights = typer.Option(
     help="List of horizon heights (comma-separated values or .csv file) at equal angular distance around the horizon given in clockwise direction starting at North, going to East, South, West, and back to North (first point is due north, last is west of north). Example: 10, 20, 30, 20, 5, 0, 10, 20, 5, 0, 10, 20, 30, 20, 5, 0, 10, 20, 5, 0",
     # default_factory = None,

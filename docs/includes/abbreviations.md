@@ -9,8 +9,14 @@
 *[GNU]: GNU is Not Unix
 *[CSV]: Comma Separated Values
 *[JSON]: JavaScript Object Notation
-*[SID]: Surface Incoming Direct radiation, commonly called direct irradiance
+*[SID]: Surface Incoming Direct radiation (beam / direct horizontal irradiance, BHI)
 *[SIS]: Surface Incoming Solar radiation, commonly called global irradiance or surface solar irradiance
+*[TMY]: Typical Meteorological Year
+*[GHI]: Global horizontal irradiance
+*[BHI]: Beam (direct) horizontal irradiance
+*[DHI]: Diffuse horizontal irradiance
+*[EPW]: EnergyPlus Weather file format
+*[DNI]: Direct normal irradiance
 *[SRI]: Spectrally Resolved Irradiance
 *[XML]: Extensible Markup Language
 *[HDF]: Hierarchical Data Format
@@ -19,3 +25,4 @@
 *[SaaS]: Software as a Service
 *[CORS]: Cross-Origin Resource Sharing
 *[API]: Application Programming Interface
+*[RH]: Relative humidity

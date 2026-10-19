@@ -1,5 +1,5 @@
 Package: cffi
-License: MIT
+License: MIT-0
 License file: LICENSE
 
 

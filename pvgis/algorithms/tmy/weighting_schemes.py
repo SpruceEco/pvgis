@@ -20,6 +20,17 @@ Variables weight for the FS statistics under each methodology
 iso_15927_4 = "ISO 15927-4_2005"
 sandia = "Sandia Method"
 nsrdb = "NSRDB TMY"
+
+Literature-based schemes labeled ``weights_n`` / ``[n]`` follow the reference
+numbering in Sun et al. (2020), Table 1.
+
+References
+----------
+Sun, J., Li, Z., Xiao, F., & Xiao, J. (2020). Generation of typical
+meteorological year for integrated climate based daylight modeling and
+building energy simulation. Renewable Energy, 160, 721-729.
+https://doi.org/10.1016/j.renene.2020.07.024
+https://www.sciencedirect.com/science/article/pii/S0960148120311009
 """
 
 iso_15927_4 = {

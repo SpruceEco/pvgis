@@ -9,7 +9,6 @@ from pvgis.cli.meteo.tmy import tmy
 from pvgis.cli.meteo.tmy import tmy_weighting
 from pvgis.cli.rich_help_panel_names import rich_help_panel_introduction
 from pvgis.cli.rich_help_panel_names import rich_help_panel_meteorology
-from pvgis.cli.messages import NOT_COMPLETE_CLI
 from pvgis.cli.meteo.degree_days import degree_days
 
 
@@ -54,8 +53,8 @@ app.command(
 )(tmy)
 app.command(
     "weighting",
-    help=f":sun_behind_rain_cloud: Weighting schemes for Typical Meteorological Year {NOT_COMPLETE_CLI}",
-    no_args_is_help=True,
+    help=":sun_behind_rain_cloud: Inspect TMY month-selection weighting schemes",
+    no_args_is_help=False,
     rich_help_panel=rich_help_panel_meteorology,
 )(tmy_weighting)
 app.command(

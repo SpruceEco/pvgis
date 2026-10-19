@@ -1,5 +1,5 @@
 Package: flake8
-License: MIT License
+License: MIT
 License file: LICENSE
 
 == Flake8 License (MIT) ==
