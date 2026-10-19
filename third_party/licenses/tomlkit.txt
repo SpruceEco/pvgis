@@ -1,5 +1,5 @@
 Package: tomlkit
-License: MIT License
+License: MIT
 License file: LICENSE
 
 Copyright (c) 2018 Sébastien Eustace

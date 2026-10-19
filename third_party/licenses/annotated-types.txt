@@ -1,5 +1,5 @@
 Package: annotated-types
-License: MIT License
+License: MIT
 License file: LICENSE
 
 The MIT License (MIT)
