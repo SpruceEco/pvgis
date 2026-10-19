@@ -3,6 +3,8 @@ License: MIT
 License file: LICENSE
 
 ast_serialize is licensed under the terms of the MIT license, reproduced below.
+Ruff crates are licensed under the terms of the MIT license, reproduced
+in crates/LICENSE.
 
 = = = = =
 

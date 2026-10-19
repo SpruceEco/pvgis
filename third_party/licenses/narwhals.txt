@@ -1,5 +1,5 @@
 Package: narwhals
-License: MIT License
+License: MIT
 License file: LICENSE.md
 
 MIT License

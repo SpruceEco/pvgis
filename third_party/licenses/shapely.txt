@@ -1,5 +1,5 @@
 Package: shapely
-License: BSD License
+License: BSD-3-Clause
 License file: LICENSE.txt
 
 BSD 3-Clause License

@@ -1,5 +1,5 @@
 Package: json5
-License: Apache Software License
+License: Apache-2.0
 License file: LICENSE
 
 Files: Everything except for the benchmarks/*.json files.
