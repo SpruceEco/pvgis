@@ -116,13 +116,13 @@ from pvgis.constants import (
     PEAK_POWER_UNIT,
     PERIGEE_OFFSET,
     PERIGEE_OFFSET_COLUMN_NAME,
-    PHOTOVOLTAIC_MODULE_TYPE_NAME,
-    PHOTOVOLTAIC_POWER_NAME,
     PHOTOVOLTAIC_POWER_COLUMN_NAME,
+    PHOTOVOLTAIC_POWER_NAME,
+    PHOTOVOLTAIC_POWER_UNIT,
+    PHOTOVOLTAIC_MODULE_TYPE_NAME,
     PHOTOVOLTAIC_POWER_WITHOUT_SYSTEM_LOSS_COLUMN_NAME,
     POSITION_ALGORITHM_COLUMN_NAME,
     POWER_MODEL_COLUMN_NAME,
-    POWER_UNIT,
     RADIANS,
     RADIATION_CUTOFF_THRESHHOLD,
     GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
@@ -292,7 +292,7 @@ def calculate_photovoltaic_power_output_series(
     Returns
     -------
     photovoltaic_power_output_series : ndarray
-        Array of effective irradiance values.
+        Array of photovoltaic power values after peak-power scaling.
     results : dict
         Dictionary containing detailed results of the calculation.
     title : str
@@ -1129,7 +1129,9 @@ def calculate_photovoltaic_power_output_series(
             "i [bold]Applying[/bold] [magenta]system loss[/magenta] on the effective photovoltaic power .."
         )
     photovoltaic_power_output_series = (
-        photovoltaic_power_output_without_system_loss_series * system_efficiency
+        photovoltaic_power_output_without_system_loss_series
+        * system_efficiency
+        * peak_power
     )
 
     if verbose > HASH_AFTER_THIS_VERBOSITY_LEVEL:
@@ -1203,10 +1205,10 @@ def calculate_photovoltaic_power_output_series(
         PHOTOVOLTAIC_POWER_NAME: lambda: {
             TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME,
             PHOTOVOLTAIC_POWER_COLUMN_NAME: photovoltaic_power_output_series,
-            PHOTOVOLTAIC_MODULE_TYPE_NAME: photovoltaic_module_type.value,
-            TECHNOLOGY_COLUMN_NAME: photovoltaic_module.value,
             PEAK_POWER_COLUMN_NAME: peak_power,
             PEAK_POWER_UNIT_COLUMN_NAME: PEAK_POWER_UNIT,
+            PHOTOVOLTAIC_MODULE_TYPE_NAME: photovoltaic_module_type.value,
+            TECHNOLOGY_COLUMN_NAME: photovoltaic_module.value,
             POWER_MODEL_COLUMN_NAME: (
                 power_model.value if power_model else NOT_AVAILABLE
             ),
@@ -1452,7 +1454,7 @@ def calculate_photovoltaic_power_output_series(
 
     return PhotovoltaicPower(
         value=photovoltaic_power_output_series,
-        unit=POWER_UNIT,
+        unit=PHOTOVOLTAIC_POWER_UNIT,
         position_algorithm="",
         timing_algorithm="",
         elevation=elevation,

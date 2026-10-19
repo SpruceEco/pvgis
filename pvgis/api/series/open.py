@@ -21,6 +21,29 @@ from pvgis.constants import (
 from pvgis.log import log_function_call, logger
 
 
+def resolve_dataset_variable(data: Dataset, variable: str | None) -> str:
+    """Resolve which data variable to read from a Dataset.
+
+    When ``variable`` is given it must exist in the Dataset. When it is omitted,
+    the single data variable is selected automatically; a Dataset holding more
+    than one data variable is ambiguous and requires an explicit ``variable``.
+    """
+    if variable:
+        if variable not in data:
+            raise ValueError(f"Variable '{variable}' not found in the Dataset.")
+        return variable
+
+    data_variable_names = list(data.data_vars)
+    if len(data_variable_names) == 1:
+        return data_variable_names[0]
+
+    raise ValueError(
+        "The dataset holds multiple data variables "
+        f"({', '.join(map(str, data_variable_names))}); "
+        "specify one with --variable."
+    )
+
+
 def open_xarray_supported_time_series_data(
     time_series: Path,
     verbose: int = VERBOSE_LEVEL_DEFAULT,
@@ -514,12 +537,7 @@ def select_location_time_series(
         verbose=verbose,
     )
     if isinstance(data, xr.Dataset):
-        if not variable:
-            raise ValueError(
-                "You must specify a variable when selecting from a Dataset."
-            )
-        if variable not in data:
-            raise ValueError(f"Variable '{variable}' not found in the Dataset.")
+        variable = resolve_dataset_variable(data, variable)
         data_array = data[variable]  # Extract the DataArray from the Dataset
         logger.debug(
             f"  {check_mark} Successfully extracted '{variable}' from '{data_array.name}'.",
@@ -676,12 +694,7 @@ def select_location_time_series_from_array_or_set(
     #     in_memory,
     # )
     if isinstance(data, xr.Dataset):
-        if not variable:
-            raise ValueError(
-                "You must specify a variable when selecting from a Dataset."
-            )
-        if variable not in data:
-            raise ValueError(f"Variable '{variable}' not found in the Dataset.")
+        variable = resolve_dataset_variable(data, variable)
         data_array = data[variable]  # Extract the DataArray from the Dataset
         logger.debug(
             f"  {check_mark} Successfully extracted '{variable}' from '{data_array.name}'.",

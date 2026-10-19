@@ -4,8 +4,13 @@ the most "typical" weather conditions for each month at a specific location. It
 is based on historical weather data and is used in solar energy simulations,
 building performance studies, and other climate-based analyses.
 
-The default method to construct a TMY follows the [blue]ISO 15927-4[/blue]
-standard, although other established methods are available. The primary goal is
+The default method to construct a TMY follows
+[link=https://www.iso.org/standard/41371.html][blue]ISO-TMY[/blue][/link]
+(ISO 15927-4:2005). Other schemes are [blue]Sandia[/blue]
+(Hall et al., 1978, SAND78-1601) and [blue]NSRDB-TMY[/blue],
+Wilcox and Marion's Table 2-1 column NSRDB TMY, used for both TMY2 and TMY3
+(Marion & Urban, 1995, NREL/SP-463-7668; Wilcox & Marion, 2008,
+NREL/TP-581-43156, Revised May 2008). The primary goal is
 to capture typical weather conditions by selecting data from the years that
 best represent long-term climatic patterns, especially for [cyan]air
 temperature[/cyan], [cyan]relative humidity[/cyan], [cyan]solar
@@ -37,7 +42,7 @@ refine the selection further.
     Year (TMY). Boundary values between months may be interpolated to smooth
     discontinuities.
 
-    Depending on the method used (ISO 15927-4, Sandia, or NREL), additional
+    Depending on the method used (ISO-TMY, Sandia, or NSRDB-TMY), additional
     criteria, such as the frequency of extreme conditions, may also influence
     the final selection of months.
 

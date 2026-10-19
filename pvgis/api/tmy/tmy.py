@@ -1,34 +1,146 @@
-"""
-"""
+"""Typical Meteorological Year (TMY) calculation API (ISO 15927-4)."""
 
 from devtools import debug
 from pvgis.algorithms.tmy.models import FinkelsteinSchaferStatisticModel
-from pvgis.log import log_function_call
-from xarray import merge, DataArray, Dataset
+from pvgis.algorithms.tmy.models import (
+    FINKELSTEIN_SCHAEFER_METHOD_DEFAULT,
+    FinkelsteinSchaferMethod,
+)
+from pvgis.algorithms.tmy.assemble import (
+    assemble_typical_meteorological_year,
+    name_tmy_series,
+    smooth_month_boundaries,
+)
+from pvgis.algorithms.tmy.finkelstein_schafer import (
+    calculate_daily_univariate_statistics,
+    calculate_weighted_finkelstein_schafer_statistics,
+)
+from pvgis.algorithms.tmy.month_selection import (
+    combine_ranked_finkelstein_schafer_statistics,
+    calculate_monthly_mean_wind_speed,
+    normalize_weighting_scheme,
+    reject_incompletely_covered_months,
+    select_typical_months,
+    typical_month_source_years,
+)
+from pvgis.log import log_function_call, logger
+from xarray import DataArray, Dataset
 from datetime import datetime
+from pathlib import Path
 from pandas import DatetimeIndex, Timestamp
-from typing import Sequence
+from typing import Mapping, Sequence
 from pvgis.api.series.models import MethodForInexactMatches
 from pvgis.api.series.select import select_time_series
-from pvgis.constants import DEBUG_AFTER_THIS_VERBOSITY_LEVEL, NOT_AVAILABLE, VERBOSE_LEVEL_DEFAULT
+from pvgis.api.datetime.frequency import require_at_least_daily_timestamps
+from pvgis.constants import (
+    DEBUG_AFTER_THIS_VERBOSITY_LEVEL,
+    NOT_AVAILABLE,
+    VERBOSE_LEVEL_DEFAULT,
+)
+from pvgis.constants import (
+    COMBINED_SCORE_COLUMN_NAME,
+    DAILY_STATISTICS_COLUMN_NAME,
+    SOURCE_YEARS_COLUMN_NAME,
+    TMY_COLUMN_NAME,
+    TYPICAL_MONTHS_COLUMN_NAME,
+)
 from pvgis.constants import NEIGHBOR_LOOKUP_DEFAULT
 from pvgis.constants import TOLERANCE_DEFAULT
 from pvgis.constants import MASK_AND_SCALE_FLAG_DEFAULT
 from pvgis.constants import IN_MEMORY_FLAG_DEFAULT
-from pvgis.algorithms.tmy.weighting_scheme_model import MeteorologicalVariable, TypicalMeteorologicalMonthWeightingScheme
-from pvgis.algorithms.tmy.weighting_scheme_model import TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT
-from pvgis.api.tmy.finkelstein_schafer import model_weighted_finkelstein_schafer_statistics
+from pvgis.algorithms.tmy.weighting_scheme_model import (
+    MeteorologicalVariable,
+    TypicalMeteorologicalMonthWeightingScheme,
+)
+from pvgis.algorithms.tmy.weighting_scheme_model import (
+    TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT,
+)
+from pvgis.algorithms.tmy.pvgis_legacy.weighting_scheme_model import (
+    coerce_pvgis_legacy_weighting_scheme,
+    selection_variables_for_pvgis_legacy_scheme,
+)
+from pvgis.api.tmy.pvgis_legacy.conversion import (
+    convert_meteorological_time_series_to_legacy,
+)
+from pvgis.api.tmy.pvgis_legacy.tmy import calculate_pvgis_legacy_tmy
+from pvgis.api.tmy.meteorological_inputs import (
+    resolve_meteorological_data_variable,
+    resolve_meteorological_time_series,
+)
 
-@log_function_call
-def calculate_weighted_sum(finkelstein_schafer_statistic, weights):
-    """Calculate weighted sum of Finkelstein-Schafer statistics for each variable."""
-    return sum(finkelstein_schafer_statistic[var] * weight for var, weight in weights.items())
+
+def _select_location_series(
+    time_series,
+    meteorological_variable: MeteorologicalVariable,
+    *,
+    variable: str | None,
+    longitude: float,
+    latitude: float,
+    timestamps: Timestamp | DatetimeIndex,
+    start_time: datetime | None,
+    end_time: datetime | None,
+    mask_and_scale: bool,
+    neighbor_lookup: MethodForInexactMatches,
+    tolerance: float | None,
+    in_memory: bool,
+    variable_name_as_suffix: bool,
+    verbose: int,
+) -> DataArray | Dataset:
+    if isinstance(time_series, DataArray | Dataset):
+        location_series = time_series
+    else:
+        location_series = select_time_series(
+            time_series=time_series,
+            longitude=longitude,
+            latitude=latitude,
+            timestamps=timestamps,
+            start_time=start_time,
+            end_time=end_time,
+            variable=variable,
+            mask_and_scale=mask_and_scale,
+            neighbor_lookup=neighbor_lookup,
+            tolerance=tolerance,
+            in_memory=in_memory,
+            variable_name_as_suffix=variable_name_as_suffix,
+            verbose=verbose,
+        )
+    require_at_least_daily_timestamps(
+        DatetimeIndex(location_series.get_index("time")),
+        context=f"{meteorological_variable.value} series",
+    )
+    return location_series
+
+
+def _time_indexes_for_coverage(
+    location_series_by_variable: Mapping[MeteorologicalVariable, DataArray | Dataset],
+) -> list[DatetimeIndex]:
+    """Time axis of every scored series. Coverage is the intersection."""
+    return [
+        DatetimeIndex(series.get_index("time"))
+        for series in location_series_by_variable.values()
+    ]
+
+
+def _wind_speed_daily_means(
+    location_series: DataArray | Dataset,
+    meteorological_variable: MeteorologicalVariable,
+) -> DataArray | None:
+    if meteorological_variable != MeteorologicalVariable.MEAN_WIND_SPEED:
+        return None
+    if isinstance(location_series, Dataset):
+        if location_series.data_vars:
+            wind_series = location_series[list(location_series.data_vars)[0]]
+        else:
+            return None
+    else:
+        wind_series = location_series
+    return calculate_daily_univariate_statistics(wind_series)["mean"]
 
 
 @log_function_call
 def calculate_tmy(
-    time_series,
     meteorological_variables: Sequence[MeteorologicalVariable],
+    time_series: Path | DataArray | Dataset | None = None,
     longitude: float = float(),
     latitude: float = float(),
     timestamps: Timestamp | DatetimeIndex = Timestamp.now(),
@@ -42,126 +154,144 @@ def calculate_tmy(
     mask_and_scale: bool = MASK_AND_SCALE_FLAG_DEFAULT,
     in_memory: bool = IN_MEMORY_FLAG_DEFAULT,
     weighting_scheme: TypicalMeteorologicalMonthWeightingScheme = TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT,
+    finkelstein_schafer_method: FinkelsteinSchaferMethod = FINKELSTEIN_SCHAEFER_METHOD_DEFAULT,
+    reference_year: int | None = None,
+    smooth_boundaries: bool = True,
     verbose: int = VERBOSE_LEVEL_DEFAULT,
+    variable: str | None = None,
+    meteorological_time_series: (
+        Mapping[MeteorologicalVariable, Path | DataArray | Dataset] | None
+    ) = None,
+    data_variables: Mapping[MeteorologicalVariable, str] | None = None,
 ):
-    """Calculate the Typical Meteorological Year (TMY)
+    """Calculate the Typical Meteorological Year (TMY).
 
-    Calculate the Typical Meteorological Year using the default ISO 15927-4
-    standard or other methods.
-
-    Notes
-    -----
-    ISO 15927-4
-
-    The procedure to construct Typical Meteorological Years (TMY) follows the
-    ISO 15927-4 [0]_ standard. For each month in the year, the data are taken
-    from the year calculated as most “typical” for that month. The Standard
-    specifies the method to construct the TMY based on a statistical evaluation
-    of air temperature, relative humidity and solar radiation, with a less
-    important contribution from the wind speed data.
-
-        1. For each of the three quantities (air temperature, relative humidity
-        and solar radiation), calculate the daily means from the hourly values.
-
-        2. For each quantity q and each month m, calculate the cumulative
-        distribution function 𝜙(𝑞,𝑚) using all the daily values for all years.
-        
-        3. For each quantity q, each year y and each month m, calculate the
-        cumulative distribution function 𝐹(𝑞,𝑚,𝑦) using all the daily values
-        for that year.
-        
-        4. For each q, m and y, calculate the Finkelstein–Schafer statistic,
-        summing over the range of the distribution values:
-        𝐹𝑆(𝑞,𝑚,𝑦) = ∑|𝐹(𝑞,𝑚,𝑦) − 𝜙(𝑞,𝑚,𝑦)|.  Equation (1) in [1]_
-        
-        5. For each m and q, rank the the individual months in the multi-year
-        period in order of increasing 𝐹𝑆(𝑞,𝑚,𝑦).
-        
-        6. For each m and y, add the ranks for the three quantities.
-        
-        7. For each m, for the three months with the lowest total ranking,
-        calculate the deviation of the monthly average wind speed from the
-        multi-year mean for that month. The lowest deviation in wind speed is
-        used to select the “best” month to be included in the TMY.
-
-    Common algorithm outlined in PVSyst [2]_
-
-        Calculate the Typical Meteorological Year based on the following
-        algorithm:
-
-        1. Read _at least_ 10 years of hourly time series over a location
-
-        2. Compute daily maximum, minimum and mean of selected variables (cf.
-        weight list below).
-        
-        3. Compute the cumulative distribution function (CDF) of each variable
-        for each month:
-
-            3.1 one cumulative distribution function for each variable, each
-            month and each year of data e.g. for the GHI: one for Jan. 2011,
-            one for Jan. 2012, one for Jan 2013, ... and for each month the
-            same for TAmb, or other variables
-            
-            3.2 one long-term cumulative distribution function for each
-            variable and each month e.g. one for GHI for January containing all
-            daily values for 2011 to 2020
-        
-        4. Compute the weighted sum (WS) of the Finkelstein-Schafer statistic
-        (FS) for each variable:
-            
-            4.1 Compute FS, the sum over n days of a month the absolute
-            difference between the long-term CDF and the candidate month CDF at
-            value xi
-            
-            4.2 Compute WS, the weighted sum of FS for each month of each year
-        
-        5. Rank each months by lowest weighted sum WS (rank every January,
-        every February, ...)
-        
-        6. Select each month based on various criteria defined in the different
-        norms/methods
-
-            6.1 The final step for choosing months in the ISO norm is to
-            compare the wind speed of the best 3 months from the ranked WS to
-            the long-term average and choose the one with the lowest
-            difference.
-
-            6.2 For the Sandia and NREL methods, the best 5 months
-            from the ranked WS are re-ranked by their closeness to the
-            long-term average and median. The 5 months are then filtered by
-            analyzing the frequency and length of extrema in ambient
-            temperature and global horizontal irradiance.
-        
-        7. Concatenate the selected months into a single continuous year (e.g.
-        Jan 2015, Feb 2011, Mar 2017, etc...), interpolate the values of
-        different variables at the month boundaries to smooth out
-        discontinuities. 
-
-    References
-    ----------
-    .. [0] International Organization for Standardization (ISO). ISO 15927-4.
-    Hygrothermal Performance of Buildings—Calculation and Presentation of
-    Climatic Data—Part 4: Hourly Data for Assessing the Annual Energy Use for
-    Heating and Cooling; Technical Report; Iternational Organization for
-    Standardization: Geneva, Switzerland, 2005.
-
-    .. [1] https://doi.org/10.3390/atmos9020053 
-
-    .. [2] https://www.pvsyst.com/help/meteo_tmy_algorithms.htm
-
-    .. [3] https://www.sciencedirect.com/science/article/pii/S0960148120311009?via%3Dihub
-
+    Routes to the legacy PVGIS implementation when
+    ``finkelstein_schafer_method`` is ``PVGIS-legacy-sorted``; otherwise uses
+    the ISO 15927-4 ECDF method.
     """
-    # For each meteorological variable of
-    # air temperature, relative humidity and solar radiation
+    logger.debug(f"Calculating TMY ({finkelstein_schafer_method.value})")
+    if finkelstein_schafer_method == FinkelsteinSchaferMethod.PVGIS_LEGACY_SORTED:
+        legacy_scheme = coerce_pvgis_legacy_weighting_scheme(weighting_scheme)
+        legacy_variables = selection_variables_for_pvgis_legacy_scheme(legacy_scheme)
+        if meteorological_time_series is None:
+            raise ValueError(
+                "PVGIS legacy TMY requires per-variable meteorological time series."
+            )
+        legacy_time_series, legacy_data_variables = (
+            convert_meteorological_time_series_to_legacy(
+                meteorological_time_series,
+                data_variables,
+            )
+        )
+        return calculate_pvgis_legacy_tmy(
+            meteorological_variables=legacy_variables,
+            longitude=longitude,
+            latitude=latitude,
+            timestamps=timestamps,
+            start_time=start_time,
+            end_time=end_time,
+            variable_name_as_suffix=variable_name_as_suffix,
+            neighbor_lookup=neighbor_lookup,
+            tolerance=tolerance,
+            mask_and_scale=mask_and_scale,
+            in_memory=in_memory,
+            weighting_scheme=legacy_scheme,
+            reference_year=reference_year,
+            smooth_boundaries=smooth_boundaries,
+            verbose=verbose,
+            variable=variable,
+            meteorological_time_series=legacy_time_series,
+            data_variables=legacy_data_variables,
+        )
 
-    tmy_statistics = {}
+    return _calculate_iso_tmy(
+        meteorological_variables=meteorological_variables,
+        time_series=time_series,
+        longitude=longitude,
+        latitude=latitude,
+        timestamps=timestamps,
+        start_time=start_time,
+        periods=periods,
+        frequency=frequency,
+        end_time=end_time,
+        variable_name_as_suffix=variable_name_as_suffix,
+        neighbor_lookup=neighbor_lookup,
+        tolerance=tolerance,
+        mask_and_scale=mask_and_scale,
+        in_memory=in_memory,
+        weighting_scheme=weighting_scheme,
+        reference_year=reference_year,
+        smooth_boundaries=smooth_boundaries,
+        verbose=verbose,
+        variable=variable,
+        meteorological_time_series=meteorological_time_series,
+        data_variables=data_variables,
+    )
+
+
+@log_function_call
+def _calculate_iso_tmy(
+    meteorological_variables: Sequence[MeteorologicalVariable],
+    time_series: Path | DataArray | Dataset | None = None,
+    longitude: float = float(),
+    latitude: float = float(),
+    timestamps: Timestamp | DatetimeIndex = Timestamp.now(),
+    start_time: datetime | None = None,
+    periods: int | None = None,
+    frequency: str | None = None,
+    end_time: datetime | None = None,
+    variable_name_as_suffix: bool = True,
+    neighbor_lookup: MethodForInexactMatches = NEIGHBOR_LOOKUP_DEFAULT,
+    tolerance: float | None = TOLERANCE_DEFAULT,
+    mask_and_scale: bool = MASK_AND_SCALE_FLAG_DEFAULT,
+    in_memory: bool = IN_MEMORY_FLAG_DEFAULT,
+    weighting_scheme: TypicalMeteorologicalMonthWeightingScheme = TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT,
+    reference_year: int | None = None,
+    smooth_boundaries: bool = True,
+    verbose: int = VERBOSE_LEVEL_DEFAULT,
+    variable: str | None = None,
+    meteorological_time_series: (
+        Mapping[MeteorologicalVariable, Path | DataArray | Dataset] | None
+    ) = None,
+    data_variables: Mapping[MeteorologicalVariable, str] | None = None,
+):
+    """Calculate TMY using the ISO 15927-4 ECDF Finkelstein-Schafer method."""
+    scheme = normalize_weighting_scheme(weighting_scheme)
+    logger.info(
+        f"TMY weighting scheme: {scheme.value}; variables: "
+        f"{[variable.value for variable in meteorological_variables]}"
+    )
+    ranked_statistics: dict[MeteorologicalVariable, DataArray] = {}
+    weighted_statistics: dict[MeteorologicalVariable, DataArray] = {}
+    finkelstein_schafer_statistics_by_variable: dict[MeteorologicalVariable, dict] = {}
+    location_series_by_variable: dict[MeteorologicalVariable, DataArray | Dataset] = {}
+    reference_ranked: DataArray | None = None
+    yearly_monthly_wind = None
+    long_term_monthly_wind = None
+    wind_requested = MeteorologicalVariable.MEAN_WIND_SPEED in meteorological_variables
+    wind_for_tiebreak = (
+        meteorological_time_series is not None
+        and MeteorologicalVariable.MEAN_WIND_SPEED in meteorological_time_series
+        and not wind_requested
+    )
+
     for meteorological_variable in meteorological_variables:
-
-        # 1 Finkelstein-Schafer statistic for each month and year
-        finkelstein_schafer_statistics = model_weighted_finkelstein_schafer_statistics(
+        logger.debug(f"Calculating FS statistics for {meteorological_variable.value}")
+        variable_time_series = resolve_meteorological_time_series(
+            meteorological_variable,
             time_series=time_series,
-            meteorological_variable=meteorological_variable,
+            meteorological_time_series=meteorological_time_series,
+        )
+        variable_name = resolve_meteorological_data_variable(
+            meteorological_variable,
+            variable=variable,
+            data_variables=data_variables,
+        )
+        location_series = _select_location_series(
+            variable_time_series,
+            meteorological_variable,
+            variable=variable_name,
             longitude=longitude,
             latitude=latitude,
             timestamps=timestamps,
@@ -171,75 +301,138 @@ def calculate_tmy(
             neighbor_lookup=neighbor_lookup,
             tolerance=tolerance,
             in_memory=in_memory,
-            weighting_scheme=weighting_scheme,
             variable_name_as_suffix=variable_name_as_suffix,
             verbose=verbose,
+        )
+        location_series_by_variable[meteorological_variable] = location_series
+        finkelstein_schafer_statistics = (
+            calculate_weighted_finkelstein_schafer_statistics(
+                location_series_data_array=location_series,
+                meteorological_variable=meteorological_variable,
+                weighting_scheme=scheme,
+                verbose=verbose,
+            )
         )
         ranked_finkelstein_schafer_statistic = finkelstein_schafer_statistics.get(
             FinkelsteinSchaferStatisticModel.ranked, NOT_AVAILABLE
         )
-        # 2 Select the best year for each month (based on FS ranking)
-        typical_months = ranked_finkelstein_schafer_statistic.groupby(
-            "month", squeeze=False
-        ).apply(lambda group: group.argmin(dim="year"))
-
-        if isinstance(time_series, DataArray | Dataset):
-            location_series = time_series
-        else:
-            # 3 Select time series from which to extract typical months
-            location_series = select_time_series(
-                time_series=time_series,
-                longitude=longitude,
-                latitude=latitude,
-                timestamps=timestamps,
-                start_time=start_time,
-                end_time=end_time,
-                # convert_longitude_360=convert_longitude_360,
-                mask_and_scale=mask_and_scale,  # True ?
-                neighbor_lookup=neighbor_lookup,
-                tolerance=tolerance,
-                in_memory=in_memory,
-                variable_name_as_suffix=variable_name_as_suffix,
-                verbose=verbose,
+        ranked_statistics[meteorological_variable] = (
+            ranked_finkelstein_schafer_statistic
+        )
+        weighted_statistics[meteorological_variable] = (
+            finkelstein_schafer_statistics.get(
+                FinkelsteinSchaferStatisticModel.weighted, NOT_AVAILABLE
             )
-        typical_meteorological_months = []
-        for month_index, year_index in enumerate(typical_months):
-            year_month = ranked_finkelstein_schafer_statistic.isel(year=year_index, month=month_index)
-            month = year_month.month.values
-            year = year_month.year.values
+        )
+        finkelstein_schafer_statistics_by_variable[meteorological_variable] = (
+            finkelstein_schafer_statistics
+        )
+        reference_ranked = ranked_finkelstein_schafer_statistic
 
-            selected_month_data = location_series.sel(
-                time=f"{year}-{month:02d}"
+        if meteorological_variable == MeteorologicalVariable.MEAN_WIND_SPEED:
+            daily_wind_means = finkelstein_schafer_statistics[
+                DAILY_STATISTICS_COLUMN_NAME
+            ]["mean"]
+            yearly_monthly_wind, long_term_monthly_wind = (
+                calculate_monthly_mean_wind_speed(daily_wind_means)
             )
-            # convert month and year to dimensions -- then, easier to work with !
-            selected_month_data = selected_month_data.expand_dims(year=[year], month=[month])
-            typical_meteorological_months.append(selected_month_data)
 
-        # 4 Merge selected months
-        tmy = merge(typical_meteorological_months)
-        # 4 Concatenate selected months
-        # tmy = concat(typical_meteorological_months, dim='time')
+    if wind_for_tiebreak and yearly_monthly_wind is None:
+        logger.debug("Loading wind speed series for ISO month tie-break")
+        wind_time_series = meteorological_time_series[
+            MeteorologicalVariable.MEAN_WIND_SPEED
+        ]
+        wind_variable = resolve_meteorological_data_variable(
+            MeteorologicalVariable.MEAN_WIND_SPEED,
+            variable=variable,
+            data_variables=data_variables,
+        )
+        location_series = _select_location_series(
+            wind_time_series,
+            MeteorologicalVariable.MEAN_WIND_SPEED,
+            variable=wind_variable,
+            longitude=longitude,
+            latitude=latitude,
+            timestamps=timestamps,
+            start_time=start_time,
+            end_time=end_time,
+            mask_and_scale=mask_and_scale,
+            neighbor_lookup=neighbor_lookup,
+            tolerance=tolerance,
+            in_memory=in_memory,
+            variable_name_as_suffix=variable_name_as_suffix,
+            verbose=verbose,
+        )
+        daily_wind_means = _wind_speed_daily_means(
+            location_series,
+            MeteorologicalVariable.MEAN_WIND_SPEED,
+        )
+        if daily_wind_means is not None:
+            yearly_monthly_wind, long_term_monthly_wind = (
+                calculate_monthly_mean_wind_speed(daily_wind_means)
+            )
 
-        # # 5 Smooth discontinuities between months ? ------------------------
-        # tmy_smoothed = tmy.interpolate_na(dim="time", method="linear")
-        # --------------------------------------------------------------------
+    if reference_ranked is None:
+        raise ValueError("At least one meteorological variable is required.")
+
+    combined_score = combine_ranked_finkelstein_schafer_statistics(
+        ranked_statistics,
+        scheme,
+        weighted_statistics=weighted_statistics,
+    )
+    combined_score = reject_incompletely_covered_months(
+        combined_score,
+        _time_indexes_for_coverage(location_series_by_variable),
+    )
+    typical_month_indices = select_typical_months(
+        combined_score,
+        weighting_scheme=scheme,
+        yearly_monthly_wind=yearly_monthly_wind,
+        long_term_monthly_wind=long_term_monthly_wind,
+    )
+    logger.debug(f"Combined score dimensions: {dict(combined_score.sizes)}")
+    logger.debug(
+        f"Typical month source indices: {typical_month_indices.values.tolist()}"
+    )
+    source_years = typical_month_source_years(typical_month_indices, reference_ranked)
+    logger.debug(f"Typical month source years: {source_years.values.tolist()}")
+
+    tmy_statistics = {}
+    for meteorological_variable in meteorological_variables:
+        logger.debug(f"Assembling TMY series for {meteorological_variable.value}")
+        location_series = location_series_by_variable[meteorological_variable]
+
+        tmy = assemble_typical_meteorological_year(
+            location_series,
+            typical_month_indices,
+            reference_ranked,
+            reference_year=reference_year,
+            use_source_year_calendar=True,
+        )
+        if smooth_boundaries:
+            tmy = smooth_month_boundaries(tmy)
+        tmy = name_tmy_series(tmy, meteorological_variable.value)
 
         components_container = {
-            "Metadata": lambda: {
+            "metadata": lambda: {},
+            "tmy_results": lambda: {
+                TMY_COLUMN_NAME: tmy,
+                TYPICAL_MONTHS_COLUMN_NAME: typical_month_indices,
+                SOURCE_YEARS_COLUMN_NAME: source_years,
+                COMBINED_SCORE_COLUMN_NAME: combined_score,
             },
-            "TMY": lambda: {
-                "TMY": tmy,
-                "Typical months": typical_months,
-            },
-            "Input data": lambda: {
+            "input_data": lambda: {
                 meteorological_variable: location_series,
             },
         }
-        components:dict = {}
+        components: dict = {}
         for _, component in components_container.items():
-            components.update(component()) # type: ignore[call-overload]
+            components.update(component())
 
-        tmy_statistics[meteorological_variable] = components | finkelstein_schafer_statistics
+        tmy_statistics[meteorological_variable] = (
+            components
+            | finkelstein_schafer_statistics_by_variable[meteorological_variable]
+        )
 
     if verbose > DEBUG_AFTER_THIS_VERBOSITY_LEVEL:
         debug(locals())

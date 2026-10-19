@@ -22,6 +22,20 @@ from pvgis.core.caching import custom_cached
 from pvgis.log import log_data_fingerprint, log_function_call, logger
 
 
+def _inclusive_hourly_end_time(end_time: datetime) -> datetime:
+    """Treat date-only end times as inclusive through 23:00 for hourly series."""
+    if hasattr(end_time, "to_pydatetime"):
+        end_time = end_time.to_pydatetime()
+    if (
+        end_time.hour == 0
+        and end_time.minute == 0
+        and end_time.second == 0
+        and end_time.microsecond == 0
+    ):
+        return end_time.replace(hour=23)
+    return end_time
+
+
 def remap_to_2013(ts):
     """Point to 2013-01-01 for spectral effect factor/s. This is a HACK.-
 
@@ -145,8 +159,10 @@ def select_time_series(
 
         elif end_time and not start_time:  # set `start_time` to beginning of series
             start_time = location_time_series.time.values[0]
+            end_time = _inclusive_hourly_end_time(end_time)
 
         else:  # Convert `start_time` & `end_time` to the correct string format
+            end_time = _inclusive_hourly_end_time(end_time)
             start_time = start_time.strftime("%Y-%m-%d %H:%M:%S")
             end_time = end_time.strftime("%Y-%m-%d %H:%M:%S")
 
@@ -410,8 +426,10 @@ def select_time_series_from_array_or_set(
 
         elif end_time and not start_time:  # set `start_time` to beginning of series
             start_time = location_time_series.time.values[0]
+            end_time = _inclusive_hourly_end_time(end_time)
 
         else:  # Convert `start_time` & `end_time` to the correct string format
+            end_time = _inclusive_hourly_end_time(end_time)
             start_time = start_time.strftime("%Y-%m-%d %H:%M:%S")
             end_time = end_time.strftime("%Y-%m-%d %H:%M:%S")
 

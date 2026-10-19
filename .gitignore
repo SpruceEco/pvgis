@@ -314,7 +314,10 @@ tags
 *.3dm
 *.max
 
-# NetCDF
+# NetCDF (keep sample datasets under data/)
 *.nc
+!data/*.nc
 
-# End of https://www.toptal.com/developers/gitignore/api/images
+
+# EPW files
+*.epw

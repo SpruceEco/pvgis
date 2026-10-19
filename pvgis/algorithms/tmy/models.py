@@ -1,35 +1,40 @@
-from typing import Dict, List, Callable, Sequence, Type
+from typing import List, Sequence, Type
 from enum import Enum
-from pvgis.api.tmy.plot import plot_tmy
-from pvgis.api.tmy.plot import (
-    plot_long_term_monthly_ecdfs,
-    # plot_yearly_monthly_ecdfs_with_seaborn,
-)
-from pvgis.api.tmy.plot import plot_ranked_finkelstein_schafer_statistic
-from pvgis.api.tmy.plot import plot_finkelstein_schafer_statistic
-from pvgis.api.tmy.plot import plot_long_term_monthly_ecdfs
-from pvgis.api.tmy.plot import plot_yearly_monthly_ecdfs
-from pvgis.algorithms.tmy.weighting_scheme_model import MeteorologicalVariable
 
-YEARLY_MONTHLY_ECDFs_COLUMN_NAME = 'Yearly-Monthly-ECDFs'
-LONG_TERM_MONTHLY_ECDFs_COLUMN_NAME = 'Long-term-Monthly-ECDFs'
-UNALIGNED_LONG_TERM_MONTHLY_ECDFs_COLUMN_NAME = 'Unaligned-Long-term-Monthly-ECDFs'
+from pvgis.algorithms.tmy.weighting_scheme_model import MeteorologicalVariable
+from pvgis.constants import (
+    DAILY_STATISTICS_COLUMN_NAME,
+    FINKELSTEIN_SCHAEFER_COLUMN_NAME,
+    LONG_TERM_MONTHLY_ECDFS_COLUMN_NAME,
+    RANKED_COLUMN_NAME,
+    TMY_COLUMN_NAME,
+    WEIGHTED_COLUMN_NAME,
+    YEARLY_MONTHLY_ECDFS_COLUMN_NAME,
+)
 
 
 class EmpiricalCumulativeDistributionFunction(str, Enum):
     all = "all"
-    yearly_ecdf = YEARLY_MONTHLY_ECDFs_COLUMN_NAME
-    long_term_ecdf = LONG_TERM_MONTHLY_ECDFs_COLUMN_NAME
+    yearly_ecdf = YEARLY_MONTHLY_ECDFS_COLUMN_NAME
+    long_term_ecdf = LONG_TERM_MONTHLY_ECDFS_COLUMN_NAME
+
+
+class FinkelsteinSchaferMethod(str, Enum):
+    """Method used to compute the Finkelstein-Schafer statistic."""
+
+    ISO_15927_4_ECDF = "ISO-15927-4-ECDF"
+    PVGIS_LEGACY_SORTED = "PVGIS-legacy-sorted"
+
+
+FINKELSTEIN_SCHAEFER_METHOD_DEFAULT = FinkelsteinSchaferMethod.ISO_15927_4_ECDF
 
 
 class FinkelsteinSchaferStatisticModel(str, Enum):
     all = "all"
-    ranked = "Ranked"
-    weighted = "Weighted"
-    # weights = "Weights"
-    # weighting = "Weighting scheme"
-    # weightor = "Weighting variable"
-    finkelsteinschafer = "Finkelstein-Schafer"
+    ranked = RANKED_COLUMN_NAME
+    weighted = WEIGHTED_COLUMN_NAME
+    finkelsteinschafer = FINKELSTEIN_SCHAEFER_COLUMN_NAME
+    daily_statistics = DAILY_STATISTICS_COLUMN_NAME
 
 
 def create_combined_enum(name, bases, additional_members=None):
@@ -57,7 +62,7 @@ def create_combined_enum(name, bases, additional_members=None):
 TMYStatisticModel = create_combined_enum(
     "TMYStatisticModel", 
     (EmpiricalCumulativeDistributionFunction, FinkelsteinSchaferStatisticModel), 
-    additional_members={"tmy": "TMY"}
+    additional_members={"tmy": TMY_COLUMN_NAME}
 )
 
 
@@ -83,11 +88,9 @@ def select_meteorological_variables(
     return [enum_type(variable) for variable in meteorological_variables]
 
 
-PLOT_FUNCTIONS: Dict[TMYStatisticModel, Callable] = {
-    TMYStatisticModel.tmy: plot_tmy,
-    FinkelsteinSchaferStatisticModel.ranked: plot_ranked_finkelstein_schafer_statistic,
-    FinkelsteinSchaferStatisticModel.weighted: plot_finkelstein_schafer_statistic,
-    FinkelsteinSchaferStatisticModel.finkelsteinschafer: plot_finkelstein_schafer_statistic,
-    EmpiricalCumulativeDistributionFunction.long_term_ecdf: plot_long_term_monthly_ecdfs,
-    EmpiricalCumulativeDistributionFunction.yearly_ecdf: plot_yearly_monthly_ecdfs,
-}
+def tmy_statistic_result_key(statistic: TMYStatisticModel) -> str:
+    """Return the results-dictionary key for a TMY statistic."""
+    key = statistic.value
+    while isinstance(key, Enum):
+        key = key.value
+    return str(key)

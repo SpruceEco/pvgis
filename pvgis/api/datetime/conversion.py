@@ -53,3 +53,47 @@ def convert_timestamps_to_utc(
         )
 
     return utc_timestamps
+
+
+def convert_utc_timestamps_for_display(
+    timestamps: Timestamp | DatetimeIndex | None,
+    timezone: ZoneInfo | None = None,
+) -> Timestamp | DatetimeIndex | None:
+    """Convert UTC (or naive-as-UTC) timestamps to a display timezone.
+
+    Parameters
+    ----------
+    timestamps : Timestamp or DatetimeIndex or None
+        UTC-aware timestamps, or naive timestamps interpreted as UTC.
+    timezone : ZoneInfo or None, optional
+        Target display timezone. When ``None`` or UTC, naive UTC wall times are
+        returned.
+
+    Returns
+    -------
+    Timestamp or DatetimeIndex or None
+        Timestamps converted for display, or ``None`` when ``timestamps`` is
+        ``None``.
+    """
+    if timestamps is None:
+        return None
+
+    if isinstance(timestamps, Timestamp):
+        utc = (
+            timestamps.tz_localize(ZONEINFO_UTC)
+            if timestamps.tz is None
+            else timestamps.tz_convert(ZONEINFO_UTC)
+        )
+        if timezone is None or timezone == ZONEINFO_UTC:
+            return utc.tz_localize(None)
+        return utc.tz_convert(timezone)
+
+    index = DatetimeIndex(timestamps)
+    if index.tz is None:
+        index = index.tz_localize(ZONEINFO_UTC)
+    else:
+        index = index.tz_convert(ZONEINFO_UTC)
+
+    if timezone is None or timezone == ZONEINFO_UTC:
+        return index.tz_localize(None)
+    return index.tz_convert(timezone)

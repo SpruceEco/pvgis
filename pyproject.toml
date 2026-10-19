@@ -23,7 +23,7 @@ dependencies = [
   "numpy",
   "rich",
   "pandas",
-  "xarray==2025.4.0",
+  "xarray",
   "loguru",
   "richuru",
   "xarray_extras",
@@ -49,10 +49,11 @@ dependencies = [
   "bottleneck",
   "h5netcdf",
   "llvmlite",
-  "zarr==3.0.10",
+  "zarr>=3.0.10",
   "click==8.1.7",
   "geopandas>=0.14.0",
   "shapely>=2.0.0",
+  "timezonefinder",
 ]
 classifiers = [
   'Development Status :: 4 - Beta',
