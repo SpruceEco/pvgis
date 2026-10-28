@@ -103,10 +103,17 @@ def apply_reflectivity_factor_for_nondirect_irradiance(
     This isn't the cleanest solution ever ! ------------------------- ReviewMe
 
     """
-    # A single reflectivity coefficient
-    ground_reflected_irradiance_reflectivity_coefficient = sin(surface_tilt) + (
-        surface_tilt - sin(surface_tilt)
-    ) / (1 - cos(surface_tilt))
+    # sin(β) + (β - sin(β)) / (1 - cos(β)). The denominator is 0 for a flat
+    # surface (β = 0), which the optimiser hits on the rear side when the
+    # front tilt is π. The limit of the expression there is 0.
+    sine_tilt = sin(surface_tilt)
+    one_minus_cosine_tilt = 1 - cos(surface_tilt)
+    if one_minus_cosine_tilt == 0:
+        ground_reflected_irradiance_reflectivity_coefficient = 0.0
+    else:
+        ground_reflected_irradiance_reflectivity_coefficient = sine_tilt + (
+            surface_tilt - sine_tilt
+        ) / one_minus_cosine_tilt
 
     # The reflectivity factor
     ground_reflected_inclined_irradiance_reflectivity_factor = calculate_reflectivity_factor_for_nondirect_irradiance(
