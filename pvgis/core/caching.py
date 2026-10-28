@@ -1,3 +1,4 @@
+import threading
 from functools import wraps
 
 from cachetools import cached, LRUCache
@@ -118,13 +119,17 @@ def custom_cached(func):
 
     """
     cache_memory = LRUCache(maxsize=CACHE_MAXSIZE)
+    # LRUCache updates its order on every read. Multiple surfaces run in a
+    # thread pool and share these caches, so an unlocked cache raises
+    # KeyError / "OrderedDict mutated during iteration" at random.
+    lock = threading.Lock()
 
     # Register cache immediately
     if cache_memory not in PVGIS_INTERNAL_CACHE_REGISTRY:
         register_cache(cache_memory)
 
     @wraps(func)
-    @cached(cache=cache_memory, key=generate_custom_hashkey)
+    @cached(cache=cache_memory, key=generate_custom_hashkey, lock=lock)
     def wrapper(*args, **kwargs):
         return func(*args, **kwargs)
 
