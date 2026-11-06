@@ -362,12 +362,19 @@ def analyse_photovoltaic_performance(
         )
         n_periods = count_aggregation_periods(timestamps, frequency)
         photovoltaic_energy_mean = photovoltaic_energy / n_periods
+        # This series was multiplied by peak power. 1 kWp produces 1 W per
+        # W/m², so the loss undoes that factor. A missing or zero rating stays 1.
+        specific_photovoltaic_power = photovoltaic_power / (peak_power or 1)
+        specific_photovoltaic_power_mean = photovoltaic_power_mean / (peak_power or 1)
     else:
-        # Multiple surfaces
+        # Each surface was multiplied by its own rating. In-plane irradiance
+        # for this dictionary is the sum of the surfaces, so the loss sums
+        # each surface's watts divided by that surface's rating.
         photovoltaic_energy = 0
+        specific_photovoltaic_power = 0
+        specific_photovoltaic_power_mean = 0
         n_periods = count_aggregation_periods(timestamps, frequency)
         for idx, peak_power_value in enumerate(peak_power):
-            # Photovoltaic Power
             surface_key = f"surface_{idx}"
             photovoltaic_power_series = dictionary.get(surface_key, {}).get(
                 PHOTOVOLTAIC_POWER_COLUMN_NAME, numpy.array([])
@@ -387,11 +394,15 @@ def analyse_photovoltaic_performance(
                 timestamps,
                 dictionary,
             )
+            specific_photovoltaic_power += photovoltaic_power / (peak_power_value or 1)
+            specific_photovoltaic_power_mean += photovoltaic_power_mean / (
+                peak_power_value or 1
+            )
         photovoltaic_energy_mean = photovoltaic_energy / n_periods
 
-    # Total effect
-    total_effect = photovoltaic_power - inclined_irradiance
-    total_effect_mean = photovoltaic_power_mean - inclined_irradiance_mean
+    # Total effect, in the same units as in-plane irradiation
+    total_effect = specific_photovoltaic_power - inclined_irradiance
+    total_effect_mean = specific_photovoltaic_power_mean - inclined_irradiance_mean
     with numpy.errstate(divide="ignore", invalid="ignore"):  # if irradiance == 0
         total_effect_percentage = where(
             inclined_irradiance != 0,
