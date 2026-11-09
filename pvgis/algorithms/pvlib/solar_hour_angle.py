@@ -35,7 +35,7 @@ def calculate_solar_hour_angle_series_pvlib(
 ) -> SolarHourAngle:
     """Calculate the solar hour angle in radians."""
     equation_of_time_series = pvlib.solarposition.equation_of_time_spencer71(
-        timestamps.dayofyear
+        timestamps.day_of_year
     )
     solar_hour_angle_series = pvlib.solarposition.hour_angle(
         timestamps, longitude.degrees, equation_of_time=equation_of_time_series
