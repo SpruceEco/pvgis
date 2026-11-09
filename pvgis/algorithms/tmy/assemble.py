@@ -36,10 +36,6 @@ def _resolve_assembly_frequency(month_slices: Sequence[DataArray | Dataset]) -> 
     return to_offset(pd.Timedelta(hours=period_hours)).freqstr
 
 
-def _advance_timestamp(timestamp: pd.Timestamp, frequency: str) -> pd.Timestamp:
-    return timestamp + to_offset(frequency)
-
-
 def _drop_leap_day(series: DataArray | Dataset) -> DataArray | Dataset:
     """Remove 29 February so the TMY is always a 365-day year.
 
@@ -129,6 +125,11 @@ def name_tmy_series(
     return tmy
 
 
+def _slice_timestamps(month_slice: DataArray | Dataset) -> pd.DatetimeIndex:
+    """Time coordinate already on the selected month. Do not build another one."""
+    return pd.DatetimeIndex(month_slice.get_index("time"))
+
+
 def _build_source_year_time_index(
     month_slices: Sequence[DataArray | Dataset],
     months: Sequence[int],
@@ -136,16 +137,11 @@ def _build_source_year_time_index(
     *,
     frequency: str,
 ) -> pd.DatetimeIndex:
-    """Build timestamps using each typical month's source calendar year."""
+    """Keep each typical month on the timestamps it was selected with."""
+    del months, source_years, frequency
     timestamps: list[pd.Timestamp] = []
-    for month_slice, month, source_year in zip(month_slices, months, source_years):
-        periods = month_slice.sizes["time"]
-        month_times = pd.date_range(
-            start=pd.Timestamp(int(source_year), int(month), 1),
-            periods=periods,
-            freq=frequency,
-        )
-        timestamps.extend(month_times)
+    for month_slice in month_slices:
+        timestamps.extend(_slice_timestamps(month_slice))
     return pd.DatetimeIndex(timestamps)
 
 
@@ -155,15 +151,12 @@ def _build_reference_year_time_index(
     *,
     frequency: str,
 ) -> pd.DatetimeIndex:
+    """Same timestamps, with the year replaced by ``reference_year``."""
+    del frequency
     timestamps: list[pd.Timestamp] = []
-    next_start = pd.Timestamp(reference_year, 1, 1)
-
     for month_slice in month_slices:
-        periods = month_slice.sizes["time"]
-        month_times = pd.date_range(start=next_start, periods=periods, freq=frequency)
-        timestamps.extend(month_times)
-        next_start = _advance_timestamp(month_times[-1], frequency)
-
+        source_times = _slice_timestamps(month_slice)
+        timestamps.extend(source_times.map(lambda stamp: stamp.replace(year=reference_year)))
     return pd.DatetimeIndex(timestamps)
 
 

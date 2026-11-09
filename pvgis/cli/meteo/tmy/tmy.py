@@ -7,6 +7,7 @@ from pandas import DatetimeIndex, Timestamp
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from pvgis.algorithms.tmy.assemble import name_tmy_series
 from pvgis.algorithms.tmy.models import (
     TMYStatisticModel,
     select_tmy_models,
@@ -35,9 +36,9 @@ from pvgis.api.tmy.pvgis_legacy.tmy import (
 from pvgis.api.quick_response_code import QuickResponseCode
 from pvgis.api.utilities.conversions import convert_float_to_degrees_if_requested
 from pvgis.api.datetime.conversion import convert_timestamps_to_utc
+from pvgis.api.datetime.time_offset import resolve_time_offset_hours
 from pvgis.api.tmy.time_offset import (
     calculate_standard_timezone_offset_from_location,
-    resolve_irradiance_time_offset_hours,
 )
 from pvgis.api.tmy.tmy import calculate_tmy
 from pvgis.api.series.models import MethodForInexactMatches
@@ -46,9 +47,14 @@ from pvgis.cli.meteo.tmy.helpers.legacy_inputs import (
     build_pvgis_legacy_meteorological_time_series_inputs,
     materialize_pvgis_legacy_meteorological_time_series,
 )
+from pvgis.api.tmy.fixed_output import (
+    assemble_on_typical_months,
+    attach_fixed_tmy_output,
+)
 from pvgis.cli.meteo.tmy.helpers.inputs import (
     build_meteorological_time_series_inputs,
     materialize_meteorological_time_series,
+    resolve_fixed_tmy_sources,
 )
 from pvgis.cli.meteo.tmy.helpers.output import (
     build_epw_input_hourly_series,
@@ -57,9 +63,10 @@ from pvgis.cli.meteo.tmy.helpers.output import (
     print_tmy_location_and_time,
     print_tmy_summary,
     print_tmy_verbose,
+    tmy_series_for_verbosity,
     tmy_source_year_timestamps,
     tmy_variable_unit,
-    _tmy_variable_display_name,
+    _tmy_hourly_series_display_name,
     uniplot_tmy_series,
     write_tmy_csv,
     write_tmy_epw,
@@ -71,6 +78,7 @@ from pvgis.cli.typer.meteorological_series import (
     typer_option_global_horizontal_irradiance_series,
     typer_option_direct_horizontal_irradiance_series,
     typer_option_wind_speed_series,
+    typer_option_wind_direction_series,
     typer_option_surface_thermal_radiation_series,
     typer_option_surface_pressure_series,
 )
@@ -82,6 +90,7 @@ from pvgis.cli.typer.timestamps import typer_option_start_time
 from pvgis.cli.typer.timestamps import typer_option_periods
 from pvgis.cli.typer.timestamps import typer_option_frequency
 from pvgis.cli.typer.timestamps import typer_option_end_time
+from pvgis.cli.typer.timestamps import typer_option_time_offset_data
 from pvgis.cli.typer.timestamps import typer_option_timezone
 from pvgis.cli.typer.helpers import typer_option_convert_longitude_360
 from pvgis.cli.typer.time_series import typer_option_nearest_neighbor_lookup
@@ -93,7 +102,6 @@ from pvgis.cli.typer.statistics import typer_option_groupby
 from pvgis.cli.typer.output import typer_option_rounding_places
 from pvgis.cli.typer.output import typer_option_csv
 from pvgis.cli.typer.output import typer_option_epw
-from pvgis.cli.typer.output import typer_option_irradiance_time_offset
 from pvgis.cli.typer.output import typer_option_output_filename
 from pvgis.cli.typer.output import typer_option_variable_name_as_suffix
 from pvgis.cli.typer.output import typer_option_angle_output_units
@@ -127,6 +135,7 @@ from pvgis.constants import (
     QUIET_FLAG_DEFAULT,
     RADIANS,
     SOURCE_YEARS_COLUMN_NAME,
+    TYPICAL_MONTHS_COLUMN_NAME,
     TERMINAL_WIDTH_FRACTION,
     TIMEZONE_DEFAULT,
     UNIPLOT_FLAG_DEFAULT,
@@ -167,6 +176,9 @@ def tmy(
         Path | None, typer_option_direct_horizontal_irradiance_series
     ] = None,
     wind_speed_series: Annotated[object, typer_option_wind_speed_series] = None,
+    wind_direction_series: Annotated[
+        Path | None, typer_option_wind_direction_series
+    ] = None,
     surface_thermal_radiation_series: Annotated[
         Path | None, typer_option_surface_thermal_radiation_series
     ] = None,
@@ -185,9 +197,7 @@ def tmy(
     groupby: Annotated[str | None, typer_option_groupby] = GROUPBY_DEFAULT,
     csv: Annotated[Path | None, typer_option_csv] = CSV_PATH_DEFAULT,
     epw: Annotated[Path | None, typer_option_epw] = EPW_PATH_DEFAULT,
-    irradiance_time_offset: Annotated[
-        object, typer_option_irradiance_time_offset
-    ] = 0.0,
+    time_offset_data: Annotated[object, typer_option_time_offset_data] = None,
     angle_output_units: Annotated[str, typer_option_angle_output_units] = RADIANS,
     rounding_places: Annotated[
         int | None, typer_option_rounding_places
@@ -254,6 +264,30 @@ def tmy(
     - ``--global-horizontal-irradiance-series`` and
       ``--direct-horizontal-irradiance-series`` fall back to the PVGIS clear-sky
       model (using ``--elevation``) when no file is provided.
+    - ``--wind-direction-series`` is optional. When given, it is copied onto
+      the selected months and written to the EPW wind-direction field.
+      Otherwise that field is 999.
+
+    The table, CSV, and EPW file always include global horizontal irradiance,
+    direct horizontal irradiance, diffuse horizontal irradiance (global minus
+    direct horizontal), temperature, wind speed, surface pressure, and surface
+    thermal radiation downwards, whether or not the weighting scheme used them
+    to choose the months. Wind direction is included when a file is given.
+    Verbosity adds the same series to the terminal, the series CSV, and
+    ``--uniplot``:
+
+    - no ``-v``: monthly means of the fixed series in the terminal. The series
+      CSV and uniplot, when requested, hold the same fixed series.
+    - ``-v``: the terminal also prints the hourly table of the fixed series.
+      The monthly summary, the series CSV, and the uniplot stay on that
+      fixed set.
+    - ``-vv``: the monthly summary, the hourly table, the series CSV, and the
+      uniplot also include series that entered month selection and are not
+      in the fixed set, such as direct normal irradiance when the scheme
+      weights it.
+    - ``-vvv`` and above: the same columns as ``-vv``.
+
+    The month-to-year CSV and the EPW file do not change with ``-v``.
 
     Every file is assumed to hold a single data variable, which is selected
     automatically. When temperature is a constant (no file), the reference grid
@@ -331,8 +365,8 @@ def tmy(
                 latitude=latitude_degrees,
                 elevation=elevation,
                 timestamps=timestamps,
-                start_time=start_time,
-                end_time=end_time,
+                start_time=None,
+                end_time=None,
                 neighbor_lookup=neighbor_lookup,
                 tolerance=tolerance,
                 mask_and_scale=mask_and_scale,
@@ -368,8 +402,8 @@ def tmy(
             latitude=latitude_degrees,
             elevation=elevation,
             timestamps=timestamps,
-            start_time=start_time,
-            end_time=end_time,
+            start_time=None,
+            end_time=None,
             neighbor_lookup=neighbor_lookup,
             tolerance=tolerance,
             mask_and_scale=mask_and_scale,
@@ -391,8 +425,8 @@ def tmy(
                 longitude=longitude_degrees,
                 latitude=latitude_degrees,
                 timestamps=timestamps,
-                start_time=start_time,
-                end_time=end_time,
+                start_time=None,
+                end_time=None,
                 neighbor_lookup=neighbor_lookup,
                 tolerance=tolerance,
                 mask_and_scale=mask_and_scale,
@@ -408,10 +442,10 @@ def tmy(
                 longitude=longitude_degrees,
                 latitude=latitude_degrees,
                 timestamps=timestamps,
-                start_time=start_time,
+                start_time=None,
                 periods=periods,
                 frequency=frequency,
-                end_time=end_time,
+                end_time=None,
                 neighbor_lookup=neighbor_lookup,
                 tolerance=tolerance,
                 mask_and_scale=mask_and_scale,
@@ -425,11 +459,62 @@ def tmy(
                 verbose=verbose,
             )
 
+    fixed_sources = resolve_fixed_tmy_sources(
+        meteorological_time_series,
+        temperature_series=temperature_series,
+        relative_humidity_series=relative_humidity_series,
+        dew_point_temperature_series=dew_point_temperature_series,
+        global_horizontal_irradiance_series=global_horizontal_irradiance_series,
+        direct_horizontal_irradiance_series=direct_horizontal_irradiance_series,
+        wind_speed_series=wind_speed_series,
+        wind_direction_series=wind_direction_series,
+        surface_pressure_series=surface_pressure_series,
+        surface_thermal_radiation_series=surface_thermal_radiation_series,
+        longitude=longitude_degrees,
+        latitude=latitude_degrees,
+        elevation=elevation,
+        timestamps=timestamps,
+        start_time=None,
+        end_time=None,
+        neighbor_lookup=neighbor_lookup,
+        tolerance=tolerance,
+        mask_and_scale=mask_and_scale,
+        in_memory=in_memory,
+        verbose=verbose,
+        frequency=frequency,
+        log=log,
+    )
+    selection_results = tmy_results
+    published = attach_fixed_tmy_output(
+        selection_results,
+        fixed_sources,
+        elevation=elevation,
+    )
+    epw_results = dict(selection_results)
+    epw_results.update(published)
+    humidity = MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY
+    if humidity not in epw_results and humidity in fixed_sources:
+        template = next(iter(selection_results.values()))
+        epw_results[humidity] = {
+            TMY_COLUMN_NAME: name_tmy_series(
+                assemble_on_typical_months(fixed_sources[humidity], template),
+                humidity.value,
+            ),
+            TYPICAL_MONTHS_COLUMN_NAME: template[TYPICAL_MONTHS_COLUMN_NAME],
+            SOURCE_YEARS_COLUMN_NAME: template[SOURCE_YEARS_COLUMN_NAME],
+        }
+    tmy_results = published
+    detailed_results = tmy_series_for_verbosity(
+        verbose,
+        published,
+        selection_results,
+    )
+
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     latitude = convert_float_to_degrees_if_requested(latitude, angle_output_units)
 
-    resolved_irradiance_time_offset = resolve_irradiance_time_offset_hours(
-        irradiance_time_offset,
+    resolved_irradiance_time_offset = resolve_time_offset_hours(
+        time_offset_data,
         longitude=longitude_degrees,
         latitude=latitude_degrees,
     )
@@ -445,7 +530,7 @@ def tmy(
                 meteorological_variable.value: (
                     tmy_results[meteorological_variable][TMY_COLUMN_NAME].to_dict()
                 )
-                for meteorological_variable in meteorological_variables
+                for meteorological_variable in tmy_results
             }
         )
 
@@ -483,12 +568,12 @@ def tmy(
             statistics_by_variable=tmy_results,
         )
         print_tmy_summary(
-            tmy_results,
+            detailed_results,
             rounding_places=rounding_places,
         )
         if verbose > 0:
             print_tmy_verbose(
-                tmy_results,
+                detailed_results,
                 longitude=longitude,
                 latitude=latitude,
                 rounding_places=rounding_places,
@@ -503,7 +588,7 @@ def tmy(
         from pvgis.cli.print.series import print_series_statistics
 
         statistics_panels = []
-        for meteorological_variable in meteorological_variables:
+        for meteorological_variable in tmy_results:
             tmy_series = tmy_results[meteorological_variable][TMY_COLUMN_NAME]
             statistics_panels.append(
                 print_series_statistics(
@@ -513,7 +598,7 @@ def tmy(
                     groupby=groupby,
                     title=(
                         "Typical Meteorological Year "
-                        f"({_tmy_variable_display_name(meteorological_variable)})"
+                        f"({_tmy_hourly_series_display_name(meteorological_variable)})"
                     ),
                     rounding_places=rounding_places,
                     return_panel=True,
@@ -523,10 +608,7 @@ def tmy(
 
     if uniplot:
         uniplot_tmy_series(
-            {
-                meteorological_variable: tmy_results[meteorological_variable]
-                for meteorological_variable in meteorological_variables
-            },
+            detailed_results,
             terminal_width_fraction=terminal_width_fraction,
         )
 
@@ -537,10 +619,7 @@ def tmy(
         )
         if TMYStatisticModel.tmy in selected_statistics:
             plot_tmy_year_results(
-                {
-                    meteorological_variable: tmy_results[meteorological_variable]
-                    for meteorological_variable in meteorological_variables
-                },
+                tmy_results,
                 weighting_scheme=weighting_scheme,
                 limit_x_axis_to_tmy_extent=limit_x_axis_to_tmy_extent,
                 show_input_series=show_input_series,
@@ -557,8 +636,9 @@ def tmy(
         if additional_statistics:
             plot_tmy_statistic_results(
                 {
-                    meteorological_variable: tmy_results[meteorological_variable]
+                    meteorological_variable: selection_results[meteorological_variable]
                     for meteorological_variable in meteorological_variables
+                    if meteorological_variable in selection_results
                 },
                 additional_statistics,
                 weighting_scheme=weighting_scheme,
@@ -580,7 +660,7 @@ def tmy(
                                 TMY_COLUMN_NAME
                             ].to_dict()
                         )
-                        for meteorological_variable in meteorological_variables
+                        for meteorological_variable in tmy_results
                     }
                 ),
             }
@@ -593,10 +673,11 @@ def tmy(
 
     if csv:
         selection_path, series_path = write_tmy_csv(
-            tmy_results,
+            detailed_results,
             csv,
             rounding_places=rounding_places,
             timezone=timezone,
+            time_offset_hours=resolved_irradiance_time_offset,
         )
         if not quiet:
             print(f"Wrote TMY [bold]{selection_path.resolve()}[/bold]")
@@ -619,8 +700,8 @@ def tmy(
             latitude=latitude_degrees,
             elevation=elevation,
             timestamps=timestamps,
-            start_time=start_time,
-            end_time=end_time,
+            start_time=None,
+            end_time=None,
             neighbor_lookup=neighbor_lookup,
             tolerance=tolerance,
             mask_and_scale=mask_and_scale,
@@ -639,13 +720,14 @@ def tmy(
             ),
         )
         epw_path = write_tmy_epw(
-            tmy_results,
+            epw_results,
             epw,
             longitude=longitude_degrees,
             latitude=latitude_degrees,
             elevation=elevation,
             timezone_offset=epw_timezone_offset,
             irradiance_time_offset=resolved_irradiance_time_offset,
+            solar_time_includes_offset=True,
             legacy_beam_is_horizontal=True,
             input_hourly_series=epw_input_series,
         )

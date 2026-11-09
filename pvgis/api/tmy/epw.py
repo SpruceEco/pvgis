@@ -311,6 +311,32 @@ def _add_source_years_to_calendar(
     return calendar.join(source_years, on=EPW_CALENDAR_MONTH_COLUMN_NAME, how="left")
 
 
+def _epw_wind_direction(values: np.ndarray | None) -> np.ndarray:
+    """Return wind direction in degrees, with 999 where it is missing."""
+    if values is None:
+        return np.full(HOURS_IN_NON_LEAP_YEAR, EPW_WIND_DIRECTION_MISSING)
+    direction = np.asarray(values, dtype=float).reshape(-1)
+    missing = ~np.isfinite(direction) | (direction >= EPW_WIND_DIRECTION_MISSING)
+    rounded = np.mod(np.rint(direction), 360.0)
+    return np.where(missing, EPW_WIND_DIRECTION_MISSING, rounded)
+
+
+def _timestamps_at_irradiance_time(
+    timestamps: pd.DatetimeIndex,
+    irradiance_time_offset: float,
+) -> pd.DatetimeIndex:
+    """Move timestamps to the satellite observation time.
+
+    ``tmy_hourly`` adds the image time offset to solar time inside
+    ``joules_onetime`` before it turns the horizontal beam into direct normal
+    irradiance. Longitude and the equation of time are already part of the
+    solar-position model, so only this offset is applied here.
+    """
+    if not irradiance_time_offset:
+        return timestamps
+    return timestamps + pd.to_timedelta(float(irradiance_time_offset), unit="h")
+
+
 def assemble_epw_hourly_data_frame(
     context: _EpwAssemblyContext,
     *,
@@ -319,6 +345,7 @@ def assemble_epw_hourly_data_frame(
     elevation: float,
     reference_year: int,
     legacy_beam_is_horizontal: bool,
+    irradiance_time_offset: float = 0.0,
 ) -> polars.DataFrame:
     """Assemble hourly EPW meteorological data in a Polars DataFrame."""
     dry_bulb_temperature = context.values(
@@ -339,6 +366,12 @@ def assemble_epw_hourly_data_frame(
         MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE,
         HOURS_IN_NON_LEAP_YEAR,
     )
+    horizontal_beam = context.values(
+        MeteorologicalVariable.DIRECT_HORIZONTAL_IRRADIANCE,
+        HOURS_IN_NON_LEAP_YEAR,
+    )
+    if legacy_beam_is_horizontal and horizontal_beam is not None:
+        direct_normal_irradiance = horizontal_beam
     global_horizontal_irradiance = context.values(
         MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE,
         HOURS_IN_NON_LEAP_YEAR,
@@ -386,11 +419,14 @@ def assemble_epw_hourly_data_frame(
             "time"
         )
     )
-    # Solar geometry stays in UTC; EPW LOCATION uses local standard-time offset only.
+    # LOCATION carries the local standard-time zone. Solar altitude uses the
+    # series timestamps in UTC, shifted by the satellite image time offset.
     solar_altitude_radians = model_solar_altitude_series(
         longitude=Longitude(value=longitude, unit="degrees"),
         latitude=Latitude(value=latitude, unit="degrees"),
-        timestamps=timestamps,
+        timestamps=_timestamps_at_irradiance_time(
+            timestamps, irradiance_time_offset
+        ),
         timezone=ZONEINFO_UTC,
     ).value.reshape(-1)
 
@@ -462,6 +498,12 @@ def assemble_epw_hourly_data_frame(
     if wind_speed is None:
         wind_speed = np.zeros(HOURS_IN_NON_LEAP_YEAR, dtype=float)
     wind_speed = np.maximum(wind_speed, 0.0) * WIND_SPEED_2M_TO_10M
+    wind_direction = _epw_wind_direction(
+        context.values(
+            MeteorologicalVariable.WIND_DIRECTION,
+            HOURS_IN_NON_LEAP_YEAR,
+        )
+    )
 
     hourly_data = polars.DataFrame(
         {
@@ -476,6 +518,7 @@ def assemble_epw_hourly_data_frame(
             DIRECT_NORMAL_IRRADIANCE_COLUMN_NAME: direct_normal_irradiance,
             DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME: diffuse_horizontal_irradiance,
             WIND_SPEED_COLUMN_NAME: wind_speed,
+            EPW_WIND_DIRECTION_COLUMN_NAME: wind_direction,
         }
     )
     calendar = _add_source_years_to_calendar(
@@ -495,7 +538,7 @@ def format_epw_data_rows(hourly_data: polars.DataFrame) -> list[str]:
                     f"{EPW_DATA_FLAGS},"
                     "{},{},{},{},9999,9999,{},"
                     "{},{},{},"
-                    f"999999,999999,999999,9999,{EPW_WIND_DIRECTION_MISSING:.0f},{{}},"
+                    "999999,999999,999999,9999,{},{},"
                     f"{EPW_UNUSED_FIELDS}"
                 ),
                 polars.col(EPW_SOURCE_YEAR_COLUMN_NAME),
@@ -510,6 +553,7 @@ def format_epw_data_rows(hourly_data: polars.DataFrame) -> list[str]:
                 polars.col(GLOBAL_HORIZONTAL_IRRADIANCE_COLUMN_NAME).round(2),
                 polars.col(DIRECT_NORMAL_IRRADIANCE_COLUMN_NAME).round(2),
                 polars.col(DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME).round(2),
+                polars.col(EPW_WIND_DIRECTION_COLUMN_NAME).round(0).cast(polars.Int64),
                 polars.col(WIND_SPEED_COLUMN_NAME).round(1),
             ).alias("line")
         )
@@ -742,6 +786,7 @@ def build_epw_lines(
     legacy_beam_is_horizontal: bool = True,
     input_hourly_series: dict[MeteorologicalVariable, DataArray] | None = None,
     use_source_year_calendar: bool = True,
+    solar_time_includes_offset: bool = False,
 ) -> list[str]:
     """Build EPW header and hourly data lines from TMY results."""
     _require_hourly_epw_inputs(statistics_by_variable, input_hourly_series)
@@ -772,6 +817,9 @@ def build_epw_lines(
         elevation=elevation,
         reference_year=reference_year,
         legacy_beam_is_horizontal=legacy_beam_is_horizontal,
+        irradiance_time_offset=(
+            0.0 if solar_time_includes_offset else resolved_irradiance_time_offset
+        ),
     )
     month_to_source_year = context.source_year_by_month()
     header = _format_epw_header(
@@ -804,6 +852,7 @@ def write_tmy_epw(
     legacy_beam_is_horizontal: bool = True,
     input_hourly_series: dict[MeteorologicalVariable, DataArray] | None = None,
     use_source_year_calendar: bool = True,
+    solar_time_includes_offset: bool = False,
 ) -> Path:
     """Write a PVGIS-style EPW file for the assembled TMY."""
     lines = build_epw_lines(
@@ -817,6 +866,7 @@ def write_tmy_epw(
         legacy_beam_is_horizontal=legacy_beam_is_horizontal,
         input_hourly_series=input_hourly_series,
         use_source_year_calendar=use_source_year_calendar,
+        solar_time_includes_offset=solar_time_includes_offset,
     )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
