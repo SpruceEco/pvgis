@@ -7,7 +7,10 @@ from typing import Mapping
 import numpy as np
 from xarray import DataArray
 
-from pvgis.algorithms.tmy.pvgis_legacy.c_indexing import legacy_long_term_monthly_wind
+from pvgis.algorithms.tmy.pvgis_legacy.c_indexing import (
+    MONTHS_PER_YEAR,
+    legacy_long_term_monthly_wind,
+)
 from pvgis.algorithms.tmy.pvgis_legacy.models import PvgisLegacyWeightingScheme
 from pvgis.algorithms.tmy.pvgis_legacy.weighting_scheme_model import (
     PvgisLegacyMeteorologicalVariable,
@@ -54,8 +57,26 @@ def pvgis_legacy_flat_monthly_wind(
     )
 
 
+def _rank_places_by_year(rank_slots: np.ndarray, num_years: int) -> np.ndarray:
+    """Return each year's place in a closest-first rank vector.
+
+    Place 0 is the closest year. A year index that appears twice keeps its
+    better place, and any year left out receives the next place.
+    """
+    places = np.full(num_years, np.nan)
+    for place, year_index in enumerate(rank_slots):
+        year_index = int(year_index)
+        if not np.isfinite(places[year_index]):
+            places[year_index] = place
+    next_place = int(np.nanmax(places)) + 1 if np.isfinite(places).any() else 0
+    for year_index in np.flatnonzero(~np.isfinite(places)):
+        places[year_index] = next_place
+        next_place += 1
+    return places
+
+
 def _legacy_top_rank_slots(rank_sums: np.ndarray, top_n: int) -> list[int]:
-    """Return the ``top_n`` rank-slot indices with lowest legacy ``rankSum`` scores."""
+    """Return the ``top_n`` year indices with the lowest combined rank scores."""
     slots: list[int] = []
     remaining = rank_sums.astype(float).copy()
     for _ in range(min(top_n, len(remaining))):
@@ -65,25 +86,27 @@ def _legacy_top_rank_slots(rank_sums: np.ndarray, top_n: int) -> list[int]:
     return slots
 
 
-def _legacy_wind_tiebreak_slot(
-    candidate_slots: list[int],
+def _legacy_wind_tiebreak_year(
+    candidate_year_indices: list[int],
     *,
+    month_index: int,
     monthly_wind: np.ndarray,
     long_term_wind: float,
 ) -> int:
-    """Apply the legacy ``tmy_hourly`` wind tiebreak among rank slots.
+    """Pick the candidate year whose wind is closest to the long-term month.
 
-    The C implementation compares ``avgWindSpeedMonth[minPosN]`` where ``minPosN``
-    is a rank-slot index, not ``year_index * 12 + month``.
+    ``monthly_wind`` uses the flat ``avgWindSpeedMonth`` layout
+    ``year_index * 12 + month_index``.
     """
-    best_slot = candidate_slots[0]
+    best_year = candidate_year_indices[0]
     best_wind_diff = np.inf
-    for slot in candidate_slots:
-        wind_diff = abs(float(monthly_wind[int(slot)]) - long_term_wind)
+    for year_index in candidate_year_indices:
+        wind_index = int(year_index) * MONTHS_PER_YEAR + month_index
+        wind_diff = abs(float(monthly_wind[wind_index]) - long_term_wind)
         if wind_diff < best_wind_diff:
             best_wind_diff = wind_diff
-            best_slot = int(slot)
-    return best_slot
+            best_year = int(year_index)
+    return best_year
 
 
 @log_function_call
@@ -91,7 +114,12 @@ def combine_pvgis_legacy_finkelstein_schafer_statistics(
     fs_statistics: Mapping[PvgisLegacyMeteorologicalVariable, DataArray],
     weighting_scheme: PvgisLegacyWeightingScheme | str,
 ) -> DataArray:
-    """Combine raw FS statistics using the legacy PVGIS ``RankVector`` logic."""
+    """Sum weighted rank places onto each candidate year.
+
+    ``pvgis_rank_vector`` lists year indices from closest to furthest. The
+    place of a year is its position in that list, and the weighted places are
+    added on that year.
+    """
     scheme = normalize_pvgis_legacy_weighting_scheme(weighting_scheme)
     participating = selection_variables_for_pvgis_legacy_scheme(scheme)
     if not participating:
@@ -104,23 +132,18 @@ def combine_pvgis_legacy_finkelstein_schafer_statistics(
     combined = np.zeros((num_years, len(months)), dtype=float)
 
     for month_index, month in enumerate(months):
-        rank_vectors: dict[PvgisLegacyMeteorologicalVariable, np.ndarray] = {}
         for variable in participating:
             fs_month = fs_statistics[variable].sel(month=month).values
-            rank_vectors[variable] = pvgis_rank_vector(fs_month)
-
-        for slot in range(num_years):
-            score = 0.0
-            for variable in participating:
-                weight = get_pvgis_legacy_weight(scheme, variable)
-                score += weight * rank_vectors[variable][slot]
-            combined[slot, month_index] = score
+            rank_slots = pvgis_rank_vector(fs_month)
+            weight = get_pvgis_legacy_weight(scheme, variable)
+            places = _rank_places_by_year(rank_slots, num_years)
+            combined[:, month_index] += weight * places
 
     return DataArray(
         combined,
         coords={"year": years, "month": months},
         dims=["year", "month"],
-        name="combined_rank_slot_sum",
+        name="combined_rank_sum",
     )
 
 
@@ -135,7 +158,7 @@ def select_typical_months_pvgis_legacy(
     num_years: int | None = None,
     top_n: int = DEFAULT_WIND_TIEBREAK_TOP_N,
 ) -> DataArray:
-    """Select source year indices using legacy PVGIS rank-slot scores."""
+    """Select the source year index for each calendar month."""
     scheme = normalize_pvgis_legacy_weighting_scheme(weighting_scheme)
     use_wind_tiebreak = scheme == PvgisLegacyWeightingScheme.ISO and (
         flat_monthly_wind is not None
@@ -172,12 +195,13 @@ def select_typical_months_pvgis_legacy(
             long_term_wind = float(long_term_winds[int(month) - 1])
         else:
             long_term_wind = float(long_term_monthly_wind.sel(month=month).values.item())
-        best_slot = _legacy_wind_tiebreak_slot(
+        best_year = _legacy_wind_tiebreak_year(
             candidate_slots,
+            month_index=int(month) - 1,
             monthly_wind=monthly_wind,
             long_term_wind=long_term_wind,
         )
-        selected_indices.append(best_slot)
+        selected_indices.append(best_year)
 
     return DataArray(
         selected_indices,

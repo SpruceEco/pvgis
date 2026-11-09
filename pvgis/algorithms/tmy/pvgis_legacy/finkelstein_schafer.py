@@ -107,8 +107,9 @@ def calculate_pvgis_finkelstein_schafer_statistics(
     """Calculate the legacy PVGIS ``tmy_hourly`` Finkelstein-Schafer statistic.
 
     Daily values are indexed sequentially (24-hour blocks) using the same
-    day layout as ``calculateDailyAverages`` and ``sortAllDays`` in C, including
-    the ``sortAllDays`` leap-year indexing quirk.
+    day layout as ``calculateDailyAverages`` in C. The extra day after
+    February follows the calendar year in both the pooled month and the
+    single-year month.
     """
     daily_values, resolved_start_year, time_index = _resolve_legacy_daily_inputs(
         location_series_data_array,
