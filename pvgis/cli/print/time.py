@@ -9,7 +9,15 @@ from pvgis.constants import (
 )
 
 
-def build_time_table() -> Table:
+TIME_OFFSET_COLUMN_NAME = "Time offset (h)"
+
+
+def format_time_offset_hours(hours: float) -> str:
+    """Hours as a short decimal fraction, for example ``-0.5``."""
+    return f"{float(hours):.6f}".rstrip("0").rstrip(".") or "0"
+
+
+def build_time_table(*, include_time_offset: bool = False) -> Table:
     """ """
     time_table = Table(
         box=None,
@@ -24,6 +32,8 @@ def build_time_table() -> Table:
     )
     time_table.add_column(END_TIME_COLUMN_NAME_WITH_SYMBOL, justify="left", style="dim bold")
     time_table.add_column(TIMEZONE_NAME, justify="left", style="dim bold")
+    if include_time_offset:
+        time_table.add_column(TIME_OFFSET_COLUMN_NAME, justify="left", style="dim bold")
 
     return time_table
 

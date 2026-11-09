@@ -2,7 +2,7 @@ from datetime import datetime
 from pathlib import Path
 
 from devtools import debug
-from pandas import DatetimeIndex
+from pandas import DatetimeIndex, Timestamp
 from xarray import DataArray, Dataset
 
 from pvgis import Latitude, Longitude
@@ -20,6 +20,23 @@ from pvgis.constants import (
 )
 from pvgis.core.caching import custom_cached
 from pvgis.log import log_data_fingerprint, log_function_call, logger
+
+
+def _requested_time_index(timestamps):
+    """Return the requested index when nearest selection should keep it.
+
+    A scalar ``Timestamp`` is a single-time selection. It has no length, and
+    the time dimension is dropped, so the coordinate stays as selected.
+    """
+    if isinstance(timestamps, Timestamp):
+        return None
+    try:
+        count = len(timestamps)
+    except TypeError:
+        return None
+    if count < 1:
+        return None
+    return DatetimeIndex(timestamps)
 
 
 def _inclusive_hourly_end_time(end_time: datetime) -> datetime:
@@ -221,6 +238,15 @@ def select_time_series(
                 method=neighbor_lookup,
                 # tolerance=time_tolerance,
             )
+            # Nearest lookup returns the file's labels. Keep the requested index.
+            requested_index = _requested_time_index(timestamps)
+            if (
+                requested_index is not None
+                and location_time_series.sizes.get("time") == len(requested_index)
+            ):
+                location_time_series = location_time_series.assign_coords(
+                    time=requested_index
+                )
             if (
                 "time" in location_time_series.coords
                 and location_time_series.time.size > 1
@@ -488,6 +514,15 @@ def select_time_series_from_array_or_set(
                 method=neighbor_lookup,
                 # tolerance=time_tolerance,
             )
+            # Nearest lookup returns the file's labels. Keep the requested index.
+            requested_index = _requested_time_index(timestamps)
+            if (
+                requested_index is not None
+                and location_time_series.sizes.get("time") == len(requested_index)
+            ):
+                location_time_series = location_time_series.assign_coords(
+                    time=requested_index
+                )
             if (
                 "time" in location_time_series.coords
                 and location_time_series.time.size > 1

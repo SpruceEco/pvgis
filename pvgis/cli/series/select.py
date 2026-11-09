@@ -40,6 +40,7 @@ from pvgis.cli.typer.timestamps import (
     typer_argument_timestamps,
     typer_argument_naive_timestamps,
     typer_option_end_time,
+    typer_option_time_offset_data,
     typer_option_frequency,
     typer_option_periods,
     typer_option_start_time,
@@ -523,6 +524,7 @@ def select_sarah(
     end_time: Annotated[
         Timestamp | None, typer_option_end_time
     ] = None,  # Used by a callback function
+    time_offset_data: Annotated[object, typer_option_time_offset_data] = None,  # Used by a callback function
     convert_longitude_360: Annotated[bool, typer_option_convert_longitude_360] = False,
     variable: Annotated[str | None, typer_option_data_variable] = None,
     variable_2: Annotated[str | None, typer_option_data_variable] = None,
