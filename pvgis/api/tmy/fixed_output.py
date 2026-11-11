@@ -5,8 +5,10 @@ from __future__ import annotations
 from typing import Mapping
 
 import numpy as np
+from pandas import DatetimeIndex
 from xarray import DataArray
 
+from pvgis import Latitude, Longitude
 from pvgis.algorithms.tmy.assemble import (
     assemble_typical_meteorological_year,
     name_tmy_series,
@@ -15,6 +17,11 @@ from pvgis.algorithms.tmy.weighting_scheme_model import (
     FIXED_TMY_OUTPUT_VARIABLES,
     MeteorologicalVariable,
 )
+from pvgis.algorithms.pvgis.direct.normal_from_horizontal import (
+    calculate_direct_normal_from_horizontal_irradiance_series_pvgis,
+)
+from pvgis.api.datetime.timezone import ZONEINFO_UTC
+from pvgis.api.position.altitude import model_solar_altitude_series
 from pvgis.api.tmy.meteorology import (
     calculate_dew_point_temperature_from_relative_humidity,
     calculate_surface_pressure_from_elevation,
@@ -62,14 +69,27 @@ def attach_fixed_tmy_output(
     tmy_results: dict[MeteorologicalVariable, dict],
     sources: Mapping[MeteorologicalVariable, DataArray],
     *,
+    longitude: float,
+    latitude: float,
     elevation: float,
-) -> dict[MeteorologicalVariable, dict]:
-    """Return the fixed hourly series for every weighting scheme.
+) -> tuple[
+    dict[MeteorologicalVariable, dict],
+    dict[MeteorologicalVariable, dict],
+    DataArray,
+]:
+    """Return fixed hourly series, empty conversion details, and solar altitude.
 
-    Month selection is unchanged. A series that was already assembled for the
-    score is reused. Diffuse horizontal irradiance is global minus direct
-    horizontal, floored at zero. Wind direction is included when a source
-    series is present.
+    Assembles series onto the months already selected. Does not smooth joins;
+    callers apply ISO 15927-4 8 h + 8 h smoothing after month selection (skip
+    solar radiation). Scored series that are also in the fixed set are reused.
+    Fixed irradiance order is GHI, BHI (horizontal beam), DHI, then BNI
+    (direct normal from BHI with the PVGIS solar geometry). Diffuse is
+    ``max(GHI − BHI, 0)``. Wind direction is included when a source series is
+    present.
+
+    The second return value is kept for call-site compatibility (now empty; BHI
+    is in the fixed set). The third is solar altitude in radians from the same
+    geometry used for BNI, for ``-vvv`` hourly output; units follow ``--aou``.
     """
     template = next(iter(tmy_results.values()))
     published: dict[MeteorologicalVariable, dict] = {}
@@ -94,14 +114,45 @@ def attach_fixed_tmy_output(
     global_horizontal = published[MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE][
         TMY_COLUMN_NAME
     ]
-    diffuse = global_horizontal.copy(
-        data=np.maximum(
-            np.asarray(global_horizontal.values, dtype=float)
-            - np.asarray(direct_horizontal.values, dtype=float),
-            0.0,
-        )
+    store(
+        MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE,
+        global_horizontal.copy(
+            data=np.maximum(
+                np.asarray(global_horizontal.values, dtype=float)
+                - np.asarray(direct_horizontal.values, dtype=float),
+                0.0,
+            )
+        ),
     )
-    store(MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE, diffuse)
+
+    solar_altitude_series = model_solar_altitude_series(
+        longitude=Longitude(value=longitude, unit="degrees"),
+        latitude=Latitude(value=latitude, unit="degrees"),
+        timestamps=DatetimeIndex(direct_horizontal.get_index("time")),
+        timezone=ZONEINFO_UTC,
+    )
+    solar_altitude = _values_on_tmy_index(
+        direct_horizontal,
+        solar_altitude_series.value,
+        "solar_altitude",
+    )
+    store(
+        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE,
+        _values_on_tmy_index(
+            direct_horizontal,
+            calculate_direct_normal_from_horizontal_irradiance_series_pvgis(
+                direct_horizontal_irradiance=np.asarray(
+                    direct_horizontal.values, dtype=float
+                ),
+                solar_altitude_series=solar_altitude_series,
+                verbose=0,
+                log=0,
+            ).value,
+            MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE.value,
+        ),
+    )
+
+    conversion_details: dict[MeteorologicalVariable, dict] = {}
 
     if MeteorologicalVariable.WIND_DIRECTION in sources:
         store(
@@ -171,11 +222,12 @@ def attach_fixed_tmy_output(
             ),
         )
 
-    return {
+    fixed = {
         variable: published[variable]
         for variable in FIXED_TMY_OUTPUT_VARIABLES
         if variable in published
     }
+    return fixed, conversion_details, solar_altitude
 
 
 def _series_for(
@@ -197,6 +249,18 @@ def _assembled_source(
     return name_tmy_series(
         assemble_on_typical_months(source, template),
         variable.value,
+    )
+
+
+def _values_on_tmy_index(
+    template: DataArray,
+    values,
+    name: str,
+) -> DataArray:
+    """Put a flat numeric series onto the assembled TMY time axis."""
+    return name_tmy_series(
+        template.copy(data=np.asarray(values, dtype=float).reshape(-1)),
+        name,
     )
 
 

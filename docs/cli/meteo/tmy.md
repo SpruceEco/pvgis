@@ -21,6 +21,12 @@ uses Finkelstein–Schafer statistics and a weighting scheme over one or more
 meteorological variables. The assembled TMY keeps the native timestep of the
 input series (for example half-hourly or hourly).
 
+Construction follows [ISO 15927-4:2005](https://www.iso.org/standard/41371.html)
+§5.2–5.3 in two stages: **(a)** select the typical months, then **(b)** adjust
+the joins so the year of hourly values keeps means, frequency distributions,
+and within-month correlations as close as possible to the long-term calendar
+months (see [Month-boundary smoothing](#month-boundary-smoothing)).
+
 ## Time resolution and `--frequency`
 
 | Stage | Requirement |
@@ -50,7 +56,7 @@ tolerance).
 | `--wind-speed-series` | Wind speed (m/s) | Always in the output. Also used for the ISO wind tie-break |
 | `--wind-direction-series` | Wind direction (degrees, 0–360) | Always copied onto the selected months when a file is given. The EPW field is 999 when omitted |
 | `--global-horizontal-irradiance-series` | Global horizontal irradiance (SIS / GHI) | Always in the output. Clear-sky fallback when omitted |
-| `--direct-horizontal-irradiance-series` | Direct **horizontal** irradiance (SID / BHI) | Always in the output, kept horizontal. Clear-sky fallback when omitted |
+| `--direct-horizontal-irradiance-series` | Direct **horizontal** irradiance (SID / BHI) | Always in the output as BHI, and converted to BNI (direct normal). Clear-sky fallback when omitted |
 | `--surface-thermal-radiation-series` | Surface thermal radiation downwards (STRD) | Always in the output. Simulated from temperature and dew point when omitted |
 | `--surface-pressure-series` | Surface pressure | Always in the output. Constant from `--elevation` when omitted |
 
@@ -60,52 +66,63 @@ a warning is logged.
 
 ### Series in every output
 
-The weighting scheme chooses the typical months. The summary table, the CSV,
-and the EPW file then carry the same hourly series on those months, for every
-scheme. `-vv` adds the other scored series to the hourly table, the uniplot,
-and the series CSV. The EPW fields do not change with `-v`.
+The weighting scheme chooses the typical months. The summary table, the series
+CSV, and `--uniplot` then carry the same fixed hourly series on those months,
+for every scheme. Column order for irradiance is **GHI, BHI, DHI, BNI**, then
+temperature, wind, pressure, and longwave. `-vv` adds other scored series.
+`-vvv` further appends solar altitude (solar position; units from
+`--angle-output-units` / `-aou`). The EPW radiation fields follow the EPW
+layout (GHI, BNI, DHI); see [EPW](#epw). The EPW fields do not change with
+`-v`.
 
-- global horizontal irradiance
-- direct horizontal irradiance
-- diffuse horizontal irradiance, `max(GHI − direct horizontal, 0)`
-- temperature
-- wind speed
-- wind direction, when `--wind-direction-series` is given
-- surface pressure
-- surface thermal radiation downwards
+| Order | Series | Source |
+|------:|--------|--------|
+| 1 | Global horizontal irradiance (GHI) | `--global-horizontal-irradiance-series` or clear-sky |
+| 2 | Direct horizontal irradiance (BHI / SID) | `--direct-horizontal-irradiance-series` or clear-sky |
+| 3 | Diffuse horizontal irradiance (DHI) | `max(GHI − BHI, 0)` |
+| 4 | Direct normal irradiance (BNI) | BHI ÷ sin(solar altitude) on the assembled TMY clock |
+| 5 | Dry-bulb temperature | `--temperature-series` |
+| 6 | Wind speed | `--wind-speed-series` |
+| 7 | Wind direction | `--wind-direction-series` when given |
+| 8 | Surface pressure | `--surface-pressure-series` or from `--elevation` |
+| 9 | Surface thermal radiation downwards | `--surface-thermal-radiation-series` or simulated |
 
-The method panel still lists only the variables that have a positive weight.
-Wind direction does not enter the Finkelstein–Schafer score. Its monthly
-summary is a circular mean.
+### Month-boundary smoothing
+
+Join smoothing is **always** applied, exactly as ISO 15927-4 stage (b)
+requires: after the typical months are selected and the hourly series are
+assembled on those month. More specificaly, the last eight hours of each month and the first
+eight hours of the next are adjusted by interpolation (including
+December→January) so the joins are not abrupt. Solar radiation (GHI, BHI,
+DHI, BNI) is not smoothed ([Huld et al., 2018](https://doi.org/10.3390/atmos9020053)).
 
 ### Direct horizontal vs direct normal
 
 Provide beam irradiance as **horizontal** values via
-`--direct-horizontal-irradiance-series` (for example SARAH-3 SID).
+`--direct-horizontal-irradiance-series` (for example SARAH-3 SID). There is no
+CLI option to supply direct normal or diffuse as input series.
 
-The printed beam column is that horizontal series. When the selected weighting
-scheme gives **direct normal irradiance** a positive weight, PVGIS converts
-the same file to normal for the score only. When the option is omitted, the
-PVGIS clear-sky model supplies the horizontal beam (and global horizontal
-irradiance, if that option is omitted).
+Both **BHI** and **BNI** are always in the fixed output. BNI is derived once
+from the assembled BHI with the PVGIS solar geometry:
 
-There is no CLI option to supply direct normal irradiance as an input series,
-and none for diffuse horizontal irradiance. Diffuse is derived from the
-assembled global and direct horizontal series.
+\[
+\mathrm{BNI} = \frac{\mathrm{BHI}}{\sin(\alpha)}
+\quad (\alpha = \text{solar altitude};\; \mathrm{BNI}=0 \text{ when } \alpha \le 0)
+\]
 
-Global and direct irradiance files fall back to clear-sky when omitted, using
-`--elevation` for the clear-sky simulation.
+When an irradiance file is omitted, clear-sky
+fills GHI and/or BHI (using `--elevation`) before the same DHI/BNI steps.
 
 ### Provided files vs clear-sky defaults
 
 Clear-sky fills an irradiance component that has no file. A file that is not
 part of the weighting scheme is still copied onto the selected months.
 
-| Files provided | Month selection | Printed irradiance |
-|-------------|-----------------|--------------------|
-| GHI / SIS file only | GHI from file | GHI from file; direct horizontal from clear-sky; diffuse = GHI − direct horizontal |
-| GHI / SIS + BHI / SID files | GHI from file when the scheme weights it. Direct horizontal is used in the score only when the scheme weights direct normal | Both files, plus diffuse = GHI − direct horizontal |
-| No irradiance files | Clear-sky GHI when the scheme weights it | Clear-sky GHI and direct horizontal; diffuse = GHI − direct horizontal |
+| Files provided | Month selection | Fixed irradiance output |
+|-------------|-----------------|-------------------------|
+| GHI / SIS file only | GHI from file when weighted | GHI from file; clear-sky BHI; DHI = GHI − BHI; BNI from BHI |
+| GHI / SIS + BHI / SID files | GHI and/or BNI score from those files when the scheme weights them | GHI and BHI from files; DHI = GHI − BHI; BNI from BHI |
+| No irradiance files | Clear-sky GHI when weighted | Clear-sky GHI and BHI; DHI and BNI derived as above |
 
 ## Weighting schemes
 
@@ -156,10 +173,16 @@ Choose the month-selection weights with `--weighting-scheme`.
 
     Weights apply to **daily statistics**, not raw hourly samples.
 
-Inspect weights without running a full TMY calculation:
+Inspect weights without running a full TMY calculation. The optional
+positional argument is a **meteorological variable** (filter one weight);
+the scheme is always `--weighting-scheme` (default `ISO-TMY`):
 
 ```bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
 pvgis meteo weighting --weighting-scheme ISO-TMY
+```
+
+```bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
+pvgis meteo weighting mean_global_horizontal_irradiance --weighting-scheme ISO-TMY
 ```
 
 ```bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
@@ -170,31 +193,77 @@ pvgis meteo weighting --weighting-scheme Sandia
 pvgis meteo weighting --weighting-scheme NSRDB-TMY
 ```
 
+`PVGIS-legacy-ISO` scores temperature, relative humidity, and GHI (equal
+weights). `PVGIS-legacy-PV` scores temperature (0.05), the legacy beam
+coefficient (0.75; daily series built from horizontal SID/DHI as in
+`tmy_hourly`), and diffuse (0.20). Neither legacy scheme scores true DNI for
+month selection; published BNI still comes from the fixed-output conversion.
+
 ## Examples
 
-Minimal example using temperature over a multi-year window with the
-`ISO-TMY` weighting scheme:
+The sample commands below use the Esti NetCDF set under `data/`, including
+`--time-offset` from the SARAH-3 auxiliary time-offset file where satellite
+irradiance is involved.
+
+`ISO-TMY` with the available meteorological series:
 
 ```bash exec="true" result="ansi" source="above" width="120"
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
+    --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
     --weighting-scheme ISO-TMY
 ```
 
-Using separate NetCDF files for temperature, wind, global horizontal
-irradiance, and direct horizontal irradiance:
+### Legacy Finkelstein–Schafer (`PVGIS-legacy-sorted`)
 
-```bash exec="true" result="ansi" source="above" width="120"
+Match earlier PVGIS ≤5.3 month selection with
+`--finkelstein-schafer-method PVGIS-legacy-sorted` and a legacy scheme.
+The fixed output (GHI, BHI, DHI, BNI, …) is the same path as for `ISO-TMY`.
+
+```bash
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
     --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
     --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
     --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
-    --weighting-scheme ISO-TMY
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+    --weighting-scheme PVGIS-legacy-ISO \
+    --finkelstein-schafer-method PVGIS-legacy-sorted
+```
+
+```bash
+pvgis meteo tmy 8.6 45.8 \
+    --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
+    --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
+    --start-time 2014-01-01 \
+    --end-time 2016-12-31 \
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+    --weighting-scheme PVGIS-legacy-PV \
+    --finkelstein-schafer-method PVGIS-legacy-sorted
 ```
 
 ### Uniplot
@@ -207,11 +276,17 @@ each month-selection series. See [Verbosity](#verbosity).
 ```bash exec="true" result="ansi" source="above" width="120"
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
     --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
     --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
     --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
     --weighting-scheme ISO-TMY \
     --quiet \
     --uniplot
@@ -225,11 +300,17 @@ Write TMY and Finkelstein–Schafer statistic PNG files with
 ```bash exec="true" result="ansi" source="above" width="120"
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
     --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
     --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
     --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
     --weighting-scheme ISO-TMY \
     --plot-statistic all \
     --plot-output-dir ./docs/images
@@ -295,15 +376,21 @@ on every row.
 fixed series until `-vv`, which adds the month-selection series. See
 [Verbosity](#verbosity).
 
-Excel’s CSV import converts `Datetime` to a time. The cell then shows a clock
-such as `0:10`, without the date. Import `Datetime` and `Time Offset` as text
-to keep the values written in the file.
-
-```bash exec="true" result="ansi" source="block" width="120" hl_lines="5"
+```bash exec="true" result="ansi" source="block" width="120" hl_lines="14"
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
+    --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+    --weighting-scheme ISO-TMY \
     --csv docs/data/tmy.csv
 ```
 
@@ -347,26 +434,31 @@ Wind direction is field 20 of each data row, in whole degrees. It is taken
 from `--wind-direction-series` after the series is copied onto the selected
 months. With no file, the field is `999`.
 
-Direct horizontal irradiance stays horizontal in the TMY table. For the EPW
-beam column it is converted to direct normal with the solar geometry at the
-site. The timestamp index is generated once: from the irradiance file when one
-is given, otherwise from `--start-time` and `--end-time`.
-`--time-offset` is applied to that index at generation, and every
-series is read on it. Diffuse horizontal in the EPW file is the derived
-`GHI − direct horizontal` series.
+The TMY table/series CSV carry **both** BHI and BNI. The EPW file follows the
+EPW layout: global horizontal, **direct normal** (field 14), and diffuse
+horizontal. BNI in EPW is the same fixed-output conversion from assembled BHI
+(the exporter is told the beam is already normal). Diffuse in EPW is the
+derived `GHI − BHI` series. The timestamp index is generated once: from the
+irradiance file when one is given, otherwise from `--start-time` and
+`--end-time`. `--time-offset` is applied to that index at generation, and
+every series is read on it.
 
-```bash exec="true" result="ansi" source="block" width="120" hl_lines="12"
+```bash exec="true" result="ansi" source="block" width="120" hl_lines="15"
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
     --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
     --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
     --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
     --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
     --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
     --elevation 255 \
     --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+    --weighting-scheme ISO-TMY \
     --epw tmy.epw
 ```
 
@@ -402,22 +494,42 @@ stay whole hours; the minute column stays 0.
 Request a fingerprint of the assembled typical series with `--fingerprint`
 (combine with `--quiet` to suppress the summary panels):
 
-```bash exec="true" result="ansi" source="block" width="120" hl_lines="5 6"
+```bash exec="true" result="ansi" source="block" width="120" hl_lines="15 16"
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
+    --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+    --weighting-scheme ISO-TMY \
     --quiet \
     --fingerprint
 ```
 
 ### QR code
 
-```bash exec="true" result="ansi" source="block" width="120" hl_lines="5"
+```bash exec="true" result="ansi" source="block" width="120" hl_lines="15"
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
+    --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+    --weighting-scheme ISO-TMY \
     --qr Image
 ```
 
@@ -436,30 +548,89 @@ to be requested.
 |-------|----------|------------|---------|
 | no `-v` | Location, time, and the monthly means of the fixed series | Fixed hourly series | One plot per fixed series |
 | `-v` | Also the hourly table of those fixed series | Same fixed hourly series | Same fixed series |
-| `-vv` | The monthly summary and the hourly table also include every series that entered month selection and is not already in the fixed set | Those extra columns are added | One extra plot per extra series |
+| `-vv` | Monthly summary: scored series not already in the fixed set. Hourly table: the same | Extra scored columns | One extra plot per extra series |
+| `-vvv` | Same as `-vv`, plus solar altitude last on the hourly table | Same as `-vv`, plus solar altitude | Same as `-vv`, plus one solar-altitude plot |
 
 The month-to-year CSV is only `Month` and `Year`. It does not gain columns
 with `-v`. The EPW fields do not change with `-v`.
 
-Direct normal irradiance is one of the `-vv` columns when the weighting scheme
-gives it a positive weight. `ISO-TMY` leaves that weight at zero, so `-vv`
-adds relative humidity for that scheme. `NSRDB-TMY` weights direct normal, so
-`-vv` includes it in the hourly table, the series CSV, and the uniplot.
-
-```bash hl_lines="5"
+```bash hl_lines="15"
 pvgis meteo tmy 8.6 45.8 \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
+    --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
     --start-time 2014-01-01 \
     --end-time 2016-12-31 \
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+    --weighting-scheme ISO-TMY \
     -v
 ```
 
 ??? note "See output"
 
-    ```bash exec="true" result="ansi" source="block" width="120" hl_lines="5"
+    ```bash exec="true" result="ansi" source="block" width="120" hl_lines="15"
     pvgis meteo tmy 8.6 45.8 \
         --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+        --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+        --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
+        --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+        --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
+        --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
+        --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+        --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+        --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
         --start-time 2014-01-01 \
         --end-time 2016-12-31 \
+        --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+        --weighting-scheme ISO-TMY \
         -v
+    ```
+
+`-vvv` and `-aou degrees` add solar altitude in degrees on the hourly series
+CSV (after any `-vv` scored columns):
+
+```bash hl_lines="15 16"
+pvgis meteo tmy 8.6 45.8 \
+    --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+    --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+    --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
+    --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+    --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
+    --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+    --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+    --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
+    --start-time 2014-01-01 \
+    --end-time 2016-12-31 \
+    --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+    --weighting-scheme ISO-TMY \
+    -vvv -aou degrees \
+    --csv docs/data/tmy.csv
+```
+
+??? note "See output"
+
+    ```bash exec="true" result="ansi" source="block" width="120" hl_lines="15 16"
+    pvgis meteo tmy 8.6 45.8 \
+        --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+        --dew-point-temperature-series data/sample_era5landplus_d2m_over_esti.nc \
+        --relative-humidity-series data/sample_era5landplus_rh2m_over_esti.nc \
+        --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+        --wind-direction-series data/sample_era5landplus_wind_direction_10m_over_esti.nc \
+        --global-horizontal-irradiance-series data/sample_sarah3_sis_over_esti.nc \
+        --direct-horizontal-irradiance-series data/sample_sarah3_sid_over_esti.nc \
+        --surface-thermal-radiation-series data/sample_era5landplus_strd_over_esti.nc \
+        --surface-pressure-series data/sample_era5landplus_slp_over_esti.nc \
+        --start-time 2014-01-01 \
+        --end-time 2016-12-31 \
+        --time-offset data/sample_auxilary_time_offset_over_esti.nc \
+        --weighting-scheme ISO-TMY \
+        -vvv -aou degrees \
+        --csv docs/data/tmy.csv
     ```

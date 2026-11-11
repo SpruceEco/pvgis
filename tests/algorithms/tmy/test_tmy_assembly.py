@@ -6,10 +6,13 @@ import pytest
 from xarray import DataArray
 
 from pvgis.algorithms.tmy.assemble import (
+    applies_month_boundary_smoothing,
     assemble_typical_meteorological_year,
     name_tmy_series,
     smooth_month_boundaries,
+    smooth_tmy_statistics_by_variable,
 )
+from pvgis.constants import TMY_COLUMN_NAME
 from pvgis.algorithms.tmy.month_selection import (
     combine_ranked_finkelstein_schafer_statistics,
     reject_incompletely_covered_months,
@@ -382,6 +385,7 @@ def test_smooth_month_boundaries_reduces_discontinuity():
             "source_year": ("time", [2010] * len(values)),
         },
         dims=["time"],
+        name=MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE.value,
     )
 
     smoothed = smooth_month_boundaries(tmy, boundary_hours=4)
@@ -390,6 +394,66 @@ def test_smooth_month_boundaries_reduces_discontinuity():
         float(smoothed.isel(time=15).values) - float(smoothed.isel(time=16).values)
     )
     assert smoothed_jump <= raw_jump
+
+
+def test_smooth_month_boundaries_skips_solar_irradiance():
+    values = np.concatenate([np.full(16, 0.0), np.full(16, 500.0)])
+    tmy = DataArray(
+        values,
+        coords={
+            "time": pd.date_range("2000-01-01", periods=len(values), freq="h"),
+            "tmy_month": ("time", [1] * 16 + [2] * 16),
+            "source_year": ("time", [2010] * len(values)),
+        },
+        dims=["time"],
+        name=MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE.value,
+    )
+
+    assert not applies_month_boundary_smoothing(
+        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE
+    )
+    assert applies_month_boundary_smoothing(
+        MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE
+    )
+    smoothed = smooth_month_boundaries(tmy, boundary_hours=4)
+    np.testing.assert_array_equal(smoothed.values, values)
+
+
+def test_smooth_tmy_statistics_by_variable_skips_only_solar():
+    time = pd.date_range("2000-01-01", periods=32, freq="h")
+    coords = {
+        "time": time,
+        "tmy_month": ("time", [1] * 16 + [2] * 16),
+        "source_year": ("time", [2010] * 32),
+    }
+    temperature_values = np.concatenate([np.full(16, 0.0), np.full(16, 10.0)])
+    ghi_values = np.concatenate([np.full(16, 0.0), np.full(16, 500.0)])
+    statistics = {
+        MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE: {
+            TMY_COLUMN_NAME: DataArray(
+                temperature_values,
+                coords=coords,
+                dims=["time"],
+                name=MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE.value,
+            )
+        },
+        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: {
+            TMY_COLUMN_NAME: DataArray(
+                ghi_values,
+                coords=coords,
+                dims=["time"],
+                name=MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE.value,
+            )
+        },
+    }
+
+    smoothed = smooth_tmy_statistics_by_variable(statistics, boundary_hours=4)
+    temperature = smoothed[MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE][
+        TMY_COLUMN_NAME
+    ]
+    ghi = smoothed[MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE][TMY_COLUMN_NAME]
+    assert abs(float(temperature.values[15]) - float(temperature.values[16])) < 10.0
+    np.testing.assert_array_equal(ghi.values, ghi_values)
 
 
 def test_typical_month_source_years_maps_indices():

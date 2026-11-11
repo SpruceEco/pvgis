@@ -14,6 +14,10 @@ from pvgis.api.datetime.frequency import (
     resolve_frequency_from_data,
     resolve_timestep_hours_from_timestamps,
 )
+from pvgis.algorithms.tmy.weighting_scheme_model import (
+    TMY_SOLAR_IRRADIANCE_VARIABLES,
+    MeteorologicalVariable,
+)
 from pvgis.log import log_function_call, logger
 
 BOUNDARY_HOURS = 8
@@ -218,6 +222,25 @@ def _smooth_array_boundaries(
     return _apply_linear_boundary_smoothing(updated, left_indices, right_indices)
 
 
+def applies_month_boundary_smoothing(
+    meteorological_variable: MeteorologicalVariable | str,
+) -> bool:
+    """Return whether ISO/PVGIS month-boundary smoothing applies to a field.
+
+    Solar irradiance is excluded: an 8 h + 8 h interpolation across night hours
+    at month joins does not make sense. That choice may need revisiting where
+    UTC midnight falls during daytime.
+    """
+    if isinstance(meteorological_variable, MeteorologicalVariable):
+        return meteorological_variable not in TMY_SOLAR_IRRADIANCE_VARIABLES
+    try:
+        return MeteorologicalVariable(meteorological_variable) not in (
+            TMY_SOLAR_IRRADIANCE_VARIABLES
+        )
+    except ValueError:
+        return "irradiance" not in str(meteorological_variable).lower()
+
+
 @log_function_call
 def smooth_month_boundaries(
     tmy: DataArray | Dataset,
@@ -228,7 +251,8 @@ def smooth_month_boundaries(
     """Smooth transitions between consecutive TMY months.
 
     Applies linear interpolation across ``2 * boundary_hours`` samples centred
-    on each month boundary, following the legacy PVGIS ``tmy_hourly`` approach.
+    on each month boundary (ISO 15927-4 / PVGIS ``tmy_hourly``). Callers should
+    skip solar irradiance via :func:`applies_month_boundary_smoothing`.
     """
     logger.debug("Smoothing TMY month boundaries")
     if variables is None:
@@ -242,6 +266,8 @@ def smooth_month_boundaries(
             if variable not in tmy:
                 continue
             smoothed_variables[variable] = tmy[variable].copy(deep=True)
+            if not applies_month_boundary_smoothing(variable):
+                continue
             smoothed_variables[variable].values[:] = _smooth_array_boundaries(
                 tmy[variable].values,
                 tmy_month,
@@ -249,10 +275,41 @@ def smooth_month_boundaries(
             )
         return Dataset(smoothed_variables, coords=tmy.coords, attrs=tmy.attrs)
 
+    if tmy.name is not None and not applies_month_boundary_smoothing(tmy.name):
+        return tmy.copy(deep=True)
+
     smoothed = tmy.copy(deep=True)
     smoothed.values[:] = _smooth_array_boundaries(
         tmy.values,
         tmy_month,
         boundary_hours=boundary_hours,
     )
+    return smoothed
+
+
+def smooth_tmy_statistics_by_variable(
+    statistics_by_variable: dict,
+    *,
+    boundary_hours: int = BOUNDARY_HOURS,
+) -> dict:
+    """Always apply ISO 15927-4 stage (b) join smoothing.
+
+    After typical months are selected and assembled, adjust the last
+    ``boundary_hours`` of each month and the first ``boundary_hours`` of the
+    next (including December→January) by interpolation. Solar irradiance is
+    left unchanged (Huld et al., 2018 / PVGIS); every other series with a
+    ``TMY`` column is smoothed.
+    """
+    from pvgis.constants import TMY_COLUMN_NAME
+
+    smoothed: dict = {}
+    for variable, statistics in statistics_by_variable.items():
+        packed = dict(statistics)
+        series = packed.get(TMY_COLUMN_NAME)
+        if series is not None and applies_month_boundary_smoothing(variable):
+            packed[TMY_COLUMN_NAME] = smooth_month_boundaries(
+                series,
+                boundary_hours=boundary_hours,
+            )
+        smoothed[variable] = packed
     return smoothed

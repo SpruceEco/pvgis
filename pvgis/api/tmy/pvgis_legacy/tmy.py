@@ -14,7 +14,6 @@ from xarray import DataArray, Dataset
 from pvgis.algorithms.tmy.assemble import (
     assemble_typical_meteorological_year,
     name_tmy_series,
-    smooth_month_boundaries,
 )
 from pvgis.algorithms.tmy.models import FinkelsteinSchaferStatisticModel
 from pvgis.algorithms.tmy.pvgis_legacy.c_indexing import (
@@ -86,15 +85,6 @@ LEGACY_OUTPUT_VARIABLE: dict[
         MeteorologicalVariable.MEAN_WIND_SPEED
     ),
 }
-
-
-LEGACY_IRRADIANCE_OUTPUT_VARIABLES = frozenset(
-    {
-        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE,
-        MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE,
-        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE,
-    }
-)
 
 
 def _select_location_series(
@@ -308,7 +298,6 @@ def calculate_pvgis_legacy_tmy(
     in_memory: bool = IN_MEMORY_FLAG_DEFAULT,
     weighting_scheme: PvgisLegacyWeightingScheme | str = PVGIS_LEGACY_WEIGHTING_SCHEME_DEFAULT,
     reference_year: int | None = None,
-    smooth_boundaries: bool = True,
     verbose: int = VERBOSE_LEVEL_DEFAULT,
     variable: str | None = None,
     meteorological_time_series: (
@@ -316,7 +305,11 @@ def calculate_pvgis_legacy_tmy(
     ) = None,
     data_variables: Mapping[PvgisLegacyMeteorologicalVariable, str] | None = None,
 ) -> dict[MeteorologicalVariable, dict]:
-    """Calculate TMY using the legacy PVGIS ``tmy_hourly`` algorithm."""
+    """Select typical months and assemble hourly series (legacy PVGIS).
+
+    Month-boundary smoothing is applied later, once all published series are
+    assembled — see ``smooth_tmy_statistics_by_variable``.
+    """
     scheme = coerce_pvgis_legacy_weighting_scheme(weighting_scheme)
     logger.info(
         f"PVGIS legacy TMY weighting scheme: {scheme.value}; variables: "
@@ -473,19 +466,16 @@ def calculate_pvgis_legacy_tmy(
             context=meteorological_variable.value + " series",
         )
 
-        tmy = assemble_typical_meteorological_year(
-            location_series,
-            typical_month_indices,
-            reference_ranked,
-            reference_year=reference_year,
-            use_source_year_calendar=True,
+        tmy = name_tmy_series(
+            assemble_typical_meteorological_year(
+                location_series,
+                typical_month_indices,
+                reference_ranked,
+                reference_year=reference_year,
+                use_source_year_calendar=True,
+            ),
+            output_variable.value,
         )
-        if (
-            smooth_boundaries
-            and output_variable not in LEGACY_IRRADIANCE_OUTPUT_VARIABLES
-        ):
-            tmy = smooth_month_boundaries(tmy)
-        tmy = name_tmy_series(tmy, output_variable.value)
 
         components = {
             TMY_COLUMN_NAME: tmy,

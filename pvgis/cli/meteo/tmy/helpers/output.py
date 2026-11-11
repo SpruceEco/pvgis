@@ -33,14 +33,12 @@ from pvgis.algorithms.tmy.weighting_scheme_model import MeteorologicalVariable
 from pvgis.algorithms.tmy.weighting_scheme_model import (
     WEIGHTING_SCHEME_REFERENCE_ALIAS_LABELS,
     WEIGHTING_SCHEME_REFERENCES,
-    TypicalMeteorologicalMonthWeightingScheme,
     coerce_typical_meteorological_month_weighting_scheme,
     get_typical_meteorological_month_weighting_scheme,
     tmy_hourly_series_key,
     tmy_weighting_variable_display_name,
 )
 from pvgis.api.series.models import MethodForInexactMatches
-from pvgis.api.series.select import select_time_series
 from pvgis.api.datetime.conversion import convert_utc_timestamps_for_display
 from pvgis.api.datetime.time_offset import format_time_offset_mmss
 from pvgis.api.tmy.epw import (
@@ -60,6 +58,7 @@ from pvgis.cli.print.helpers import (
 )
 from pvgis.log import logger
 from pvgis.constants import (
+    DEGREES,
     ELEVATION_COLUMN_NAME_WITH_SYMBOL,
     END_TIME_COLUMN_NAME_WITH_SYMBOL,
     FREQUENCY_COLUMN_NAME_WITH_SYMBOL,
@@ -68,9 +67,12 @@ from pvgis.constants import (
     LOG_LEVEL_DEFAULT,
     LONGITUDE_COLUMN_NAME_WITH_SYMBOL,
     NOT_AVAILABLE,
+    RADIANS,
     SOURCE_YEARS_COLUMN_NAME,
     START_TIME_COLUMN_NAME_WITH_SYMBOL,
+    SYMBOL_DEGREES,
     SYMBOL_PERCENTAGE,
+    SYMBOL_RADIANS,
     SYMBOL_UNIT_TEMPERATURE,
     SYMBOL_UNIT_WIND_SPEED,
     TIMEZONE_NAME,
@@ -78,6 +80,8 @@ from pvgis.constants import (
     TMY_COLUMN_NAME,
     TYPICAL_MONTHS_COLUMN_NAME,
 )
+
+SOLAR_ALTITUDE_COLUMN_KEY = "solar_altitude"
 
 LITERATURE_WEIGHTING_SCHEME_REFERENCES: dict[int, str] = {
     18: "ASHRAE (2001).",
@@ -778,6 +782,29 @@ def _monthly_summary_series(
     )
 
 
+def solar_altitude_output_values(
+    solar_altitude_radians: DataArray,
+    *,
+    angle_output_units: str,
+    rounding_places: int | None = None,
+) -> tuple[np.ndarray, str]:
+    """Convert solar altitude from radians for ``--aou`` display."""
+    values = np.asarray(solar_altitude_radians.values, dtype=float)
+    if angle_output_units == DEGREES:
+        values = np.degrees(values)
+        unit = SYMBOL_DEGREES
+    else:
+        unit = SYMBOL_RADIANS
+    if rounding_places is not None:
+        values = np.round(values, rounding_places)
+    return values, unit
+
+
+def solar_altitude_column_label() -> str:
+    """CLI label for the solar-position altitude column."""
+    return get_display_column_name(SOLAR_ALTITUDE_COLUMN_KEY)
+
+
 def print_tmy_verbose(
     statistics_by_variable: dict[MeteorologicalVariable, dict],
     *,
@@ -786,6 +813,8 @@ def print_tmy_verbose(
     rounding_places: int | None,
     index: bool,
     timezone: ZoneInfo | None = None,
+    solar_altitude_radians: DataArray | None = None,
+    angle_output_units: str = RADIANS,
 ) -> None:
     """Print the full TMY series as a single table with one column per variable.
 
@@ -804,6 +833,10 @@ def print_tmy_verbose(
     timezone : ZoneInfo or None, optional
         Display timezone for the time axis. When ``None``, times are shown as
         UTC.
+    solar_altitude_radians : DataArray or None, optional
+        Solar position altitude in radians; appended last when given.
+    angle_output_units : str, optional
+        ``degrees`` or ``radians`` for solar altitude (``--aou``).
 
     Returns
     -------
@@ -813,7 +846,7 @@ def print_tmy_verbose(
     console = Console()
 
     variables = list(statistics_by_variable)
-    if not variables:
+    if not variables and solar_altitude_radians is None:
         return
 
     columns: dict[str, np.ndarray] = {}
@@ -826,7 +859,15 @@ def print_tmy_verbose(
         columns[_tmy_hourly_series_display_name(meteorological_variable)] = values
         if time_index is None:
             time_index = pd.DatetimeIndex(tmy.get_index("time"))
-
+    if solar_altitude_radians is not None:
+        altitude_values, _ = solar_altitude_output_values(
+            solar_altitude_radians,
+            angle_output_units=angle_output_units,
+            rounding_places=rounding_places,
+        )
+        columns[solar_altitude_column_label()] = altitude_values
+        if time_index is None:
+            time_index = pd.DatetimeIndex(solar_altitude_radians.get_index("time"))
     if time_index is None:
         return
 
@@ -952,6 +993,8 @@ def uniplot_tmy_series(
     statistics_by_variable: dict[MeteorologicalVariable, dict],
     *,
     terminal_width_fraction: float,
+    solar_altitude_radians: DataArray | None = None,
+    angle_output_units: str = RADIANS,
 ) -> None:
     """Plot each TMY series in the terminal against a yearless day-of-year axis.
 
@@ -978,6 +1021,26 @@ def uniplot_tmy_series(
             legend_labels=["TMY"],
             x_unit=" day of year",
             y_unit=" " + tmy_variable_unit(meteorological_variable),
+            width=plot_width,
+        )
+    if solar_altitude_radians is not None:
+        time_index = pd.DatetimeIndex(solar_altitude_radians.get_index("time"))
+        day_of_year = (
+            time_index.dayofyear + time_index.hour / 24.0 + time_index.minute / 1440.0
+        ).to_numpy(dtype=float)
+        altitude_values, unit = solar_altitude_output_values(
+            solar_altitude_radians,
+            angle_output_units=angle_output_units,
+        )
+        console.print("[reverse]Uniplot[/reverse]")
+        uniplot_plot(
+            xs=[day_of_year],
+            ys=[altitude_values],
+            lines=True,
+            title=f"Typical Meteorological Year ({solar_altitude_column_label()})",
+            legend_labels=["TMY"],
+            x_unit=" day of year",
+            y_unit=" " + unit,
             width=plot_width,
         )
 
@@ -1145,8 +1208,9 @@ def plot_tmy_statistic_results(
 
 
 # One ``-v`` prints the fixed hourly series. A second ``-v`` adds the series
-# that entered month selection.
+# that entered month selection. A third ``-v`` adds solar altitude for DNI.
 CALCULATION_VARIABLES_VERBOSITY = 2
+SOLAR_ALTITUDE_VERBOSITY = 3
 
 
 def tmy_series_for_verbosity(
@@ -1154,21 +1218,49 @@ def tmy_series_for_verbosity(
     published: dict[MeteorologicalVariable, dict],
     selection_results: dict[MeteorologicalVariable, dict],
 ) -> dict[MeteorologicalVariable, dict]:
-    """Choose the series shown as verbosity increases."""
+    """Series for the monthly mean table as verbosity increases.
+
+    ``-vv`` adds scored meteorological series that are not in the fixed set
+    (for example relative humidity for ``ISO-TMY``). DNI conversion inputs are
+    not included here.
+    """
     if verbose >= CALCULATION_VARIABLES_VERBOSITY:
         return include_calculation_variables(published, selection_results)
     return published
+
+
+def tmy_hourly_series_for_verbosity(
+    verbose: int,
+    published: dict[MeteorologicalVariable, dict],
+    selection_results: dict[MeteorologicalVariable, dict],
+    *,
+    dni_conversion_details: dict[MeteorologicalVariable, dict] | None = None,
+) -> dict[MeteorologicalVariable, dict]:
+    """Series for the hourly table, series CSV, and uniplot.
+
+    Same as the monthly table. Optional ``dni_conversion_details`` may append
+    extra columns after the fixed set when present (kept for compatibility;
+    BHI is now published in the fixed set).
+    """
+    series = tmy_series_for_verbosity(verbose, published, selection_results)
+    if verbose < CALCULATION_VARIABLES_VERBOSITY or not dni_conversion_details:
+        return series
+    from pvgis.algorithms.tmy.weighting_scheme_model import (
+        TMY_DNI_CONVERSION_DETAIL_VARIABLES,
+    )
+
+    combined = dict(series)
+    for variable in TMY_DNI_CONVERSION_DETAIL_VARIABLES:
+        if variable in dni_conversion_details and variable not in combined:
+            combined[variable] = dni_conversion_details[variable]
+    return combined
 
 
 def include_calculation_variables(
     published: dict[MeteorologicalVariable, dict],
     selection_results: dict[MeteorologicalVariable, dict],
 ) -> dict[MeteorologicalVariable, dict]:
-    """Return the published series plus scored series that are not printed by default.
-
-    Direct normal irradiance is one of those scored series when the weighting
-    scheme gives it a positive weight.
-    """
+    """Return the published series plus scored series not printed by default."""
     combined = dict(published)
     for variable, statistics in selection_results.items():
         if variable not in combined:
@@ -1204,12 +1296,15 @@ def format_tmy_series_csv(
     rounding_places: int | None,
     timezone: ZoneInfo | None = None,
     time_offset_hours: float = 0.0,
+    solar_altitude_radians: DataArray | None = None,
+    angle_output_units: str = RADIANS,
 ) -> str:
     """Return the assembled TMY time series as a CSV string (CLI labels).
 
     ``Datetime`` is the source hour, rounded to a whole second. ``Time Offset``
     is the shift applied to that hour, as ``MM:SS.z``, repeated on every row.
-    ``--timezone`` does not rewrite either column.
+    ``--timezone`` does not rewrite either column. Solar altitude, when given,
+    is appended last and converted with ``angle_output_units`` (``--aou``).
     """
     columns: dict[str, np.ndarray] = {}
     time_index: pd.DatetimeIndex | None = None
@@ -1222,6 +1317,15 @@ def format_tmy_series_csv(
         columns[label] = values
         if time_index is None:
             time_index = pd.DatetimeIndex(tmy.get_index("time"))
+    if solar_altitude_radians is not None:
+        altitude_values, _ = solar_altitude_output_values(
+            solar_altitude_radians,
+            angle_output_units=angle_output_units,
+            rounding_places=rounding_places,
+        )
+        columns[solar_altitude_column_label()] = altitude_values
+        if time_index is None:
+            time_index = pd.DatetimeIndex(solar_altitude_radians.get_index("time"))
 
     if time_index is None:
         return ""
@@ -1252,6 +1356,8 @@ def write_tmy_series_csv(
     rounding_places: int | None,
     timezone: ZoneInfo | None = None,
     time_offset_hours: float = 0.0,
+    solar_altitude_radians: DataArray | None = None,
+    angle_output_units: str = RADIANS,
 ) -> None:
     """Write the assembled TMY time series CSV to ``path`` (CLI labels)."""
     path.write_text(
@@ -1260,6 +1366,8 @@ def write_tmy_series_csv(
             rounding_places=rounding_places,
             timezone=timezone,
             time_offset_hours=time_offset_hours,
+            solar_altitude_radians=solar_altitude_radians,
+            angle_output_units=angle_output_units,
         )
     )
 
@@ -1345,6 +1453,8 @@ def write_tmy_csv(
     rounding_places: int | None,
     timezone: ZoneInfo | None = None,
     time_offset_hours: float = 0.0,
+    solar_altitude_radians: DataArray | None = None,
+    angle_output_units: str = RADIANS,
 ) -> tuple[Path, Path]:
     """Write the TMY definition and its time series to two CSVs.
 
@@ -1364,6 +1474,10 @@ def write_tmy_csv(
         Unused. The series time column keeps the generated timestamps.
     time_offset_hours : float, optional
         Offset written in the ``Time Offset`` column as ``MM:SS.z``.
+    solar_altitude_radians : DataArray or None, optional
+        Solar position altitude in radians; appended last when given.
+    angle_output_units : str, optional
+        ``degrees`` or ``radians`` for solar altitude (``--aou``).
 
     Returns
     -------
@@ -1380,5 +1494,7 @@ def write_tmy_csv(
         rounding_places=rounding_places,
         timezone=timezone,
         time_offset_hours=time_offset_hours,
+        solar_altitude_radians=solar_altitude_radians,
+        angle_output_units=angle_output_units,
     )
     return path, series_path

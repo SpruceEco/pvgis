@@ -2,6 +2,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
+import numpy as np
 import pandas as pd
 from rich.console import Console
 from xarray import DataArray
@@ -21,10 +22,12 @@ from pvgis.cli.meteo.tmy.helpers.output import (
     format_tmy_series_csv,
     include_calculation_variables,
     print_tmy_summary,
+    solar_altitude_column_label,
+    tmy_hourly_series_for_verbosity,
     tmy_series_for_verbosity,
     tmy_source_year_timestamps,
 )
-from pvgis.constants import SOURCE_YEARS_COLUMN_NAME, TMY_COLUMN_NAME
+from pvgis.constants import DEGREES, RADIANS, SOURCE_YEARS_COLUMN_NAME, TMY_COLUMN_NAME
 
 
 def test_resolve_tmy_frequency_display_from_assembled_tmy():
@@ -77,13 +80,13 @@ def test_tmy_plot_labels_and_filenames_use_snake_case_keys():
     assert _tmy_variable_plot_label(ghi) == (
         "Mean Global Horizontal Irradiance (W/m²)"
     )
-    direct_horizontal = MeteorologicalVariable.DIRECT_HORIZONTAL_IRRADIANCE
-    assert direct_horizontal.value == "mean_direct_horizontal_irradiance"
-    assert _tmy_variable_plot_label(direct_horizontal) == (
-        "Mean Direct Horizontal Irradiance (W/m²)"
+    direct_normal = MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE
+    assert direct_normal.value == "mean_direct_normal_irradiance"
+    assert _tmy_variable_plot_label(direct_normal) == (
+        "Mean Direct Normal Irradiance (W/m²)"
     )
-    assert _tmy_variable_display_name(direct_horizontal) == (
-        "Mean Direct Horizontal Irradiance"
+    assert _tmy_variable_display_name(direct_normal) == (
+        "Mean Direct Normal Irradiance"
     )
     wind_direction = MeteorologicalVariable.WIND_DIRECTION
     assert wind_direction.value == "mean_wind_direction"
@@ -93,8 +96,8 @@ def test_tmy_plot_labels_and_filenames_use_snake_case_keys():
     ) == "maximum_dry_bulb_temperature"
     assert _tmy_variable_plot_label(wind_direction) == "Mean Wind Direction (degrees)"
     assert _tmy_hourly_series_display_name(ghi) == "Global Horizontal Irradiance"
-    assert _tmy_hourly_series_display_name(direct_horizontal) == (
-        "Direct Horizontal Irradiance"
+    assert _tmy_hourly_series_display_name(direct_normal) == (
+        "Direct Normal Irradiance"
     )
     assert _tmy_hourly_series_display_name(wind_direction) == "Wind Direction"
     plot_path = _tmy_variable_plot_path(
@@ -124,10 +127,17 @@ def test_second_verbose_level_adds_scored_variables():
         MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: series([1.0, 2.0]),
         MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: series([5.0, 6.0]),
     }
-    at_one = tmy_series_for_verbosity(1, published, selection)
-    at_two = tmy_series_for_verbosity(2, published, selection)
-    assert list(at_one) == [MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE]
-    assert list(at_two) == [
+    summary_one = tmy_series_for_verbosity(1, published, selection)
+    summary_two = tmy_series_for_verbosity(2, published, selection)
+    hourly_one = tmy_hourly_series_for_verbosity(1, published, selection)
+    hourly_two = tmy_hourly_series_for_verbosity(2, published, selection)
+    assert list(summary_one) == [MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE]
+    assert list(hourly_one) == [MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE]
+    assert list(summary_two) == [
+        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE,
+        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE,
+    ]
+    assert list(hourly_two) == [
         MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE,
         MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE,
     ]
@@ -145,25 +155,61 @@ def test_verbose_output_appends_scored_variables_absent_from_the_fixed_set():
 
     published = {
         MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: series([1.0, 2.0]),
-        MeteorologicalVariable.DIRECT_HORIZONTAL_IRRADIANCE: series([3.0, 4.0]),
+        MeteorologicalVariable.DIRECT_HORIZONTAL_IRRADIANCE: series([2.0, 2.5]),
+        MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE: series([0.0, 0.0]),
+        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: series([3.0, 4.0]),
     }
     selection = {
         MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: series([1.0, 2.0]),
-        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: series([5.0, 6.0]),
+        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: series([3.0, 4.0]),
         MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY: series([40.0, 50.0]),
     }
-    combined = include_calculation_variables(published, selection)
-    assert list(combined) == [
+    summary = include_calculation_variables(published, selection)
+    hourly = tmy_hourly_series_for_verbosity(2, published, selection)
+    assert list(summary) == [
         MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE,
         MeteorologicalVariable.DIRECT_HORIZONTAL_IRRADIANCE,
+        MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE,
         MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE,
         MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY,
     ]
-    header = format_tmy_series_csv(combined, rounding_places=None).splitlines()[0]
+    assert list(hourly) == list(summary)
+    header = format_tmy_series_csv(hourly, rounding_places=None).splitlines()[0]
     assert header == (
-        "Datetime,Time Offset,Global Horizontal Irradiance,Direct Horizontal Irradiance,"
+        "Datetime,Time Offset,Global Horizontal Irradiance,"
+        "Direct Horizontal Irradiance,Diffuse Horizontal Irradiance,"
         "Direct Normal Irradiance,Relative Humidity"
     )
+
+
+def test_series_csv_appends_solar_altitude_with_angle_output_units():
+    timestamps = pd.date_range("2014-01-01", periods=2, freq="h")
+    statistics = {
+        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: {
+            TMY_COLUMN_NAME: DataArray(
+                [1.0, 2.0], coords={"time": timestamps}, dims="time"
+            ),
+        },
+    }
+    altitude = DataArray(
+        [np.pi / 6, np.pi / 4],
+        coords={"time": timestamps},
+        dims="time",
+    )
+    radians_header = format_tmy_series_csv(
+        statistics,
+        rounding_places=None,
+        solar_altitude_radians=altitude,
+        angle_output_units=RADIANS,
+    ).splitlines()[0]
+    degrees_row = format_tmy_series_csv(
+        statistics,
+        rounding_places=1,
+        solar_altitude_radians=altitude,
+        angle_output_units=DEGREES,
+    ).splitlines()[1]
+    assert radians_header.endswith(f",{solar_altitude_column_label()}")
+    assert degrees_row.endswith(",30.0")
 
 
 def test_series_csv_keeps_fractional_seconds_from_the_time_offset():
@@ -197,7 +243,7 @@ def test_series_csv_headers_name_hourly_values():
                 [1.0, 2.0], coords={"time": timestamps}, dims="time"
             ),
         },
-        MeteorologicalVariable.DIRECT_HORIZONTAL_IRRADIANCE: {
+        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE: {
             TMY_COLUMN_NAME: DataArray(
                 [3.0, 4.0], coords={"time": timestamps}, dims="time"
             ),
@@ -210,7 +256,7 @@ def test_series_csv_headers_name_hourly_values():
     }
     header = format_tmy_series_csv(statistics, rounding_places=None).splitlines()[0]
     assert header == (
-        "Datetime,Time Offset,Global Horizontal Irradiance,Direct Horizontal Irradiance,Wind Direction"
+        "Datetime,Time Offset,Global Horizontal Irradiance,Direct Normal Irradiance,Wind Direction"
     )
 
 

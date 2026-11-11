@@ -7,7 +7,10 @@ from pandas import DatetimeIndex, Timestamp
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from pvgis.algorithms.tmy.assemble import name_tmy_series
+from pvgis.algorithms.tmy.assemble import (
+    name_tmy_series,
+    smooth_tmy_statistics_by_variable,
+)
 from pvgis.algorithms.tmy.models import (
     TMYStatisticModel,
     select_tmy_models,
@@ -63,6 +66,8 @@ from pvgis.cli.meteo.tmy.helpers.output import (
     print_tmy_location_and_time,
     print_tmy_summary,
     print_tmy_verbose,
+    SOLAR_ALTITUDE_VERBOSITY,
+    tmy_hourly_series_for_verbosity,
     tmy_series_for_verbosity,
     tmy_source_year_timestamps,
     tmy_variable_unit,
@@ -92,7 +97,6 @@ from pvgis.cli.typer.timestamps import typer_option_frequency
 from pvgis.cli.typer.timestamps import typer_option_end_time
 from pvgis.cli.typer.timestamps import typer_option_time_offset_data
 from pvgis.cli.typer.timestamps import typer_option_timezone
-from pvgis.cli.typer.helpers import typer_option_convert_longitude_360
 from pvgis.cli.typer.time_series import typer_option_nearest_neighbor_lookup
 from pvgis.cli.typer.time_series import typer_option_tolerance
 from pvgis.cli.typer.time_series import typer_option_mask_and_scale
@@ -102,8 +106,6 @@ from pvgis.cli.typer.statistics import typer_option_groupby
 from pvgis.cli.typer.output import typer_option_rounding_places
 from pvgis.cli.typer.output import typer_option_csv
 from pvgis.cli.typer.output import typer_option_epw
-from pvgis.cli.typer.output import typer_option_output_filename
-from pvgis.cli.typer.output import typer_option_variable_name_as_suffix
 from pvgis.cli.typer.output import typer_option_angle_output_units
 from pvgis.cli.typer.output import typer_option_command_metadata
 from pvgis.cli.typer.output import typer_option_fingerprint
@@ -268,24 +270,31 @@ def tmy(
       the selected months and written to the EPW wind-direction field.
       Otherwise that field is 999.
 
-    The table, CSV, and EPW file always include global horizontal irradiance,
-    direct horizontal irradiance, diffuse horizontal irradiance (global minus
-    direct horizontal), temperature, wind speed, surface pressure, and surface
-    thermal radiation downwards, whether or not the weighting scheme used them
-    to choose the months. Wind direction is included when a file is given.
-    Verbosity adds the same series to the terminal, the series CSV, and
-    ``--uniplot``:
+    The table, CSV, and EPW file always include global horizontal irradiance
+    (GHI), direct horizontal irradiance (BHI), diffuse horizontal irradiance
+    (DHI, ``max(GHI − BHI, 0)``), direct normal irradiance (BNI, from BHI with
+    the PVGIS solar geometry), temperature, wind speed, surface pressure, and
+    surface thermal radiation downwards, whether or not the weighting scheme
+    used them to choose the months. Wind direction is included when a file is
+    given. Join smoothing always follows ISO 15927-4 stage (b): after the
+    months are selected and the hourly series are assembled, the last eight
+    hours of each month and the first eight of the next (including
+    December→January) are adjusted by interpolation. Solar irradiance is the
+    only exception (left unsmoothed; Huld et al., 2018 / PVGIS). This is not
+    optional. Verbosity adds the same series to the terminal, the series CSV,
+    and ``--uniplot``:
 
     - no ``-v``: monthly means of the fixed series in the terminal. The series
       CSV and uniplot, when requested, hold the same fixed series.
     - ``-v``: the terminal also prints the hourly table of the fixed series.
       The monthly summary, the series CSV, and the uniplot stay on that
       fixed set.
-    - ``-vv``: the monthly summary, the hourly table, the series CSV, and the
-      uniplot also include series that entered month selection and are not
-      in the fixed set, such as direct normal irradiance when the scheme
-      weights it.
-    - ``-vvv`` and above: the same columns as ``-vv``.
+    - ``-vv``: the monthly summary also includes scored series that are not in
+      the fixed set (for example relative humidity for ``ISO-TMY``). The hourly
+      table, series CSV, and uniplot get those too.
+    - ``-vvv``: same as ``-vv``, and also appends solar altitude (solar
+      position) last on the hourly table, series CSV, and uniplot. Altitude
+      units follow ``--angle-output-units`` / ``-aou``.
 
     The month-to-year CSV and the EPW file do not change with ``-v``.
 
@@ -485,9 +494,11 @@ def tmy(
         log=log,
     )
     selection_results = tmy_results
-    published = attach_fixed_tmy_output(
+    published, dni_conversion_details, solar_altitude_radians = attach_fixed_tmy_output(
         selection_results,
         fixed_sources,
+        longitude=longitude_degrees,
+        latitude=latitude_degrees,
         elevation=elevation,
     )
     epw_results = dict(selection_results)
@@ -503,11 +514,32 @@ def tmy(
             TYPICAL_MONTHS_COLUMN_NAME: template[TYPICAL_MONTHS_COLUMN_NAME],
             SOURCE_YEARS_COLUMN_NAME: template[SOURCE_YEARS_COLUMN_NAME],
         }
+    # Always: ISO 15927-4 stage (b) join smoothing (8 h + 8 h). Solar skipped.
+    epw_results = smooth_tmy_statistics_by_variable(epw_results)
+    published = {
+        variable: epw_results[variable]
+        for variable in published
+        if variable in epw_results
+    }
+    selection_results = {
+        variable: epw_results[variable]
+        for variable in selection_results
+        if variable in epw_results
+    }
     tmy_results = published
-    detailed_results = tmy_series_for_verbosity(
+    summary_results = tmy_series_for_verbosity(
         verbose,
         published,
         selection_results,
+    )
+    hourly_results = tmy_hourly_series_for_verbosity(
+        verbose,
+        published,
+        selection_results,
+        dni_conversion_details=dni_conversion_details,
+    )
+    hourly_solar_altitude = (
+        solar_altitude_radians if verbose >= SOLAR_ALTITUDE_VERBOSITY else None
     )
 
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
@@ -568,17 +600,19 @@ def tmy(
             statistics_by_variable=tmy_results,
         )
         print_tmy_summary(
-            detailed_results,
+            summary_results,
             rounding_places=rounding_places,
         )
         if verbose > 0:
             print_tmy_verbose(
-                detailed_results,
+                hourly_results,
                 longitude=longitude,
                 latitude=latitude,
                 rounding_places=rounding_places,
                 index=index,
                 timezone=timezone,
+                solar_altitude_radians=hourly_solar_altitude,
+                angle_output_units=angle_output_units,
             )
 
     if statistics:
@@ -608,8 +642,10 @@ def tmy(
 
     if uniplot:
         uniplot_tmy_series(
-            detailed_results,
+            hourly_results,
             terminal_width_fraction=terminal_width_fraction,
+            solar_altitude_radians=hourly_solar_altitude,
+            angle_output_units=angle_output_units,
         )
 
     if plot_statistic:
@@ -673,11 +709,13 @@ def tmy(
 
     if csv:
         selection_path, series_path = write_tmy_csv(
-            detailed_results,
+            hourly_results,
             csv,
             rounding_places=rounding_places,
             timezone=timezone,
             time_offset_hours=resolved_irradiance_time_offset,
+            solar_altitude_radians=hourly_solar_altitude,
+            angle_output_units=angle_output_units,
         )
         if not quiet:
             print(f"Wrote TMY [bold]{selection_path.resolve()}[/bold]")
@@ -728,7 +766,7 @@ def tmy(
             timezone_offset=epw_timezone_offset,
             irradiance_time_offset=resolved_irradiance_time_offset,
             solar_time_includes_offset=True,
-            legacy_beam_is_horizontal=True,
+            legacy_beam_is_horizontal=False,
             input_hourly_series=epw_input_series,
         )
         if not quiet:
