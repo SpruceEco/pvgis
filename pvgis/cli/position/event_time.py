@@ -99,7 +99,9 @@ def event_time(
     ] = None,  # Used by a callback function
     time_offset_data: Annotated[object, typer_option_time_offset_data] = None,  # Used by a callback function
     timezone: Annotated[ZoneInfo | None, typer_option_timezone] = TIMEZONE_DEFAULT,
-    event: Annotated[List[SolarEvent], typer.Option(help="Solar event")] = [None],
+    event: Annotated[
+        list[SolarEvent] | None, typer.Option(help="Solar event")
+    ] = None,
     random_timestamps: Annotated[
         bool, typer_option_random_timestamps
     ] = RANDOM_TIMESTAMPS_FLAG_DEFAULT,  # Used by a callback function
@@ -147,7 +149,7 @@ def event_time(
         latitude=latitude,
         timestamps=utc_timestamps,
         timezone=utc_timestamps.tz,
-        event=event,
+        event=event or [None],
         dtype=dtype,
         array_backend=array_backend,
         # validate_output=validate_output,
