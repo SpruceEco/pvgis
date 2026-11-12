@@ -39,30 +39,32 @@ class FinkelsteinSchaferStatisticModel(str, Enum):
 
 def create_combined_enum(name, bases, additional_members=None):
     """
-    Create a combined Enum from multiple bases and add any additional members.
-    
-    Parameters:
-    - name: The name of the enum to create.
-    - bases: Tuple of base enums to combine.
-    - additional_members: Dict of additional members to add to the combined enum.
-    
-    Returns:
-    - Enum: The newly created enum with combined members.
+    Create a combined ``str`` Enum from multiple bases and add any additional
+    members.
+
+    Member *values* are the leaf strings from the base enums (not the base
+    enum members themselves), so CLI parsers accept names like ``all`` and
+    ``ranked``.
     """
-    combined_members = {**bases[0].__members__, **bases[1].__members__}
-    
-    # If we have additional members, we add them to the combined members
+    combined_members = {}
+    for base in bases:
+        for member_name, member in base.__members__.items():
+            value = member.value
+            while isinstance(value, Enum):
+                value = value.value
+            combined_members[member_name] = value
+
     if additional_members:
         combined_members.update(additional_members)
-    
-    return Enum(name, combined_members)
+
+    return Enum(name, combined_members, type=str)
 
 
 # Create the combined enum dynamically
 TMYStatisticModel = create_combined_enum(
-    "TMYStatisticModel", 
-    (EmpiricalCumulativeDistributionFunction, FinkelsteinSchaferStatisticModel), 
-    additional_members={"tmy": TMY_COLUMN_NAME}
+    "TMYStatisticModel",
+    (EmpiricalCumulativeDistributionFunction, FinkelsteinSchaferStatisticModel),
+    additional_members={"tmy": TMY_COLUMN_NAME},
 )
 
 
