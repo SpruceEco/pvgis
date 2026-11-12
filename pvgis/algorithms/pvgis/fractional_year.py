@@ -87,7 +87,7 @@ def calculate_day_angle_series_hofierka(
             * (timestamp.timetuple().tm_yday - 1 + float(timestamp.hour - 12) / 24)
         )
     """
-    days_of_year = timestamps.dayofyear
+    days_of_year = timestamps.day_of_year
     days_in_years = get_days_in_years(timestamps.year)
     array_parameters = {
         "shape": timestamps.shape,

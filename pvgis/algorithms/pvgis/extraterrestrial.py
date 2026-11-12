@@ -49,7 +49,7 @@ def calculate_extraterrestrial_normal_irradiance_series_pvgis(
     years, indices = unique(years_in_timestamps, return_inverse=True)
     days_per_year = get_days_per_year(years).astype(dtype)
     days_in_years = days_per_year[indices]
-    day_of_year_series = timestamps.dayofyear.to_numpy().astype(dtype)
+    day_of_year_series = timestamps.day_of_year.to_numpy().astype(dtype)
     # day angle == fractional year, hence : use model_fractional_year_series()
     day_angle_series = 2 * pi * day_of_year_series / days_in_years
     distance_correction_factor_series = 1 + eccentricity_correction_factor * cos(

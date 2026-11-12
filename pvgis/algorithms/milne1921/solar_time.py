@@ -195,7 +195,7 @@ def calculate_apparent_solar_time_series_milne1921(
         )
         # ------------------------------------------------- Further Optimisation ?
 
-    days_of_year = timestamps.dayofyear
+    days_of_year = timestamps.day_of_year
     days_in_years = get_days_in_years(timestamps.year)
     # In the original equation : days_in_years = 365
     b = numpy_radians(360 / days_in_years * (days_of_year - 81))

@@ -1010,7 +1010,9 @@ def uniplot_tmy_series(
         tmy_series = _tmy_series(statistics)
         time_index = pd.DatetimeIndex(tmy_series.get_index("time"))
         day_of_year = (
-            time_index.dayofyear + time_index.hour / 24.0 + time_index.minute / 1440.0
+            time_index.day_of_year
+            + time_index.hour / 24.0
+            + time_index.minute / 1440.0
         ).to_numpy(dtype=float)
         console.print("[reverse]Uniplot[/reverse]")
         uniplot_plot(
