@@ -1,7 +1,8 @@
 from devtools import debug
 from numpy import where
-from xarray import DataArray
+from xarray import DataArray, concat
 from pvgis import HorizonHeight, LocationShading, SolarAltitude, SolarAzimuth
+from pvgis.core.arrays import create_array
 from pvgis.core.caching import custom_cached
 from pvgis.constants import (
     ARRAY_BACKEND_DEFAULT,
@@ -13,6 +14,7 @@ from pvgis.constants import (
     UNITLESS,
     VERBOSE_LEVEL_DEFAULT,
     VALIDATE_OUTPUT_DEFAULT,
+    pi,
 )
 from pvgis.log import log_data_fingerprint, log_function_call, logger
 from pvgis.validation.functions import (
@@ -64,8 +66,6 @@ def calculate_horizon_height_series(
     #     )
     # Check if solar_azimuth_series is empty
     if solar_azimuth_series.value.size == 0:
-        from pvgis.core.arrays import create_array
-
         # Return empty array with same shape as input
         array_parameters = {
             "shape": solar_azimuth_series.value.shape,
@@ -78,8 +78,6 @@ def calculate_horizon_height_series(
     elif isinstance(horizon_profile, DataArray):
 
         if (horizon_profile == 0).all():
-            from pvgis.core.arrays import create_array
-
             # If all values are zero, assume flat terrain
             array_parameters = {
                 "shape": solar_azimuth_series.value.shape,
@@ -90,31 +88,25 @@ def calculate_horizon_height_series(
             horizon_height_series = create_array(**array_parameters)
 
         else:
-            max_horizon_azimuth = horizon_profile.values.max().item()
-            max_solar_azimuth = solar_azimuth_series.value.max().item()
+            # Use azimuth coordinates (not height values) for the range check.
+            max_horizon_azimuth = float(horizon_profile.azimuth.max().item())
+            max_solar_azimuth = float(solar_azimuth_series.value.max().item())
 
-            if max_solar_azimuth > max_horizon_azimuth:
-                # Before interpollate, append one more pair of solar azimuth at 360 degrees (or 2*pi) and
-                # repeat the 0 degrees solar azimuth value at the 360 degrees solar azimuth
-                from pvgis.constants import pi
-                import xarray as xr
-
-                new_max_horizon_azimuth = 2 * pi
-                last_horizon_height_value = horizon_profile[0].values
-                new_point = xr.DataArray(
-                    [last_horizon_height_value],
+            # If solar azimuth exceeds the profile, close the circle at 2π using the
+            # height at azimuth 0. If the profile already ends at 2π, leave it alone.
+            if max_solar_azimuth > max_horizon_azimuth and max_horizon_azimuth < 2 * pi:
+                wrap = DataArray(
+                    [horizon_profile.isel(azimuth=0).values],
                     dims="azimuth",
-                    coords={"azimuth": [new_max_horizon_azimuth]},
+                    coords={"azimuth": [2 * pi]},
                 )
-                horizon_profile = xr.concat([horizon_profile, new_point], dim="azimuth")
+                horizon_profile = concat([horizon_profile, wrap], dim="azimuth")
 
             horizon_height_series = horizon_profile.interp(
                 azimuth=solar_azimuth_series.radians,
             ).values  # retrieve the NumPy array of values here !
 
     else:  # we assume a flat terrain
-        from pvgis.core.arrays import create_array
-
         array_parameters = {
             "shape": solar_azimuth_series.value.shape,
             "dtype": dtype,
