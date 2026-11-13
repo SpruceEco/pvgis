@@ -20,6 +20,7 @@ from pvgis import (
     TemperatureSeries,
     WindSpeedSeries,
 )
+from pvgis.api.datetime.time_offset import resolve_time_offset_hours
 from pvgis.api.irradiance.diffuse.horizontal_from_sarah import (
     read_horizontal_irradiance_components_from_sarah,
 )
@@ -149,6 +150,7 @@ from pvgis.cli.typer.time_series import (
 from pvgis.cli.typer.timestamps import (
     typer_argument_timestamps,
     typer_option_end_time,
+    typer_option_time_offset_data,
     typer_option_frequency,
     typer_option_periods,
     typer_option_random_timestamps,
@@ -249,6 +251,7 @@ def photovoltaic_power_output_series(
     end_time: Annotated[
         datetime | None, typer_option_end_time
     ] = None,  # Used by a callback function
+    time_offset_data: Annotated[object, typer_option_time_offset_data] = None,  # Used by a callback function
     timezone: Annotated[ZoneInfo | None, typer_option_timezone] = None,
     random_timestamps: Annotated[
         bool, typer_option_random_timestamps
@@ -498,6 +501,11 @@ def photovoltaic_power_output_series(
             validate_output=validate_output,
         )
 
+    time_offset_hours = resolve_time_offset_hours(
+        time_offset_data,
+        longitude=longitude,
+        latitude=latitude,
+    )
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     latitude = convert_float_to_degrees_if_requested(latitude, angle_output_units)
 
@@ -564,6 +572,7 @@ def photovoltaic_power_output_series(
             version=version,
             fingerprint=fingerprint,
             verbose=verbose,
+            time_offset_hours=time_offset_hours,
         )
     if uniplot:
         from pvgis.api.plot import uniplot_data_array_series
@@ -623,6 +632,7 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
     periods: Annotated[int | None, typer_option_periods] = None,
     frequency: Annotated[str | None, typer_option_frequency] = None,
     end_time: Annotated[datetime | None, typer_option_end_time] = None,
+    time_offset_data: Annotated[object, typer_option_time_offset_data] = None,  # Used by a callback function
     timezone: Annotated[ZoneInfo | None, typer_option_timezone] = None,
     random_timestamps: Annotated[
         bool, typer_option_random_timestamps
@@ -871,6 +881,11 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
                 validate_output=validate_output,
             )
         )
+    time_offset_hours = resolve_time_offset_hours(
+        time_offset_data,
+        longitude=longitude,
+        latitude=latitude,
+    )
     longitude = convert_float_to_degrees_if_requested(longitude, angle_output_units)
     latitude = convert_float_to_degrees_if_requested(latitude, angle_output_units)
     if quick_response_code.value != QuickResponseCode.NoneValue:
@@ -959,6 +974,7 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
             rounding_places=1,
             fingerprint=fingerprint,
             verbose=verbose,
+            time_offset_hours=time_offset_hours,
         )
     if uniplot:
         from pvgis.api.plot import uniplot_data_array_series

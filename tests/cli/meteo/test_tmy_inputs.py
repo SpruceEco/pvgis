@@ -19,7 +19,7 @@ def test_uses_per_variable_time_series_detects_extra_files():
         temperature_series=None,
         relative_humidity_series=None,
         global_horizontal_irradiance_series=Path("ghi.nc"),
-        direct_normal_irradiance_series=None,
+        direct_horizontal_irradiance_series=None,
         wind_speed_series=None,
     )
 
@@ -30,7 +30,7 @@ def test_uses_per_variable_time_series_detects_dew_point_variable():
         temperature_series=None,
         relative_humidity_series=None,
         global_horizontal_irradiance_series=None,
-        direct_normal_irradiance_series=None,
+        direct_horizontal_irradiance_series=None,
         wind_speed_series=None,
     )
 
@@ -41,7 +41,7 @@ def test_uses_per_variable_time_series_detects_constant_temperature():
         temperature_series=25,
         relative_humidity_series=None,
         global_horizontal_irradiance_series=None,
-        direct_normal_irradiance_series=None,
+        direct_horizontal_irradiance_series=None,
         wind_speed_series=None,
     )
 
@@ -56,7 +56,7 @@ def test_build_meteorological_time_series_inputs_maps_separate_files():
         dew_point_temperature_series=None,
         relative_humidity_series=None,
         global_horizontal_irradiance_series=ghi,
-        direct_normal_irradiance_series=None,
+        direct_horizontal_irradiance_series=None,
         wind_speed_series=wind,
         meteorological_variables=[
             MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE,
@@ -85,7 +85,7 @@ def test_build_meteorological_time_series_inputs_uses_clear_sky_for_missing_irra
         dew_point_temperature_series=None,
         relative_humidity_series=None,
         global_horizontal_irradiance_series=None,
-        direct_normal_irradiance_series=None,
+        direct_horizontal_irradiance_series=None,
         wind_speed_series=None,
         meteorological_variables=[
             MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE,
@@ -117,7 +117,7 @@ def test_build_meteorological_time_series_inputs_maps_relative_humidity_constant
         dew_point_temperature_series=DEW_POINT_TEMPERATURE_DEFAULT,
         relative_humidity_series=70,
         global_horizontal_irradiance_series=None,
-        direct_normal_irradiance_series=None,
+        direct_horizontal_irradiance_series=None,
         wind_speed_series=WIND_SPEED_DEFAULT,
         meteorological_variables=[
             MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE,
@@ -138,7 +138,7 @@ def test_build_meteorological_time_series_inputs_maps_dew_point_constant():
         dew_point_temperature_series=DEW_POINT_TEMPERATURE_DEFAULT,
         relative_humidity_series=RELATIVE_HUMIDITY_DEFAULT,
         global_horizontal_irradiance_series=None,
-        direct_normal_irradiance_series=None,
+        direct_horizontal_irradiance_series=None,
         wind_speed_series=WIND_SPEED_DEFAULT,
         meteorological_variables=[
             MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE,
@@ -161,7 +161,7 @@ def test_build_meteorological_time_series_inputs_accepts_constant_temperature():
         dew_point_temperature_series=None,
         relative_humidity_series=None,
         global_horizontal_irradiance_series=None,
-        direct_normal_irradiance_series=None,
+        direct_horizontal_irradiance_series=None,
         wind_speed_series=None,
         meteorological_variables=[MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE],
         include_wind_for_tiebreak=False,

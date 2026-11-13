@@ -83,7 +83,16 @@ def test_calculate_standard_timezone_offset_from_location_uses_location_timezone
 def test_resolve_irradiance_time_offset_hours_from_float():
     assert resolve_irradiance_time_offset_hours(0.5) == 0.5
     assert resolve_irradiance_time_offset_hours(0) == 0.0
+    assert resolve_irradiance_time_offset_hours(3599 / 3600) == pytest.approx(3599 / 3600)
+    assert resolve_irradiance_time_offset_hours(-(3599 / 3600)) == pytest.approx(-(3599 / 3600))
     assert DEFAULT_IRRADIANCE_TIME_OFFSET_HOURS == 0.0
+
+
+def test_resolve_irradiance_time_offset_hours_rejects_an_hour_or_more():
+    with pytest.raises(ValueError, match="59:59"):
+        resolve_irradiance_time_offset_hours(1)
+    with pytest.raises(ValueError, match="59:59"):
+        resolve_irradiance_time_offset_hours(-1)
 
 
 @pytest.mark.skipif(
@@ -111,6 +120,27 @@ def test_build_epw_lines_writes_irradiance_time_offset_comment():
     )
 
     assert "COMMENTS 2,Irradiance Time Offset (h):0.1771" in lines
+
+
+def test_build_epw_lines_applies_irradiance_time_offset_to_direct_normal():
+    """The offset moves the sun used to convert horizontal beam into direct normal."""
+    common = dict(
+        statistics_by_variable=_minimal_statistics_by_variable(),
+        longitude=8.61,
+        latitude=45.815,
+        elevation=225.0,
+        timezone_offset=1.0,
+        legacy_beam_is_horizontal=True,
+    )
+    baseline = build_epw_lines(**common, irradiance_time_offset=0.0)
+    shifted = build_epw_lines(**common, irradiance_time_offset=0.5)
+    # 21 June 12:00 of the non-leap TMY year, after the 8 header lines.
+    data_index = 8 + 171 * 24 + 12
+    baseline_fields = baseline[data_index].split(",")
+    shifted_fields = shifted[data_index].split(",")
+
+    assert float(baseline_fields[13]) == pytest.approx(float(shifted_fields[13]))
+    assert float(baseline_fields[14]) != pytest.approx(float(shifted_fields[14]))
 
 
 def test_convert_timestamps_to_local_timezone_from_naive_utc():
@@ -372,6 +402,7 @@ def test_build_epw_lines_header_and_row_count():
     assert lines[0].startswith("LOCATION,PVGIS-TMY")
     assert "HOLIDAYS/DAYLIGHT SAVING,No,0,0,0" in lines
     assert len(lines) == 8 + 8760
+    assert lines[8].split(",")[20] == "999"
 
 
 def test_write_tmy_epw_round_trip(tmp_path: Path):

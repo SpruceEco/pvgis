@@ -19,6 +19,46 @@ def test_pvgis_rank_vector_orders_year_indices_by_fs():
     assert rank_slots.tolist() == [1, 2, 0]
 
 
+def test_legacy_rank_sum_selects_the_closest_year():
+    # 2012 is closest on both variables. Summing year indexes along the rank
+    # line used to select 2011.
+    years = [2010, 2011, 2012]
+    month = 1
+    fs_statistics = {
+        PvgisLegacyMeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE: DataArray(
+            [[2.0], [3.0], [1.0]],
+            coords={"year": years, "month": [month]},
+            dims=["year", "month"],
+        ),
+        PvgisLegacyMeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: DataArray(
+            [[3.0], [2.0], [1.0]],
+            coords={"year": years, "month": [month]},
+            dims=["year", "month"],
+        ),
+        PvgisLegacyMeteorologicalVariable.MEAN_RELATIVE_HUMIDITY: DataArray(
+            [[0.0], [0.0], [0.0]],
+            coords={"year": years, "month": [month]},
+            dims=["year", "month"],
+        ),
+    }
+    # Humidity is tied, so its places follow the lowest year index first.
+    # Temperature places: 2012=0, 2010=1, 2011=2. GHI places: 2012=0, 2011=1, 2010=2.
+    # Humidity places: 2010=0, 2011=1, 2012=2.
+    combined = combine_pvgis_legacy_finkelstein_schafer_statistics(
+        fs_statistics,
+        PvgisLegacyWeightingScheme.ISO,
+    )
+    selected = select_typical_months_pvgis_legacy(
+        combined,
+        weighting_scheme=PvgisLegacyWeightingScheme.ISO,
+    )
+
+    assert combined.sel(year=2010, month=month).values == 1 + 2 + 0
+    assert combined.sel(year=2011, month=month).values == 2 + 1 + 1
+    assert combined.sel(year=2012, month=month).values == 0 + 0 + 2
+    assert int(selected.sel(month=month).values) == 2
+
+
 def test_legacy_rank_vector_selects_minimum_rank_slot():
     years = [2010, 2011, 2012]
     month = 1

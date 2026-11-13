@@ -53,12 +53,16 @@ def _legacy_month_day_offset(month: int, calendar_year: int) -> int:
     return offset
 
 
-def legacy_sort_all_days_month_offset(month: int, year_index: int) -> int:
-    """Month offset inside ``sortAllDays`` (uses year index ``y % 4``, not calendar year)."""
+def legacy_sort_all_days_month_offset(month: int, calendar_year: int) -> int:
+    """Month offset inside one year for ``sortAllDays``.
+
+    February stays 28 days. The extra day is inserted after February when
+    ``calendar_year`` is divisible by 4, the same rule ``sortOneMonth`` uses.
+    """
     offset = 0
     for month_index in range(month):
         offset += PVGIS_LEGACY_MONTH_LENGTHS[month_index]
-        if month_index == 1 and year_index % 4 == 0:
+        if month_index == 1 and legacy_is_leap_year(calendar_year):
             offset += 1
     return offset
 
@@ -76,10 +80,11 @@ def _legacy_month_daily_indices(
     indices = np.empty(num_years * month_length, dtype=int)
     position = 0
     for year_index in range(num_years):
+        calendar_year = start_year + year_index
         month_offset = (
-            legacy_sort_all_days_month_offset(month, year_index)
+            legacy_sort_all_days_month_offset(month, calendar_year)
             if use_sort_all_days_offset
-            else _legacy_month_day_offset(month, start_year + year_index)
+            else _legacy_month_day_offset(month, calendar_year)
         )
         day_indices = year_day_offsets[year_index] + month_offset + np.arange(month_length)
         indices[position : position + month_length] = day_indices

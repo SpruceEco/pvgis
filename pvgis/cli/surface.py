@@ -140,6 +140,7 @@ from pvgis.cli.typer.time_series import (
 from pvgis.cli.typer.timestamps import (
     typer_argument_timestamps,
     typer_option_end_time,
+    typer_option_time_offset_data,
     typer_option_frequency,
     typer_option_periods,
     typer_option_random_timestamps,
@@ -271,6 +272,7 @@ def optimal_surface_position(
     end_time: Annotated[
         datetime | None, typer_option_end_time
     ] = None,  # Used by a callback function
+    time_offset_data: Annotated[object, typer_option_time_offset_data] = None,  # Used by a callback function
     timezone: Annotated[ZoneInfo | None, typer_option_timezone] = None,
     random_timestamps: Annotated[
         bool, typer_option_random_timestamps

@@ -9,7 +9,6 @@ from pvgis.algorithms.tmy.models import (
 from pvgis.algorithms.tmy.assemble import (
     assemble_typical_meteorological_year,
     name_tmy_series,
-    smooth_month_boundaries,
 )
 from pvgis.algorithms.tmy.finkelstein_schafer import (
     calculate_daily_univariate_statistics,
@@ -156,7 +155,6 @@ def calculate_tmy(
     weighting_scheme: TypicalMeteorologicalMonthWeightingScheme = TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT,
     finkelstein_schafer_method: FinkelsteinSchaferMethod = FINKELSTEIN_SCHAEFER_METHOD_DEFAULT,
     reference_year: int | None = None,
-    smooth_boundaries: bool = True,
     verbose: int = VERBOSE_LEVEL_DEFAULT,
     variable: str | None = None,
     meteorological_time_series: (
@@ -198,7 +196,6 @@ def calculate_tmy(
             in_memory=in_memory,
             weighting_scheme=legacy_scheme,
             reference_year=reference_year,
-            smooth_boundaries=smooth_boundaries,
             verbose=verbose,
             variable=variable,
             meteorological_time_series=legacy_time_series,
@@ -222,7 +219,6 @@ def calculate_tmy(
         in_memory=in_memory,
         weighting_scheme=weighting_scheme,
         reference_year=reference_year,
-        smooth_boundaries=smooth_boundaries,
         verbose=verbose,
         variable=variable,
         meteorological_time_series=meteorological_time_series,
@@ -248,7 +244,6 @@ def _calculate_iso_tmy(
     in_memory: bool = IN_MEMORY_FLAG_DEFAULT,
     weighting_scheme: TypicalMeteorologicalMonthWeightingScheme = TYPICAL_METEOROLOGICAL_MONTH_WEIGHTING_SCHEME_DEFAULT,
     reference_year: int | None = None,
-    smooth_boundaries: bool = True,
     verbose: int = VERBOSE_LEVEL_DEFAULT,
     variable: str | None = None,
     meteorological_time_series: (
@@ -256,7 +251,11 @@ def _calculate_iso_tmy(
     ) = None,
     data_variables: Mapping[MeteorologicalVariable, str] | None = None,
 ):
-    """Calculate TMY using the ISO 15927-4 ECDF Finkelstein-Schafer method."""
+    """Select typical months and assemble hourly series (ISO 15927-4 stage a).
+
+    Month-boundary smoothing (stage b) is applied later, once all published
+    series are assembled — see ``smooth_tmy_statistics_by_variable``.
+    """
     scheme = normalize_weighting_scheme(weighting_scheme)
     logger.info(
         f"TMY weighting scheme: {scheme.value}; variables: "
@@ -402,16 +401,16 @@ def _calculate_iso_tmy(
         logger.debug(f"Assembling TMY series for {meteorological_variable.value}")
         location_series = location_series_by_variable[meteorological_variable]
 
-        tmy = assemble_typical_meteorological_year(
-            location_series,
-            typical_month_indices,
-            reference_ranked,
-            reference_year=reference_year,
-            use_source_year_calendar=True,
+        tmy = name_tmy_series(
+            assemble_typical_meteorological_year(
+                location_series,
+                typical_month_indices,
+                reference_ranked,
+                reference_year=reference_year,
+                use_source_year_calendar=True,
+            ),
+            meteorological_variable.value,
         )
-        if smooth_boundaries:
-            tmy = smooth_month_boundaries(tmy)
-        tmy = name_tmy_series(tmy, meteorological_variable.value)
 
         components_container = {
             "metadata": lambda: {},

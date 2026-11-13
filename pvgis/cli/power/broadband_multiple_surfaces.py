@@ -133,6 +133,7 @@ from pvgis.cli.typer.time_series import (
 from pvgis.cli.typer.timestamps import (
     typer_argument_timestamps,
     typer_option_end_time,
+    typer_option_time_offset_data,
     typer_option_frequency,
     typer_option_periods,
     typer_option_random_timestamps,
@@ -231,6 +232,7 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
     end_time: Annotated[
         datetime | None, typer_option_end_time
     ] = None,  # Used by a callback function
+    time_offset_data: Annotated[object, typer_option_time_offset_data] = None,  # Used by a callback function
     random_timestamps: Annotated[
         bool, typer_option_random_timestamps
     ] = RANDOM_TIMESTAMPS_FLAG_DEFAULT,  # Used by a callback function

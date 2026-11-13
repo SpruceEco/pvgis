@@ -133,6 +133,15 @@ typer_option_direct_horizontal_irradiance_series = typer.Option(
     rich_help_panel=rich_help_panel_meteorological_series,
     show_default=False,
 )
+typer_option_wind_direction_series = typer.Option(
+    "--wind-direction-series",
+    help=(
+        "Wind direction time series file in degrees (0–360) from north (0°). "
+        "The EPW file uses 999 when omitted."
+    ),
+    rich_help_panel=rich_help_panel_meteorological_series,
+    show_default=False,
+)
 typer_option_wind_speed_series = typer.Option(
     help=(
         "Wind speed time series file, array-like values, or constant in m/s "

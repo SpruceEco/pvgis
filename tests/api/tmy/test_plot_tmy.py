@@ -73,6 +73,38 @@ def test_plot_tmy_uses_selected_source_years_not_calendar_reference_year(tmp_pat
     assert plot_path.stat().st_size > 0
 
 
+def test_plot_tmy_without_input_series(tmp_path):
+    times = pd.date_range("2014-01-01", periods=48, freq="h")
+    tmy = xr.DataArray(
+        np.arange(48, dtype=float),
+        coords={
+            "time": times,
+            "source_year": ("time", [2014] * 48),
+            "tmy_month": ("time", [1] * 48),
+        },
+        dims="time",
+        name="mean_direct_horizontal_irradiance",
+    )
+    typical_months = xr.DataArray([0], coords={"month": [1]}, dims="month")
+    finkelstein_schafer = xr.DataArray(
+        [[0.0]],
+        coords={"year": [2014], "month": [1]},
+        dims=("year", "month"),
+    )
+    plot_path = tmp_path / "tmy.png"
+    plot_tmy(
+        tmy_series=tmy,
+        variable=tmy.name,
+        finkelstein_schafer_statistic=finkelstein_schafer,
+        typical_months=typical_months,
+        input_series=None,
+        plot_path=str(plot_path),
+        to_file=True,
+    )
+    assert plot_path.exists()
+    assert plot_path.stat().st_size > 0
+
+
 def test_plot_daily_statistics_with_time_and_min_max(tmp_path):
     daily_times = pd.date_range("2014-01-01", periods=2, freq="D")
     dataset = xr.Dataset(

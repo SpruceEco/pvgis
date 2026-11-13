@@ -29,6 +29,7 @@ from pvgis.cli.typer.time_series import (
 from pvgis.cli.typer.timestamps import (
     typer_argument_timestamps,
     typer_option_end_time,
+    typer_option_time_offset_data,
     typer_option_start_time,
 )
 from pvgis.cli.typer.verbosity import typer_option_verbose
@@ -50,6 +51,7 @@ def uniplot(
     timestamps: Annotated[DatetimeIndex | None, typer_argument_timestamps] = None,
     start_time: Annotated[Timestamp | None, typer_option_start_time] = None,
     end_time: Annotated[Timestamp | None, typer_option_end_time] = None,
+    time_offset_data: Annotated[object, typer_option_time_offset_data] = None,  # Used by a callback function
     variable: Annotated[str | None, typer_option_data_variable] = None,
     coordinate: str | None = None,
     # convert_longitude_360: Annotated[bool, typer_option_convert_longitude_360] = False,
