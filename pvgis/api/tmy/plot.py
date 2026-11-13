@@ -33,23 +33,40 @@ def plot_yearly_monthly_ecdfs(
     title: str = "",
 ):
     """Plot and save ECDFs for each month in a 3x4 grid."""
-    fig, axes = plt.subplots(nrows=3, ncols=4, figsize=(20, 15))  # 3x4 grid of subplots
-    axes = axes.flatten()  # flatten array to simplify indexing ?
+    fig, axes = plt.subplots(
+        nrows=3,
+        ncols=4,
+        figsize=(20, 15),
+        layout="constrained",
+    )
+    axes = axes.flatten()
+    mappable = None
+    month_count = len(yearly_monthly_cdfs.month.values)
 
     for idx, month in enumerate(yearly_monthly_cdfs.month.values):
         ax = axes[idx]
-        yearly_monthly_cdfs.sel(month=month).plot(ax=ax)  # Plot on specific subplot
-        ax.set_title(f"Month {month}")
-        ax.set_xlabel("Value")
-        ax.set_ylabel("ECDF")
+        # One shared colorbar — per-panel colorbars overlap neighbours.
+        artist = yearly_monthly_cdfs.sel(month=month).plot(
+            ax=ax, add_colorbar=False, add_labels=False
+        )
+        if mappable is None:
+            mappable = artist
+        ax.set_title(f"Month {int(month)}", fontsize=10)
+        row, col = divmod(idx, 4)
+        ax.set_xlabel("Value" if row == 2 else "")
+        ax.set_ylabel("Year" if col == 0 else "")
+        if col != 0:
+            ax.tick_params(axis="y", labelleft=False)
+        ax.tick_params(axis="both", labelsize=8)
 
+    for idx in range(month_count, len(axes)):
+        axes[idx].set_visible(False)
+
+    if mappable is not None:
+        fig.colorbar(mappable, ax=list(axes[:month_count]), shrink=0.85, label="ECDF")
     if title:
         fig.suptitle(title)
-        fig.tight_layout()
-        fig.subplots_adjust(top=0.93)
-    else:
-        plt.tight_layout()  # prevent overlap ?
-    plt.savefig(plot_path)
+    plt.savefig(plot_path, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -193,23 +210,8 @@ def plot_ranked_finkelstein_schafer_statistic(
 ):
     fig, ax = plt.subplots(figsize=(12, 8))
 
-    # Create heatmap
+    # Create heatmap (month names stay on the x-axis only — tile text cluttered.)
     c = ax.imshow(ranked_finkelstein_schafer_statistic, aspect='auto', origin='lower')
-
-    # Add month labels as annotations on each tile
-    for idx, value in np.ndenumerate(ranked_finkelstein_schafer_statistic):
-        year_index, month_index = idx
-        month = ranked_finkelstein_schafer_statistic.month.values[month_index]
-        month_str = pd.to_datetime(f"{int(round(float(month)))}", format='%m').strftime('%b')
-        ax.text(
-            month_index,
-            year_index,
-            month_str,
-            ha="center",
-            va="center",
-            color="white",
-            fontsize=MONTH_LABEL_FONTSIZE,
-        )
 
     _configure_fs_heatmap_axes(ax, ranked_finkelstein_schafer_statistic)
 
