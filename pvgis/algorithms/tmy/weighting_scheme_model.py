@@ -70,9 +70,56 @@ class MeteorologicalVariable(str, Enum):
     MEAN_RELATIVE_HUMIDITY = "mean_relative_humidity"
     GLOBAL_HORIZONTAL_IRRADIANCE = "mean_global_horizontal_irradiance"
     DIRECT_NORMAL_IRRADIANCE = "mean_direct_normal_irradiance"
+    DIRECT_HORIZONTAL_IRRADIANCE = "mean_direct_horizontal_irradiance"
     DIFFUSE_HORIZONTAL_IRRADIANCE = "mean_diffuse_horizontal_irradiance"
     SURFACE_THERMAL_RADIATION_DOWNWARDS = "mean_surface_thermal_radiation_downwards"
     SURFACE_PRESSURE = "mean_surface_pressure"
+    WIND_DIRECTION = "mean_wind_direction"
+
+
+# Hourly series copied onto the selected months for every weighting scheme.
+# Irradiance order: GHI, BHI, DHI, BNI (direct normal).
+FIXED_TMY_OUTPUT_VARIABLES: tuple[MeteorologicalVariable, ...] = (
+    MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE,
+    MeteorologicalVariable.DIRECT_HORIZONTAL_IRRADIANCE,
+    MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE,
+    MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE,
+    MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE,
+    MeteorologicalVariable.MEAN_WIND_SPEED,
+    MeteorologicalVariable.WIND_DIRECTION,
+    MeteorologicalVariable.SURFACE_PRESSURE,
+    MeteorologicalVariable.SURFACE_THERMAL_RADIATION_DOWNWARDS,
+)
+
+# ISO 15927-4 asks for 8 h + 8 h boundary smoothing. Solar irradiance is left
+# unsmoothed: interpolating across night hours at month joins does not make
+# sense (Huld et al. 2018 / PVGIS ``tmy_hourly``). Revisit if UTC midnight
+# falls in daytime for the site.
+TMY_SOLAR_IRRADIANCE_VARIABLES: frozenset[MeteorologicalVariable] = frozenset(
+    {
+        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE,
+        MeteorologicalVariable.DIRECT_NORMAL_IRRADIANCE,
+        MeteorologicalVariable.DIRECT_HORIZONTAL_IRRADIANCE,
+        MeteorologicalVariable.DIFFUSE_HORIZONTAL_IRRADIANCE,
+    }
+)
+
+# Formerly used to append BHI on ``-vv`` only; BHI is now in the fixed set.
+TMY_DNI_CONVERSION_DETAIL_VARIABLES: tuple[MeteorologicalVariable, ...] = ()
+
+
+def tmy_hourly_series_key(meteorological_variable: MeteorologicalVariable) -> str:
+    """Key of the assembled hourly series.
+
+    ``mean_`` names the monthly aggregate and the statistic used for month
+    selection. The hourly series is the value at each hour, so that prefix
+    is omitted. ``maximum_`` and ``minimum_`` stay.
+    """
+    key = meteorological_variable.value
+    prefix = "mean_"
+    if key.startswith(prefix):
+        return key[len(prefix) :]
+    return key
 
 
 def tmy_weighting_variable_display_name(

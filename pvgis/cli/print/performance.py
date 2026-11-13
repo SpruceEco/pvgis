@@ -20,7 +20,11 @@ from pvgis.cli.print.helpers import (
 )
 from pvgis.cli.print.panels import build_version_and_fingerprint_columns
 from pvgis.cli.print.sparklines import convert_series_to_sparkline
-from pvgis.cli.print.time import build_time_table, build_time_panel
+from pvgis.cli.print.time import (
+    build_time_panel,
+    build_time_table,
+    format_time_offset_hours,
+)
 from pvgis.constants import (
     AZIMUTH_ORIGIN_COLUMN_NAME,
     AZIMUTH_ORIGIN_NAME,
@@ -351,6 +355,7 @@ def print_change_percentages_panel(
     verbose: int = 1,
     version: bool = False,
     fingerprint: bool = False,
+    time_offset_hours: float = 0.0,
     quantity_style="magenta",
     value_style="cyan",
     unit_style="cyan",
@@ -476,7 +481,7 @@ def print_change_percentages_panel(
             algorithmic_metadata_table
         )
 
-    time_table = build_time_table()
+    time_table = build_time_table(include_time_offset=True)
     time_step_frequency, time_step_frequency_label = resolve_frequency_from_data(
         timestamps, dictionary
     )
@@ -485,6 +490,7 @@ def print_change_percentages_panel(
         format_time_frequency_display(time_step_frequency, time_step_frequency_label),
         str(timestamps.strftime("%Y-%m-%d %H:%M").values[-1]),
         str(timezone),
+        format_time_offset_hours(time_offset_hours),
     )
     time_panel = build_time_panel(time_table)
 

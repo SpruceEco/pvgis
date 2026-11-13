@@ -166,6 +166,39 @@ def generate_datetime_series(
     return timestamps
 
 
+def _source_bound(bound: Timestamp | None, time_offset: Timedelta | None) -> Timestamp | None:
+    """File time whose shifted stamp lands on the requested bound."""
+    if bound is None or time_offset is None:
+        return bound
+    return bound - time_offset
+
+
+def _bound_on_index(bound: Timestamp, timestamps: DatetimeIndex) -> Timestamp:
+    """Match a requested bound to the timezone of the generated index."""
+    stamp = Timestamp(bound)
+    index_tz = timestamps.tz
+    if index_tz is None:
+        if stamp.tzinfo is not None:
+            return stamp.tz_convert("UTC").tz_localize(None)
+        return stamp
+    if stamp.tzinfo is None:
+        return stamp.tz_localize(index_tz)
+    return stamp.tz_convert(index_tz)
+
+
+def _within_requested_period(
+    timestamps: DatetimeIndex,
+    start_time: Timestamp | None,
+    end_time: Timestamp | None,
+) -> DatetimeIndex:
+    """Drop stamps the offset moved outside the requested period."""
+    if start_time is not None:
+        timestamps = timestamps[timestamps >= _bound_on_index(start_time, timestamps)]
+    if end_time is not None:
+        timestamps = timestamps[timestamps <= _bound_on_index(end_time, timestamps)]
+    return timestamps
+
+
 def generate_timestamps(
     data_file: Path | DataArray | Dataset | None,
     time_offset: Timedelta | None,
@@ -249,12 +282,13 @@ def generate_timestamps(
                 end_time = end_time.tz_localize(None)
 
         if start_time or end_time:
-
+            source_start = _source_bound(start_time, time_offset)
+            source_end = _source_bound(end_time, time_offset)
             logger.debug(
-                f"> Slicing timestamps from {start_time} to {end_time}",
-                alt=f"> [bold]Slicing[/bold] timestamps from {start_time} to {end_time}",
+                f"> Slicing timestamps from {source_start} to {source_end}",
+                alt=f"> [bold]Slicing[/bold] timestamps from {source_start} to {source_end}",
             )
-            timestamps = timestamps.sel(time=slice(start_time, end_time))
+            timestamps = timestamps.sel(time=slice(source_start, source_end))
             logger.debug(
                 f"  : Slice of timestamps :\n{timestamps}",
                 alt=f"  [blue]:[/blue] Slice of timestamps :\n{timestamps}",
@@ -313,5 +347,6 @@ def generate_timestamps(
             alt=f"  [magenta]+[/magenta] [bold]Applying[/bold] time offset to timestamps",
         )
         timestamps += time_offset
+        timestamps = _within_requested_period(timestamps, start_time, end_time)
 
     return timestamps

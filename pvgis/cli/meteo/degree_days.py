@@ -52,6 +52,7 @@ from pvgis.cli.typer.timestamps import (
     timestamps_typer_help,
     typer_argument_timestamps,
     typer_option_end_time,
+    typer_option_time_offset_data,
     typer_option_frequency,
     typer_option_periods,
     typer_option_start_time,
@@ -107,6 +108,7 @@ def degree_days(
     periods: Annotated[int | None, typer_option_periods] = None,
     frequency: Annotated[str | None, typer_option_frequency] = None,
     end_time: Annotated[object, typer_option_end_time] = None,
+    time_offset_data: Annotated[object, typer_option_time_offset_data] = None,  # Used by a callback function
     variable: Annotated[str | None, typer_option_data_variable] = None,
     neighbor_lookup: Annotated[
         MethodForInexactMatches, typer_option_nearest_neighbor_lookup

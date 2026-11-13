@@ -14,6 +14,10 @@ from pvgis.api.datetime.frequency import (
     resolve_frequency_from_data,
     resolve_timestep_hours_from_timestamps,
 )
+from pvgis.algorithms.tmy.weighting_scheme_model import (
+    TMY_SOLAR_IRRADIANCE_VARIABLES,
+    MeteorologicalVariable,
+)
 from pvgis.log import log_function_call, logger
 
 BOUNDARY_HOURS = 8
@@ -34,10 +38,6 @@ def _resolve_assembly_frequency(month_slices: Sequence[DataArray | Dataset]) -> 
 
     period_hours = resolve_timestep_hours_from_timestamps(timestamps)
     return to_offset(pd.Timedelta(hours=period_hours)).freqstr
-
-
-def _advance_timestamp(timestamp: pd.Timestamp, frequency: str) -> pd.Timestamp:
-    return timestamp + to_offset(frequency)
 
 
 def _drop_leap_day(series: DataArray | Dataset) -> DataArray | Dataset:
@@ -129,6 +129,11 @@ def name_tmy_series(
     return tmy
 
 
+def _slice_timestamps(month_slice: DataArray | Dataset) -> pd.DatetimeIndex:
+    """Time coordinate already on the selected month. Do not build another one."""
+    return pd.DatetimeIndex(month_slice.get_index("time"))
+
+
 def _build_source_year_time_index(
     month_slices: Sequence[DataArray | Dataset],
     months: Sequence[int],
@@ -136,16 +141,11 @@ def _build_source_year_time_index(
     *,
     frequency: str,
 ) -> pd.DatetimeIndex:
-    """Build timestamps using each typical month's source calendar year."""
+    """Keep each typical month on the timestamps it was selected with."""
+    del months, source_years, frequency
     timestamps: list[pd.Timestamp] = []
-    for month_slice, month, source_year in zip(month_slices, months, source_years):
-        periods = month_slice.sizes["time"]
-        month_times = pd.date_range(
-            start=pd.Timestamp(int(source_year), int(month), 1),
-            periods=periods,
-            freq=frequency,
-        )
-        timestamps.extend(month_times)
+    for month_slice in month_slices:
+        timestamps.extend(_slice_timestamps(month_slice))
     return pd.DatetimeIndex(timestamps)
 
 
@@ -155,15 +155,12 @@ def _build_reference_year_time_index(
     *,
     frequency: str,
 ) -> pd.DatetimeIndex:
+    """Same timestamps, with the year replaced by ``reference_year``."""
+    del frequency
     timestamps: list[pd.Timestamp] = []
-    next_start = pd.Timestamp(reference_year, 1, 1)
-
     for month_slice in month_slices:
-        periods = month_slice.sizes["time"]
-        month_times = pd.date_range(start=next_start, periods=periods, freq=frequency)
-        timestamps.extend(month_times)
-        next_start = _advance_timestamp(month_times[-1], frequency)
-
+        source_times = _slice_timestamps(month_slice)
+        timestamps.extend(source_times.map(lambda stamp: stamp.replace(year=reference_year)))
     return pd.DatetimeIndex(timestamps)
 
 
@@ -225,6 +222,25 @@ def _smooth_array_boundaries(
     return _apply_linear_boundary_smoothing(updated, left_indices, right_indices)
 
 
+def applies_month_boundary_smoothing(
+    meteorological_variable: MeteorologicalVariable | str,
+) -> bool:
+    """Return whether ISO/PVGIS month-boundary smoothing applies to a field.
+
+    Solar irradiance is excluded: an 8 h + 8 h interpolation across night hours
+    at month joins does not make sense. That choice may need revisiting where
+    UTC midnight falls during daytime.
+    """
+    if isinstance(meteorological_variable, MeteorologicalVariable):
+        return meteorological_variable not in TMY_SOLAR_IRRADIANCE_VARIABLES
+    try:
+        return MeteorologicalVariable(meteorological_variable) not in (
+            TMY_SOLAR_IRRADIANCE_VARIABLES
+        )
+    except ValueError:
+        return "irradiance" not in str(meteorological_variable).lower()
+
+
 @log_function_call
 def smooth_month_boundaries(
     tmy: DataArray | Dataset,
@@ -235,7 +251,8 @@ def smooth_month_boundaries(
     """Smooth transitions between consecutive TMY months.
 
     Applies linear interpolation across ``2 * boundary_hours`` samples centred
-    on each month boundary, following the legacy PVGIS ``tmy_hourly`` approach.
+    on each month boundary (ISO 15927-4 / PVGIS ``tmy_hourly``). Callers should
+    skip solar irradiance via :func:`applies_month_boundary_smoothing`.
     """
     logger.debug("Smoothing TMY month boundaries")
     if variables is None:
@@ -249,6 +266,8 @@ def smooth_month_boundaries(
             if variable not in tmy:
                 continue
             smoothed_variables[variable] = tmy[variable].copy(deep=True)
+            if not applies_month_boundary_smoothing(variable):
+                continue
             smoothed_variables[variable].values[:] = _smooth_array_boundaries(
                 tmy[variable].values,
                 tmy_month,
@@ -256,10 +275,41 @@ def smooth_month_boundaries(
             )
         return Dataset(smoothed_variables, coords=tmy.coords, attrs=tmy.attrs)
 
+    if tmy.name is not None and not applies_month_boundary_smoothing(tmy.name):
+        return tmy.copy(deep=True)
+
     smoothed = tmy.copy(deep=True)
     smoothed.values[:] = _smooth_array_boundaries(
         tmy.values,
         tmy_month,
         boundary_hours=boundary_hours,
     )
+    return smoothed
+
+
+def smooth_tmy_statistics_by_variable(
+    statistics_by_variable: dict,
+    *,
+    boundary_hours: int = BOUNDARY_HOURS,
+) -> dict:
+    """Always apply ISO 15927-4 stage (b) join smoothing.
+
+    After typical months are selected and assembled, adjust the last
+    ``boundary_hours`` of each month and the first ``boundary_hours`` of the
+    next (including December→January) by interpolation. Solar irradiance is
+    left unchanged (Huld et al., 2018 / PVGIS); every other series with a
+    ``TMY`` column is smoothed.
+    """
+    from pvgis.constants import TMY_COLUMN_NAME
+
+    smoothed: dict = {}
+    for variable, statistics in statistics_by_variable.items():
+        packed = dict(statistics)
+        series = packed.get(TMY_COLUMN_NAME)
+        if series is not None and applies_month_boundary_smoothing(variable):
+            packed[TMY_COLUMN_NAME] = smooth_month_boundaries(
+                series,
+                boundary_hours=boundary_hours,
+            )
+        smoothed[variable] = packed
     return smoothed

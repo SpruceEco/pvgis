@@ -22,7 +22,6 @@ from pvgis.api.datetime.timezone import (
 )
 from pvgis.cli.rich_help_panel_names import rich_help_panel_time_series
 from pvgis.constants import (
-    MASK_AND_SCALE_FLAG_DEFAULT,
     NEIGHBOR_LOOKUP_DEFAULT,
     TIMESTAMPS_FREQUENCY_DEFAULT,
     VERBOSE_LEVEL_DEFAULT,
@@ -217,44 +216,26 @@ def callback_generate_datetime_series(
     # time_series = ctx.params.get("time_series")
     # irradiance = ctx.params.get("irradiance")
 
-    data_file = None
-    if any(
-        [
-            # global_horizontal_irradiance,
-            # shortwave,
-            # direct_horizontal_irradiance,
-            # direct,
-            # spectral_factor_series,
-            # time_series,
-            # irradiance,  # used in the spectral mismatch factor
-            ctx.params.get("global_horizontal_irradiance"),
-            ctx.params.get("shortwave"),
-            ctx.params.get("direct_horizontal_irradiance"),
-            ctx.params.get("direct"),
-            ctx.params.get("spectral_factor_series"),
-            ctx.params.get("time_series"),
-            ctx.params.get("irradiance"),
-        ]
-    ):
-        data_file = next(
-            filter(
-                None,
-                [
-                    # global_horizontal_irradiance,
-                    # direct_horizontal_irradiance,
-                    # spectral_factor_series,
-                    # time_series,
-                    # irradiance,
-                    ctx.params.get("global_horizontal_irradiance"),
-                    ctx.params.get("shortwave"),
-                    ctx.params.get("direct_horizontal_irradiance"),
-                    ctx.params.get("direct"),
-                    ctx.params.get("spectral_factor_series"),
-                    ctx.params.get("time_series"),
-                    ctx.params.get("irradiance"),
-                ],
+    # Irradiance files first, same order as the broadband commands. The
+    # ``*_series`` names are the TMY options for those same sources.
+    data_file = next(
+        (
+            ctx.params.get(name)
+            for name in (
+                "global_horizontal_irradiance",
+                "global_horizontal_irradiance_series",
+                "shortwave",
+                "direct_horizontal_irradiance",
+                "direct_horizontal_irradiance_series",
+                "direct",
+                "spectral_factor_series",
+                "time_series",
+                "irradiance",
             )
-        )
+            if ctx.params.get(name)
+        ),
+        None,
+    )
 
     # else:
     #     from pathlib import Path
@@ -262,7 +243,12 @@ def callback_generate_datetime_series(
     if start_time is not None or end_time is not None or periods is not None:
         start_time = Timestamp(start_time)
         end_time = Timestamp(end_time)
-        time_offset = ctx.params.get("time_offset_data")
+        # A date-only TMY end, such as 2016-12-31, means that calendar day.
+        if ctx.info_name == "tmy" and end_time is not None and end_time == end_time:
+            from pvgis.api.series.select import _inclusive_hourly_end_time
+
+            end_time = Timestamp(_inclusive_hourly_end_time(end_time.to_pydatetime()))
+        time_offset = _resolved_time_offset(ctx)
 
         timestamps = generate_timestamps(
             data_file=data_file,
@@ -308,46 +294,69 @@ def callback_generate_naive_datetime_series(
 
 
 def parse_time_offset_data(
-    time_offset_data: str | Path | None,
-) -> Path | None:
-    """ """
-    if isinstance(time_offset_data, (str, Path)):
-        path = Path(time_offset_data)
+    time_offset_data: str | float | Path | None,
+) -> float | Path | None:
+    """Accept a numeric offset in hours or a NetCDF path with the offset map."""
+    if time_offset_data is None:
+        return None
+    if isinstance(time_offset_data, (int, float)):
+        return _parse_time_offset_hours(float(time_offset_data))
+    if isinstance(time_offset_data, Path):
+        return time_offset_data
+
+    text = str(time_offset_data).strip()
+    try:
+        return _parse_time_offset_hours(float(text))
+    except ValueError:
+        path = Path(text)
         if path.exists():
             return path
+        raise typer.BadParameter(
+            "Expected a float (hours) or an existing NetCDF path for "
+            f"the time offset; got {time_offset_data!r}."
+        )
+
+
+def _parse_time_offset_hours(hours: float) -> float:
+    from pvgis.api.datetime.time_offset import require_time_offset_within_limit
+
+    try:
+        return require_time_offset_within_limit(hours)
+    except ValueError as error:
+        raise typer.BadParameter(str(error)) from error
+
+
+def _resolved_time_offset(ctx: typer.Context) -> Timedelta | None:
+    """Turn the parsed ``--time-offset`` into a timedelta once coordinates exist."""
+    time_offset_data = ctx.params.get("time_offset_data")
+    if time_offset_data is None or isinstance(time_offset_data, Timedelta):
+        return time_offset_data or None
+
+    from pvgis.api.datetime.time_offset import resolve_time_offset_hours
+
+    try:
+        hours = resolve_time_offset_hours(
+            time_offset_data,
+            longitude=ctx.params.get("longitude"),
+            latitude=ctx.params.get("latitude"),
+            variable=ctx.params.get("time_offset_variable"),
+            neighbor_lookup=ctx.params.get("neighbor_lookup", NEIGHBOR_LOOKUP_DEFAULT),
+            verbose=ctx.params.get("verbose", VERBOSE_LEVEL_DEFAULT),
+        )
+    except ValueError as error:
+        raise typer.BadParameter(str(error)) from error
+    if not hours:
+        return None
+    return Timedelta(hours=hours)
 
 
 def callback_generate_time_offset(
     ctx: typer.Context,
-    time_offset_data: Timedelta | None,
-) -> Timedelta:
-    """ """
-    from pvgis.api.series.open import read_data_array_or_set
-
-    if isinstance(time_offset_data, Path):
-
-        time_offset_variable = ctx.params.get("time_offset_variable")
-
-        longitude = ctx.params.get("longitude")
-        latitude = ctx.params.get("latitude")
-        neighbor_lookup = ctx.params.get("neighbor_lookup", NEIGHBOR_LOOKUP_DEFAULT)
-        mask_and_scale = ctx.params.get("mask_and_scale", MASK_AND_SCALE_FLAG_DEFAULT)
-        verbose = ctx.params.get("verbose", VERBOSE_LEVEL_DEFAULT)
-
-        time_offset_array = read_data_array_or_set(
-            input_data=time_offset_data, mask_and_scale=mask_and_scale, verbose=verbose
-        )[time_offset_variable]
-
-        offset = time_offset_array.sel(
-            lon=longitude,
-            lat=latitude,
-            method=neighbor_lookup,
-        ).values
-        print(f"{offset=}")
-
-        return offset
-
-    return None
+    time_offset_data: float | Path | None,
+) -> float | Path | None:
+    """Keep the parsed offset. Sampling waits until coordinates are known."""
+    del ctx
+    return time_offset_data
 
 
 typer_option_timezone = typer.Option(
@@ -423,9 +432,14 @@ typer_option_timestamps = typer.Option(
     #     default_factory=now_utc_datetimezone_series,
 )
 typer_option_time_offset_data = typer.Option(
-    help="Time offset to add to timestamps",
+    "--time-offset",
+    help=(
+        "Hours added once to the generated timestamp index, or a NetCDF path "
+        "with a spatial offset map. Must be within ±59:59 (mm:ss)."
+    ),
+    metavar="HOURS|PATH",
     rich_help_panel=rich_help_panel_time_series,
-    # is_eager=True,
+    is_eager=True,
     parser=parse_time_offset_data,
     callback=callback_generate_time_offset,
 )

@@ -22,8 +22,8 @@ from pvgis.api.datetime.frequency import require_at_least_daily_timestamps
 from pvgis.cli.meteo.tmy.helpers.inputs import (
     ClearSkySeries,
     _is_scalar_series,
+    _reference_grid,
     _simulate_clear_sky_series,
-    _synthesise_reference_grid,
 )
 from pvgis.cli.typer.meteorological_series import MeteorologicalSeriesInput
 from pvgis.constants import LOG_LEVEL_DEFAULT
@@ -181,7 +181,8 @@ def _resolve_reference_grid(
             verbose=context.verbose,
         )
         return reference, DatetimeIndex(reference.get_index("time"))
-    return _synthesise_reference_grid(
+    return _reference_grid(
+        timestamps=context.timestamps,
         start_time=context.start_time,
         end_time=context.end_time,
         frequency=frequency,

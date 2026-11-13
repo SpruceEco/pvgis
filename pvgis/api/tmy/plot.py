@@ -246,11 +246,13 @@ def _typical_month_at_source_time(
     month: int,
     source_year: int,
     tmy_data: DataArray,
-    input_series: DataArray,
+    input_series: DataArray | None,
     uses_reference_year: bool,
 ) -> DataArray:
     if uses_reference_year:
         tmy_month = tmy_data.where(tmy_data.tmy_month == month, drop=True)
+        if input_series is None:
+            return tmy_month
         source_month = input_series.sel(time=f"{source_year}-{month:02d}")
         if source_month.sizes.get("time", 0) == tmy_month.sizes.get("time", 0):
             return tmy_month.assign_coords(time=source_month.time)
@@ -263,7 +265,7 @@ def plot_tmy(
     variable: str,
     finkelstein_schafer_statistic: DataArray,
     typical_months: DataArray,
-    input_series: DataArray,
+    input_series: DataArray | None,
     input_series_label: str = "Input time series",
     weighting_scheme: str = "",
     limit_x_axis_to_tmy_extent: bool = False,
@@ -293,10 +295,10 @@ def plot_tmy(
 
     uses_reference_year = "tmy_month" in tmy_data.coords
 
-    if input_series.name:
+    if input_series is not None and input_series.name:
         input_series_label = getattr(input_series, "name", input_series_label)
 
-    if show_input_series:
+    if show_input_series and input_series is not None:
         comparison_series = input_series
         if limit_x_axis_to_tmy_extent and not uses_reference_year:
             start_time_in_tmy = Timestamp(tmy_data.time.min().values)

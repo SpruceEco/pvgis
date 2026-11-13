@@ -16,6 +16,7 @@ from pvgis.api.datetime.frequency import require_at_least_daily_timestamps
 from pvgis.api.series.models import MethodForInexactMatches
 from pvgis.api.series.select import select_time_series
 from pvgis.api.tmy.clear_sky import (
+    clear_sky_direct_horizontal_irradiance,
     clear_sky_direct_normal_irradiance,
     clear_sky_global_horizontal_irradiance,
 )
@@ -30,6 +31,7 @@ class ClearSkySeries(Enum):
     """Sentinel marking an irradiance input to be simulated with clear-sky."""
 
     GLOBAL_HORIZONTAL_IRRADIANCE = "global_horizontal_irradiance"
+    DIRECT_HORIZONTAL_IRRADIANCE = "direct_horizontal_irradiance"
     DIRECT_NORMAL_IRRADIANCE = "direct_normal_irradiance"
 
 
@@ -164,7 +166,8 @@ def materialize_meteorological_time_series(
             )
             reference_timestamps = DatetimeIndex(reference.get_index("time"))
         else:
-            reference, reference_timestamps = _synthesise_reference_grid(
+            reference, reference_timestamps = _reference_grid(
+                timestamps=timestamps,
                 start_time=start_time,
                 end_time=end_time,
                 frequency=frequency,
@@ -228,6 +231,27 @@ def materialize_meteorological_time_series(
     return materialized
 
 
+def _reference_grid(
+    *,
+    timestamps: Timestamp | DatetimeIndex | None,
+    start_time: datetime | None,
+    end_time: datetime | None,
+    frequency: str | None = None,
+) -> tuple[DataArray, DatetimeIndex]:
+    """Use the timestamp index already generated for this command."""
+    index = DatetimeIndex(timestamps) if timestamps is not None else DatetimeIndex([])
+    if len(index) > 1:
+        return (
+            DataArray(zeros(len(index)), coords={"time": index}, dims="time"),
+            index,
+        )
+    return _synthesise_reference_grid(
+        start_time=start_time,
+        end_time=end_time,
+        frequency=frequency,
+    )
+
+
 def _synthesise_reference_grid(
     *,
     start_time: datetime | None,
@@ -267,6 +291,14 @@ def _simulate_clear_sky_series(
             timestamps=timestamps,
             log=log,
         )
+    if clear_sky_series is ClearSkySeries.DIRECT_HORIZONTAL_IRRADIANCE:
+        return clear_sky_direct_horizontal_irradiance(
+            longitude=longitude,
+            latitude=latitude,
+            elevation=elevation,
+            timestamps=timestamps,
+            log=log,
+        )
     return clear_sky_direct_normal_irradiance(
         longitude=longitude,
         latitude=latitude,
@@ -274,6 +306,129 @@ def _simulate_clear_sky_series(
         timestamps=timestamps,
         log=log,
     )
+
+
+def resolve_fixed_tmy_sources(
+    meteorological_time_series: dict[MeteorologicalVariable, TimeSeriesSource],
+    *,
+    temperature_series: MeteorologicalSeriesInput,
+    relative_humidity_series: MeteorologicalSeriesInput,
+    dew_point_temperature_series: MeteorologicalSeriesInput | None,
+    global_horizontal_irradiance_series: Path | None,
+    direct_horizontal_irradiance_series: Path | None,
+    wind_speed_series: MeteorologicalSeriesInput,
+    wind_direction_series: Path | None,
+    surface_pressure_series: Path | None,
+    surface_thermal_radiation_series: Path | None,
+    longitude: float,
+    latitude: float,
+    elevation: float,
+    timestamps: Timestamp | DatetimeIndex,
+    start_time: datetime | None,
+    end_time: datetime | None,
+    neighbor_lookup: MethodForInexactMatches,
+    tolerance: float | None,
+    mask_and_scale: bool,
+    in_memory: bool,
+    verbose: int,
+    frequency: str | None = None,
+    log: int = LOG_LEVEL_DEFAULT,
+) -> dict[MeteorologicalVariable, DataArray]:
+    """Load the hourly sources copied onto the selected months.
+
+    Direct horizontal irradiance stays horizontal. A dew-point file is kept
+    for the surface-thermal-radiation fallback. The default dew-point constant
+    is left out, so that fallback can use relative humidity instead.
+    """
+
+    def existing(variable: MeteorologicalVariable) -> TimeSeriesSource | None:
+        series = meteorological_time_series.get(variable)
+        if isinstance(series, Path | DataArray) or _is_scalar_series(series):
+            return series
+        return None
+
+    def prefer(*candidates: TimeSeriesSource | None) -> TimeSeriesSource:
+        """Return the first candidate that was actually provided.
+
+        A DataArray cannot be used with ``or``: its truth value is ambiguous.
+        """
+        for candidate in candidates:
+            if candidate is not None:
+                return candidate
+        raise ValueError("No time series source was provided.")
+
+    request: dict[MeteorologicalVariable, TimeSeriesSource] = {
+        MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE: prefer(
+            existing(MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE),
+            temperature_series,
+        ),
+        MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE: prefer(
+            existing(MeteorologicalVariable.GLOBAL_HORIZONTAL_IRRADIANCE),
+            global_horizontal_irradiance_series,
+            ClearSkySeries.GLOBAL_HORIZONTAL_IRRADIANCE,
+        ),
+        MeteorologicalVariable.DIRECT_HORIZONTAL_IRRADIANCE: prefer(
+            direct_horizontal_irradiance_series,
+            ClearSkySeries.DIRECT_HORIZONTAL_IRRADIANCE,
+        ),
+        MeteorologicalVariable.MEAN_WIND_SPEED: prefer(
+            existing(MeteorologicalVariable.MEAN_WIND_SPEED),
+            wind_speed_series,
+        ),
+        MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY: prefer(
+            existing(MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY),
+            relative_humidity_series,
+        ),
+    }
+    if isinstance(dew_point_temperature_series, Path | DataArray):
+        request[MeteorologicalVariable.MEAN_DEW_POINT_TEMPERATURE] = (
+            dew_point_temperature_series
+        )
+    if wind_direction_series is not None:
+        request[MeteorologicalVariable.WIND_DIRECTION] = wind_direction_series
+    if surface_pressure_series is not None:
+        request[MeteorologicalVariable.SURFACE_PRESSURE] = surface_pressure_series
+    if surface_thermal_radiation_series is not None:
+        request[MeteorologicalVariable.SURFACE_THERMAL_RADIATION_DOWNWARDS] = (
+            surface_thermal_radiation_series
+        )
+
+    materialized = materialize_meteorological_time_series(
+        request,
+        reference_time_series=temperature_series,
+        longitude=longitude,
+        latitude=latitude,
+        elevation=elevation,
+        timestamps=timestamps,
+        start_time=start_time,
+        end_time=end_time,
+        neighbor_lookup=neighbor_lookup,
+        tolerance=tolerance,
+        mask_and_scale=mask_and_scale,
+        in_memory=in_memory,
+        verbose=verbose,
+        frequency=frequency,
+        log=log,
+    )
+    resolved: dict[MeteorologicalVariable, DataArray] = {}
+    for variable, series in materialized.items():
+        if isinstance(series, DataArray):
+            resolved[variable] = series
+            continue
+        resolved[variable] = select_time_series(
+            time_series=series,
+            longitude=longitude,
+            latitude=latitude,
+            timestamps=timestamps,
+            start_time=start_time,
+            end_time=end_time,
+            neighbor_lookup=neighbor_lookup,
+            tolerance=tolerance,
+            mask_and_scale=mask_and_scale,
+            in_memory=in_memory,
+            verbose=verbose,
+        )
+    return resolved
 
 
 def uses_per_variable_time_series(

@@ -85,7 +85,7 @@ def calculate_fractional_year_series_noaa(
     `ARRAY_BACKEND_DEFAULT`.
 
     """
-    days_of_year = timestamps.dayofyear
+    days_of_year = timestamps.day_of_year
     hours = timestamps.hour
     days_in_years = get_days_in_years(timestamps.year)
     array_parameters = {

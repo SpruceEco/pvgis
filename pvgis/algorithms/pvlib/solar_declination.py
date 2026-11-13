@@ -16,7 +16,7 @@ def calculate_solar_declination_series_pvlib(
     timestamps: DatetimeIndex,
 ) -> SolarDeclination:
     """Calculate the solar declination in radians"""
-    days_of_year = timestamps.dayofyear
+    days_of_year = timestamps.day_of_year
     solar_declination_series = pvlib.solarposition.declination_spencer71(days_of_year)
     # solar_declination = pvlib.solarposition.declination_spencer71(doy)
     # if (
