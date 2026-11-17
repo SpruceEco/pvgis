@@ -5,6 +5,8 @@ from pvgis.cli.performance.broadband import (
     photovoltaic_power_output_series_from_multiple_surfaces,
 )
 from pvgis.cli.performance.introduction import photovoltaic_performance_introduction
+from pvgis.cli.performance.battery import battery
+from pvgis.cli.performance.battery_multiple_surfaces import battery_multiple_surfaces
 from pvgis.cli.performance.spectral import spectral_photovoltaic_performance_analysis
 from pvgis.cli.performance.spectral_effect import spectral_factor
 from pvgis.cli.rich_help_panel_names import (
@@ -14,6 +16,7 @@ from pvgis.cli.rich_help_panel_names import (
 )
 from pvgis.cli.typer.group import OrderCommands
 from pvgis.constants import (
+    SYMBOL_BATTERY,
     SYMBOL_BROADBAND_IRRADIANCE,
     SYMBOL_INTRODUCTION,
     SYMBOL_SPECTRALLY_RESOLVED_IRRADIANCE,
@@ -51,10 +54,23 @@ app.command(
     rich_help_panel=rich_help_panel_performance,
 )(photovoltaic_power_output_series_from_multiple_surfaces)
 app.command(
+    name="battery",
+    help=f"{SYMBOL_BATTERY} Summarise battery performance (annual / monthly tables; ``--uniplot`` for charge-state frequency) [bold yellow]Prototype[/bold yellow]",
+    no_args_is_help=False,
+    rich_help_panel=rich_help_panel_performance,
+)(battery)
+app.command(
+    name="battery-multi",
+    help=f"{SYMBOL_BATTERY} Summarise battery performance from multiple surfaces (summed PV) [bold yellow]Prototype[/bold yellow]",
+    no_args_is_help=False,
+    rich_help_panel=rich_help_panel_performance,
+)(battery_multiple_surfaces)
+app.command(
     name="spectral",
     help=f"{SYMBOL_SPECTRALLY_RESOLVED_IRRADIANCE} Estimate the photovoltaic power over a time series or an arbitrarily aggregated energy production of a PV system based on [bold]spectrally resolved irradiance[/bold] incident on a solar surface, ambient temperature or wind speed {NOT_IMPLEMENTED_CLI}",
     no_args_is_help=True,
-    rich_help_panel=rich_help_panel_performance,)(spectral_photovoltaic_performance_analysis)
+    rich_help_panel=rich_help_panel_performance,
+)(spectral_photovoltaic_performance_analysis)
 # app.command(
 #     name="spectral-factor",
 #     help="Estimate the spectral factor",

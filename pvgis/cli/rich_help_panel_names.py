@@ -39,11 +39,11 @@ rich_help_panel_spectrum = "Solar irradiance spectrum"
 
 # Spectral responsivity
 
-rich_help_panel_spectral_responsivity = 'Spectral responsivity'
+rich_help_panel_spectral_responsivity = "Spectral responsivity"
 
 # Spectral factor
 
-rich_help_panel_spectral_factor = 'Spectral factor'
+rich_help_panel_spectral_factor = "Spectral factor"
 
 # Ancillary data
 
@@ -69,6 +69,10 @@ rich_help_panel_statistics = "Statistics"
 rich_help_panel_efficiency = "Photovoltaic efficiency"
 rich_help_panel_performance = "Photovoltaic Performance"
 rich_help_panel_performance_toolbox = rich_help_panel_performance + " toolbox"
+
+# Off-grid battery
+
+rich_help_panel_battery = "Battery"
 
 # Validate output
 

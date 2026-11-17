@@ -8,6 +8,8 @@ from pvgis.cli.power.broadband_multiple_surfaces import (
 )
 from pvgis.cli.power.efficiency import photovoltaic_efficiency_series
 from pvgis.cli.power.introduction import photovoltaic_power_introduction
+from pvgis.cli.power.battery import battery
+from pvgis.cli.power.battery_multiple_surfaces import battery_multiple_surfaces
 from pvgis.cli.power.spectral import spectral_photovoltaic_power_output_series
 from pvgis.cli.rich_help_panel_names import (
     rich_help_panel_introduction,
@@ -16,6 +18,8 @@ from pvgis.cli.rich_help_panel_names import (
 )
 from pvgis.cli.typer.group import OrderCommands
 from pvgis.constants import (
+    PHOTOVOLTAIC_POWER_NAME,
+    SYMBOL_BATTERY,
     SYMBOL_BROADBAND_IRRADIANCE,
     SYMBOL_INTRODUCTION,
     SYMBOL_SPECTRALLY_RESOLVED_IRRADIANCE,
@@ -53,6 +57,18 @@ app.command(
     no_args_is_help=True,
     rich_help_panel=rich_help_panel_performance,
 )(spectral_photovoltaic_power_output_series)
+app.command(
+    name="battery",
+    help=f"{SYMBOL_BATTERY} Estimate battery state-of-charge series from hourly {PHOTOVOLTAIC_POWER_NAME} [bold yellow]Prototype[/bold yellow]",
+    no_args_is_help=False,
+    rich_help_panel=rich_help_panel_performance,
+)(battery)
+app.command(
+    name="battery-multi",
+    help=f"{SYMBOL_BATTERY} Estimate battery state-of-charge from multiple surfaces (summed PV) [bold yellow]Prototype[/bold yellow]",
+    no_args_is_help=False,
+    rich_help_panel=rich_help_panel_performance,
+)(battery_multiple_surfaces)
 app.command(
     name="efficiency",
     help="Calculate the efficiency of a photovoltaic system",

@@ -42,6 +42,7 @@ from pvgis.constants import (
     PEAK_POWER_COLUMN_NAME_WITH_SYMBOL,
     PEAK_POWER_UNIT_NAME,
     PHOTOVOLTAIC_MODULE_TYPE_NAME,
+    PHOTOVOLTAIC_MODULE_TYPE_NAME_WITH_SYMBOL,
     POSITIONING_ALGORITHM_COLUMN_NAME,
     POSITIONING_ALGORITHM_NAME,
     REFLECTIVITY,
@@ -213,7 +214,7 @@ def build_photovoltaic_module_table() -> Table:
         PEAK_POWER_COLUMN_NAME_WITH_SYMBOL, justify="center", style="bold"
     )
     photovoltaic_module_table.add_column(
-        PHOTOVOLTAIC_MODULE_TYPE_NAME, justify="left", style="bold"
+        PHOTOVOLTAIC_MODULE_TYPE_NAME_WITH_SYMBOL, justify="left", style="bold"
     )
     photovoltaic_module_table.add_column(
         MOUNT_TYPE_COLUMN_NAME_WITH_SYMBOL, justify="left", style="bold"
@@ -356,78 +357,82 @@ def print_change_percentages_panel(
     version: bool = False,
     fingerprint: bool = False,
     time_offset_hours: float = 0.0,
+    include_analysis_table: bool = True,
     quantity_style="magenta",
     value_style="cyan",
     unit_style="cyan",
     percentage_style="dim",
     reference_quantity_style="white",
 ):
-    """Print a formatted table of photovoltaic performance metrics."""
+    """Print location / module context and optional performance metrics."""
     if dictionary is None:
         dictionary = {}
 
-    aggregation_frequency, aggregation_label = determine_frequency(timestamps)
-    add_empty_row_before = {
-        REFLECTIVITY,
-        SPECTRAL_EFFECT_NAME,
-        TEMPERATURE_AND_LOW_IRRADIANCE_COLUMN_NAME,
-        SYSTEM_LOSS,
-        f"[green bold]{ENERGY_NAME_WITH_SYMBOL}",
-    }
-    performance_table = build_performance_table(
-        frequency_label=aggregation_label,
-        quantity_style=quantity_style,
-        value_style=value_style,
-        unit_style=unit_style,
-        mean_value_unit_style="white dim",
-        percentage_style=percentage_style,
-    )
-    results = report_photovoltaic_performance(
-        dictionary=dictionary,
-        timestamps=timestamps,
-        frequency=aggregation_frequency,
-        verbose=verbose,
-    )
-
-    for label, (
-        (value, _value_style),
-        (unit, _unit_style),
-        (mean_value, mean_value_style),
-        (mean_value_unit, mean_value_unit_style),
-        standard_deviation,
-        percentage,
-        _style,
-        reference_quantity,
-        input_series,
-        source,
-    ) in results.items():
-        if label in add_empty_row_before:
-            performance_table.add_row()
-        add_table_row(
-            table=performance_table,
-            quantity=format_performance_quantity_label(label),
-            quantity_key=_strip_rich_markup(label),
-            value=value,
-            unit=unit,
-            mean_value=mean_value,
-            mean_value_unit=mean_value_unit,
-            standard_deviation=standard_deviation,
-            percentage=percentage,
-            reference_quantity=reference_quantity,
-            series=input_series,
-            timestamps=timestamps,
-            frequency=aggregation_frequency,
-            dictionary=dictionary,
-            source=source,
+    performance_panel = None
+    if include_analysis_table:
+        aggregation_frequency, aggregation_label = determine_frequency(timestamps)
+        add_empty_row_before = {
+            REFLECTIVITY,
+            SPECTRAL_EFFECT_NAME,
+            TEMPERATURE_AND_LOW_IRRADIANCE_COLUMN_NAME,
+            SYSTEM_LOSS,
+            f"[green bold]{ENERGY_NAME_WITH_SYMBOL}",
+        }
+        performance_table = build_performance_table(
+            frequency_label=aggregation_label,
             quantity_style=quantity_style,
             value_style=value_style,
             unit_style=unit_style,
-            mean_value_style=mean_value_style,
-            mean_value_unit_style=mean_value_unit_style,
+            mean_value_unit_style="white dim",
             percentage_style=percentage_style,
-            reference_quantity_style=reference_quantity_style,
-            rounding_places=rounding_places,
         )
+        results = report_photovoltaic_performance(
+            dictionary=dictionary,
+            timestamps=timestamps,
+            frequency=aggregation_frequency,
+            verbose=verbose,
+        )
+
+        for label, (
+            (value, _value_style),
+            (unit, _unit_style),
+            (mean_value, mean_value_style),
+            (mean_value_unit, mean_value_unit_style),
+            standard_deviation,
+            percentage,
+            _style,
+            reference_quantity,
+            input_series,
+            source,
+        ) in results.items():
+            if label in add_empty_row_before:
+                performance_table.add_row()
+            add_table_row(
+                table=performance_table,
+                quantity=format_performance_quantity_label(label),
+                quantity_key=_strip_rich_markup(label),
+                value=value,
+                unit=unit,
+                mean_value=mean_value,
+                mean_value_unit=mean_value_unit,
+                standard_deviation=standard_deviation,
+                percentage=percentage,
+                reference_quantity=reference_quantity,
+                series=input_series,
+                timestamps=timestamps,
+                frequency=aggregation_frequency,
+                dictionary=dictionary,
+                source=source,
+                quantity_style=quantity_style,
+                value_style=value_style,
+                unit_style=unit_style,
+                mean_value_style=mean_value_style,
+                mean_value_unit_style=mean_value_unit_style,
+                percentage_style=percentage_style,
+                reference_quantity_style=reference_quantity_style,
+                rounding_places=rounding_places,
+            )
+        performance_panel = Panel(performance_table, title=title, expand=False)
 
     positioning_rounding_places = 3
     latitude = round_float_values(latitude, positioning_rounding_places)
@@ -495,25 +500,25 @@ def print_change_percentages_panel(
     time_panel = build_time_panel(time_table)
 
     technology_name_and_type = dictionary.get(TECHNOLOGY_COLUMN_NAME)
-    photovoltaic_module, mount_type = (
-        technology_name_and_type.split(":")
-        if technology_name_and_type
-        else (None, None)
-    )
+    if technology_name_and_type:
+        technology_parts = str(technology_name_and_type).split(":", 1)
+        photovoltaic_module = technology_parts[0]
+        mount_type = technology_parts[1] if len(technology_parts) > 1 else None
+    else:
+        photovoltaic_module, mount_type = None, None
     photovoltaic_module_type = dictionary.get(PHOTOVOLTAIC_MODULE_TYPE_NAME)
     peak_power = dictionary.get(PEAK_POWER_COLUMN_NAME)
-    peak_power_unit = dictionary.get(PEAK_POWER_UNIT_NAME)
+    peak_power_unit = dictionary.get(PEAK_POWER_UNIT_NAME) or ""
 
     photovoltaic_module_table = build_photovoltaic_module_table()
     photovoltaic_module_table.add_row(
         photovoltaic_module,
-        f"[green]{peak_power}[/green] {peak_power_unit}",
+        f"[green]{peak_power}[/green] {peak_power_unit}".rstrip(),
         f"[yellow]{photovoltaic_module_type}[/yellow]",
-        f"{mount_type}",
+        f"{mount_type}" if mount_type is not None else "",
     )
     photovoltaic_module_panel = build_photovoltaic_module_panel(photovoltaic_module_table)
 
-    performance_panel = Panel(performance_table, title=title, expand=False)
     photovoltaic_module_columns = Columns(
         [position_panel, time_panel, photovoltaic_module_panel],
         padding=3,
