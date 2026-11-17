@@ -51,6 +51,8 @@ nav:
       - Tools: cli/power/tools.md
       - Broadband: cli/power/broadband.md
       - Broadband Multiple Surfaces: cli/power/broadband-multi.md
+      - Battery: cli/power/battery.md
+      - Battery Multiple Surfaces: cli/power/battery-multi.md
       - Efficiency: cli/power/efficiency.md
       - Photon Energy: cli/power/photon_energy.md
       - Spectrally Resolved: cli/power/spectrally_resolved.md

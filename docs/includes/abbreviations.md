@@ -26,3 +26,4 @@
 *[CORS]: Cross-Origin Resource Sharing
 *[API]: Application Programming Interface
 *[RH]: Relative humidity
+*[SOC]: State of Charge
