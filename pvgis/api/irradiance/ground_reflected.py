@@ -206,7 +206,7 @@ def calculate_ground_reflected_inclined_irradiance_series(
         "shape": timestamps.shape,
         "dtype": dtype,
         "backend": array_backend,
-        "init_method": "zeros" if surface_tilt <= surface_tilt_threshold else "empty",
+        "init_method": "zeros",
     }
     # In order to avoid unbound errors
     ground_reflected_inclined_irradiance_series = create_array(**array_parameters)
@@ -257,6 +257,9 @@ def calculate_ground_reflected_inclined_irradiance_series(
             )
         )  # Important !
 
+        ground_reflected_inclined_irradiance_series = (
+            calculated_ground_reflected_inclined_irradiance_series.value.copy()
+        )
         if apply_reflectivity_factor:
             (
                 ground_reflected_inclined_irradiance_series,
@@ -265,7 +268,7 @@ def calculate_ground_reflected_inclined_irradiance_series(
                 ground_reflected_inclined_irradiance_reflectivity_series,
                 ground_reflected_inclined_irradiance_reflectivity_series_percentage,
             ) = apply_reflectivity_factor_for_nondirect_irradiance(
-                ground_reflected_inclined_irradiance_series=calculated_ground_reflected_inclined_irradiance_series.value,
+                ground_reflected_inclined_irradiance_series=ground_reflected_inclined_irradiance_series,
                 surface_tilt=surface_tilt,
                 dtype=dtype,
                 array_backend=array_backend,

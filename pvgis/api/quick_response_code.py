@@ -16,11 +16,14 @@ from pvgis.core.arrays import create_array
 from pvgis.api.utilities.conversions import round_float_values
 from pvgis.constants import (
     ARRAY_BACKEND_DEFAULT,
+    BATTERY_PERFORMANCE_COLUMN_NAME,
     DATA_TYPE_DEFAULT,
+    ENERGY_CAPACITY_COLUMN_NAME,
     FINGERPRINT_COLUMN_NAME,
     GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
     IRRADIANCE_UNIT,
     PHOTOVOLTAIC_POWER_COLUMN_NAME,
+    PHOTOVOLTAIC_POWER_NAME,
     PHOTOVOLTAIC_POWER_UNIT,
     PHOTOVOLTAIC_POWER_WITHOUT_SYSTEM_LOSS_COLUMN_NAME,
     ROUNDING_PLACES_DEFAULT,
@@ -94,7 +97,7 @@ def generate_quick_response_code(
         frequency = "YE"
     elif timestamps.month.unique().size > 1:
         frequency = "ME"
-    elif len(timestamps) > 1 and timestamps.to_period("W").week.unique().size > 1:
+    elif len(timestamps) > 1 and timestamps.isocalendar().week.nunique() > 1:
         frequency = "W"
     elif timestamps.day.unique().size > 1:
         frequency = "D"
@@ -212,7 +215,96 @@ def generate_quick_response_code(
         + str(round_float_values(system_efficiency_change_mean, 1))
         + f" {IRRADIANCE_UNIT},\n"
     )
-    data += "Fingerprint " + dictionary.get(FINGERPRINT_COLUMN_NAME, None) + ", "
+
+    battery_performance = dictionary.get(BATTERY_PERFORMANCE_COLUMN_NAME)
+    if isinstance(battery_performance, dict):
+        capacity = dictionary.get(ENERGY_CAPACITY_COLUMN_NAME)
+        battery_model = dictionary.get("battery_model")
+        battery_type = dictionary.get("battery_type")
+        photovoltaic_model = dictionary.get("photovoltaic_model")
+        data += "Battery performance:\n"
+        if capacity is not None:
+            data += (
+                "Capacity "
+                + str(round_float_values(float(capacity), rounding_places))
+                + " Wh"
+            )
+            extras = [
+                label
+                for label in (battery_model, battery_type, photovoltaic_model)
+                if label
+            ]
+            if extras:
+                data += " (" + ", ".join(str(label) for label in extras) + ")"
+            data += ",\n"
+        data += (
+            "Days counted "
+            + str(int(battery_performance.get("days", 0)))
+            + ", Days full "
+            + str(
+                round_float_values(
+                    battery_performance.get("days_full_percentage", 0.0), 1
+                )
+            )
+            + " %, Days empty "
+            + str(
+                round_float_values(
+                    battery_performance.get("days_empty_percentage", 0.0), 1
+                )
+            )
+            + " %,\n"
+        )
+        data += (
+            "Avg energy kept "
+            + str(
+                round_float_values(
+                    battery_performance.get("energy_used_wh_per_day", 0.0), 1
+                )
+            )
+            + " Wh/day, Avg "
+            + PHOTOVOLTAIC_POWER_NAME
+            + " "
+            + str(
+                round_float_values(
+                    battery_performance.get("energy_produced_wh_per_day", 0.0), 1
+                )
+            )
+            + " Wh/day,\n"
+        )
+        data += (
+            "Avg surplus dumped when full "
+            + str(
+                round_float_values(
+                    battery_performance.get("energy_lost_wh_per_full_day", 0.0), 1
+                )
+            )
+            + " Wh/day, Avg energy missing when empty "
+            + str(
+                round_float_values(
+                    battery_performance.get(
+                        "energy_missing_wh_per_empty_day", 0.0
+                    ),
+                    1,
+                )
+            )
+            + " Wh/day,\n"
+        )
+        data += (
+            "Share of production dumped "
+            + str(
+                round_float_values(
+                    battery_performance.get(
+                        "energy_lost_percentage_of_production", 0.0
+                    ),
+                    1,
+                )
+            )
+            + " %,\n"
+        )
+
+    fingerprint = dictionary.get(FINGERPRINT_COLUMN_NAME)
+    if fingerprint is not None:
+        data += "Fingerprint " + str(fingerprint) + ", "
 
     from pvgis._version import __version__
 

@@ -89,6 +89,9 @@ def uniplot_data_array_series(
     convert_false_to_none: bool = True,
     resample_large_series: bool = False,
     lines: bool = True,
+    color: str | bool | list | None = None,
+    y_min: float | None = None,
+    y_max: float | None = None,
     supertitle: str | None = None,
     title: str | None = None,
     label: str | None = None,
@@ -182,17 +185,22 @@ def uniplot_data_array_series(
         logger.error(error_message, alt=error_message_alternative)
 
     print("[reverse]Uniplot[/reverse]")
+    plot_kwargs = {
+        "xs": timestamps_series,
+        "ys": y_series,
+        "legend_labels": legend_labels,
+        "lines": lines,
+        "title": title if title else supertitle,
+        "y_unit": " " + str(unit),
+    }
+    if color is not None:
+        plot_kwargs["color"] = color
+    if y_min is not None:
+        plot_kwargs["y_min"] = y_min
+    if y_max is not None:
+        plot_kwargs["y_max"] = y_max
     try:
-        plot(
-            xs=timestamps_series,
-            ys=y_series,
-            legend_labels=legend_labels,
-            lines=lines,
-            title=title if title else supertitle,
-            y_unit=" " + str(unit),
-            # force_ascii=True,
-            # color=False,
-        )
+        plot(**plot_kwargs)
     except IOError as e:
         raise IOError(f"Could not _uniplot_ {data_array.value=}") from e
 
