@@ -55,6 +55,8 @@ PVGIS_DATA_MODEL_YAML_DEFINITIONS = [
     "efficiency.yaml",
     "photovoltaic_power.yaml",
     "photovoltaic_power_multiple_modules.yaml",
+    "battery_power.yaml",
+    "battery_performance.yaml",
 ]
 
 def main(

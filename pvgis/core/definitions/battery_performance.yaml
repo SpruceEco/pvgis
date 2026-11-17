@@ -1,0 +1,77 @@
+BatteryPerformance:
+  value:
+    type: ndarray
+    initial:
+  unit:
+    type: str
+    initial: h
+  symbol:
+    type: str
+    initial:
+  description:
+    type: str
+    initial: "Battery performance aggregates from a BatteryPower balance series."
+  days:
+    type: int
+    initial: 0
+    description: Number of counted days.
+  days_full:
+    type: int
+    initial: 0
+    description: Days that hit full charge at least once.
+  days_empty:
+    type: int
+    initial: 0
+    description: Days that hit empty at least once.
+  energy_produced_wh:
+    type: float
+    initial: 0.0
+    unit: Wh
+    description: Sum of BatteryPower.produced_wh on counted (active) steps, Wh.
+  energy_used_wh:
+    type: float
+    initial: 0.0
+    unit: Wh
+    description: Produced energy kept after waste, Wh.
+  energy_lost_wh:
+    type: float
+    initial: 0.0
+    unit: Wh
+    description: Surplus dumped when the battery is full, Wh.
+  energy_missing_wh:
+    type: float
+    initial: 0.0
+    unit: Wh
+    description: Unmet load when the battery is empty, Wh.
+  month_days:
+    type: ndarray
+    description: Counted days per calendar month (length 12).
+    initial:
+  month_days_full:
+    type: ndarray
+    description: Full days per calendar month (length 12).
+    initial:
+  month_days_empty:
+    type: ndarray
+    description: Empty days per calendar month (length 12).
+    initial:
+  month_energy_produced_wh:
+    type: ndarray
+    unit: Wh
+    description: Produced PV energy per calendar month from produced_wh, Wh (length 12).
+    initial:
+  month_energy_used_wh:
+    type: ndarray
+    unit: Wh
+    description: Kept energy per calendar month, Wh (length 12).
+    initial:
+  month_energy_lost_wh:
+    type: ndarray
+    unit: Wh
+    description: Lost energy per calendar month, Wh (length 12).
+    initial:
+  charge_histogram:
+    type: ndarray
+    unit: h
+    description: Hours spent in ten SOC bins 0–10%, …, 90–100% (length 10).
+    initial:
