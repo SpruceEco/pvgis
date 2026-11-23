@@ -78,10 +78,11 @@ def calculate_degree_days(
         Output temperature unit for the reported values (``"C"``, ``"F"``, or ``"K"``).
         Default is Celsius.
     heating_threshold, cooling_threshold : float, optional
-        Base temperatures in Celsius used to compute heating and cooling degree days.
+        Temperatures in Celsius at or below/above which heating/cooling degree
+        days accumulate (Eurostat: 15 °C / 24 °C).
     heating_cutoff, cooling_cutoff : float, optional
-        Upper (for heating) and lower (for cooling) cutoff temperatures in Celsius
-        beyond which additional degrees are not accumulated.
+        Reference temperatures in Celsius used in the degree-day difference when
+        a day is active (Eurostat: 18 °C / 21 °C).
     log : int, optional
         Log level used for fingerprint logging of the returned data.
     verbose : int, optional

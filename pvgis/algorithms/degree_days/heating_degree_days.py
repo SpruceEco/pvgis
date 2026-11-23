@@ -8,7 +8,7 @@ def heating_degree_days_aggregation(
 ) -> list[pl.Expr]:
     """Aggregation expression for heating degree days by (year, month)."""
     return [
-        pl.when(daily_average < threshold)
+        pl.when(daily_average <= threshold)
         .then(cutoff - daily_average)
         .otherwise(0.0)
         .sum()
