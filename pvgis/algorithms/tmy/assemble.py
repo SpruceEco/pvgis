@@ -18,15 +18,85 @@ from pvgis.algorithms.tmy.weighting_scheme_model import (
     TMY_SOLAR_IRRADIANCE_VARIABLES,
     MeteorologicalVariable,
 )
+from pvgis.api.irradiance.limits import (
+    LOWER_PHYSICALLY_POSSIBLE_LIMIT,
+    UPPER_PHYSICALLY_POSSIBLE_LIMIT,
+)
 from pvgis.log import log_function_call, logger
 
 BOUNDARY_HOURS = 8
+
+# Non-negative fields where a least-squares join fit can undershoot below zero.
+_NON_NEGATIVE_METEOROLOGICAL_VARIABLES: frozenset[MeteorologicalVariable] = frozenset(
+    {
+        MeteorologicalVariable.MEAN_WIND_SPEED,
+        MeteorologicalVariable.MAX_WIND_SPEED,
+        MeteorologicalVariable.SURFACE_PRESSURE,
+        MeteorologicalVariable.SURFACE_THERMAL_RADIATION_DOWNWARDS,
+    }
+)
 
 
 def _data_vars(dataset: DataArray | Dataset) -> list[str]:
     if isinstance(dataset, DataArray):
         return [dataset.name or "value"]
     return list(dataset.data_vars)
+
+
+def _coerce_meteorological_variable(
+    meteorological_variable: MeteorologicalVariable | str | None,
+) -> MeteorologicalVariable | None:
+    if meteorological_variable is None:
+        return None
+    if isinstance(meteorological_variable, MeteorologicalVariable):
+        return meteorological_variable
+    try:
+        return MeteorologicalVariable(meteorological_variable)
+    except ValueError:
+        return None
+
+
+def physical_limits_for_meteorological_variable(
+    meteorological_variable: MeteorologicalVariable | str | None,
+) -> tuple[float | None, float | None]:
+    """Return inclusive ``(minimum, maximum)`` bounds for a TMY series.
+
+    ``None`` means the bound is open. Wind direction is handled separately in
+    :func:`apply_physical_limits` because it is circular on ``[0, 360)``.
+    """
+    variable = _coerce_meteorological_variable(meteorological_variable)
+    if variable is None:
+        return (None, None)
+    if variable is MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY:
+        return (0.0, 100.0)
+    if variable in TMY_SOLAR_IRRADIANCE_VARIABLES:
+        return (
+            float(LOWER_PHYSICALLY_POSSIBLE_LIMIT),
+            float(UPPER_PHYSICALLY_POSSIBLE_LIMIT),
+        )
+    if variable in _NON_NEGATIVE_METEOROLOGICAL_VARIABLES:
+        return (0.0, None)
+    return (None, None)
+
+
+def apply_physical_limits(
+    values: np.ndarray,
+    meteorological_variable: MeteorologicalVariable | str | None,
+) -> np.ndarray:
+    """Clip or wrap smoothed values onto physically valid ranges."""
+    variable = _coerce_meteorological_variable(meteorological_variable)
+    array = np.asarray(values, dtype=float)
+    if variable is MeteorologicalVariable.WIND_DIRECTION:
+        return np.mod(array, 360.0)
+
+    minimum, maximum = physical_limits_for_meteorological_variable(variable)
+    if minimum is None and maximum is None:
+        return array
+    return np.clip(
+        array,
+        minimum if minimum is not None else -np.inf,
+        maximum if maximum is not None else np.inf,
+    )
 
 
 def _resolve_assembly_frequency(month_slices: Sequence[DataArray | Dataset]) -> str:
@@ -250,9 +320,11 @@ def smooth_month_boundaries(
 ) -> DataArray | Dataset:
     """Smooth transitions between consecutive TMY months.
 
-    Applies linear interpolation across ``2 * boundary_hours`` samples centred
-    on each month boundary (ISO 15927-4 / PVGIS ``tmy_hourly``). Callers should
-    skip solar irradiance via :func:`applies_month_boundary_smoothing`.
+    Applies a linear fit across ``2 * boundary_hours`` samples centred on each
+    month boundary (ISO 15927-4 / PVGIS ``tmy_hourly``), then restores
+    per-variable physical limits so the fit cannot leave invalid values
+    (for example relative humidity above 100 %). Callers should skip solar
+    irradiance via :func:`applies_month_boundary_smoothing`.
     """
     logger.debug("Smoothing TMY month boundaries")
     if variables is None:
@@ -268,10 +340,13 @@ def smooth_month_boundaries(
             smoothed_variables[variable] = tmy[variable].copy(deep=True)
             if not applies_month_boundary_smoothing(variable):
                 continue
-            smoothed_variables[variable].values[:] = _smooth_array_boundaries(
-                tmy[variable].values,
-                tmy_month,
-                boundary_hours=boundary_hours,
+            smoothed_variables[variable].values[:] = apply_physical_limits(
+                _smooth_array_boundaries(
+                    tmy[variable].values,
+                    tmy_month,
+                    boundary_hours=boundary_hours,
+                ),
+                variable,
             )
         return Dataset(smoothed_variables, coords=tmy.coords, attrs=tmy.attrs)
 
@@ -279,12 +354,51 @@ def smooth_month_boundaries(
         return tmy.copy(deep=True)
 
     smoothed = tmy.copy(deep=True)
-    smoothed.values[:] = _smooth_array_boundaries(
-        tmy.values,
-        tmy_month,
-        boundary_hours=boundary_hours,
+    smoothed.values[:] = apply_physical_limits(
+        _smooth_array_boundaries(
+            tmy.values,
+            tmy_month,
+            boundary_hours=boundary_hours,
+        ),
+        tmy.name,
     )
     return smoothed
+
+
+def _enforce_dew_point_not_above_dry_bulb(
+    statistics_by_variable: dict,
+) -> dict:
+    """Keep dew-point at or below dry-bulb after independent join smoothing."""
+    from pvgis.constants import TMY_COLUMN_NAME
+
+    dry_bulb_pack = statistics_by_variable.get(
+        MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE
+    )
+    dew_point_pack = statistics_by_variable.get(
+        MeteorologicalVariable.MEAN_DEW_POINT_TEMPERATURE
+    )
+    if dry_bulb_pack is None or dew_point_pack is None:
+        return statistics_by_variable
+
+    dry_bulb = dry_bulb_pack.get(TMY_COLUMN_NAME)
+    dew_point = dew_point_pack.get(TMY_COLUMN_NAME)
+    if dry_bulb is None or dew_point is None:
+        return statistics_by_variable
+
+    dry_bulb_values = np.asarray(dry_bulb.values, dtype=float).reshape(-1)
+    dew_point_values = np.asarray(dew_point.values, dtype=float).reshape(-1)
+    if dry_bulb_values.shape != dew_point_values.shape:
+        return statistics_by_variable
+
+    capped = dew_point.copy(deep=True)
+    capped.values[:] = np.minimum(dew_point_values, dry_bulb_values).reshape(
+        dew_point.shape
+    )
+    updated_pack = dict(dew_point_pack)
+    updated_pack[TMY_COLUMN_NAME] = capped
+    updated = dict(statistics_by_variable)
+    updated[MeteorologicalVariable.MEAN_DEW_POINT_TEMPERATURE] = updated_pack
+    return updated
 
 
 def smooth_tmy_statistics_by_variable(
@@ -298,7 +412,9 @@ def smooth_tmy_statistics_by_variable(
     ``boundary_hours`` of each month and the first ``boundary_hours`` of the
     next (including December→January) by interpolation. Solar irradiance is
     left unchanged (Huld et al., 2018 / PVGIS); every other series with a
-    ``TMY`` column is smoothed.
+    ``TMY`` column is smoothed and then clipped to that variable's physical
+    limits. When both dry-bulb and dew-point series are present, dew-point is
+    capped so it cannot exceed dry-bulb after the independent fits.
     """
     from pvgis.constants import TMY_COLUMN_NAME
 
@@ -312,4 +428,4 @@ def smooth_tmy_statistics_by_variable(
                 boundary_hours=boundary_hours,
             )
         smoothed[variable] = packed
-    return smoothed
+    return _enforce_dew_point_not_above_dry_bulb(smoothed)

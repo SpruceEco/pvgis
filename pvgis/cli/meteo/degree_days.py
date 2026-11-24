@@ -133,13 +133,13 @@ def degree_days(
     heating_threshold: Annotated[
         float,
         typer.Option(
-            help="Heating threshold (temperature below triggers heating degree days) in degrees Celsius"
+            help="Heating threshold (temperature at or below triggers heating degree days) in degrees Celsius"
         ),
     ] = HEATING_THRESHOLD_DEFAULT,
     cooling_threshold: Annotated[
         float,
         typer.Option(
-            help="Cooling threshold (temperature above triggers cooling degree days) in degrees Celsius"
+            help="Cooling threshold (temperature at or above triggers cooling degree days) in degrees Celsius"
         ),
     ] = COOLING_THRESHOLD_DEFAULT,
     heating_cutoff: Annotated[
@@ -190,10 +190,11 @@ def degree_days(
     temperature_output_unit : TemperatureUnit, optional
         Output unit for all reported values (C, F, or K).
     heating_threshold, cooling_threshold : float, optional
-        Base temperatures in °C below/above which heating/cooling degree days
-        accumulate.
+        Temperatures in °C at or below/above which heating/cooling degree days
+        accumulate (Eurostat: 15 °C / 24 °C).
     heating_cutoff, cooling_cutoff : float, optional
-        Cutoff temperatures in °C beyond which additional degrees are not accumulated.
+        Reference temperatures in °C used in the degree-day difference when a
+        day is active (Eurostat: 18 °C / 21 °C).
     csv, output_filename : path-like, optional
         Write the result table to a CSV file.
     rounding_places : int or None, optional

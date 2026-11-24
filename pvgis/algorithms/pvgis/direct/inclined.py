@@ -29,6 +29,14 @@ from pvgis import (
 )
 from pvgis.api.datetime.now import now_utc_datetimezone
 from pvgis.api.irradiance.direct.helpers import compare_temporal_resolution
+from pvgis.api.irradiance.direct.horizontal_to_normal import (
+    calculate_direct_normal_from_horizontal_irradiance,
+)
+from pvgis.api.irradiance.limits import (
+    LOWER_PHYSICALLY_POSSIBLE_LIMIT,
+    MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
+    UPPER_PHYSICALLY_POSSIBLE_LIMIT,
+)
 from pvgis.algorithms.pvgis.direct.horizontal import (
     calculate_direct_horizontal_irradiance_series_pvgis,
 )
@@ -58,10 +66,7 @@ from pvgis.constants import (
 )
 from pvgis.core.caching import custom_cached
 from pvgis.log import log_data_fingerprint, log_function_call, logger
-from pvgis.api.irradiance.limits import (
-    LOWER_PHYSICALLY_POSSIBLE_LIMIT,
-    UPPER_PHYSICALLY_POSSIBLE_LIMIT,
-)
+
 
 @log_function_call
 @custom_cached
@@ -140,12 +145,13 @@ def calculate_direct_inclined_irradiance_series_pvgis(
 
     """
     # Create a sunlit surface time series mask
-    # - solar altitude > 0
+    # - solar altitude above the legacy low-sun cutoff
     # - surface not in shade
     # - solar incidence > 0
-    # NOTE Fix low altitude angle calculation issues
-    # NOTE When altitude is to low the division produce very high irradiance values
-    mask_solar_altitude_positive = solar_altitude_series.radians > 0.04 # NOTE instead of 0 to avoid division by something close to zero. THis limit is from PVGIS legacy code..
+    # NOTE: low altitude would make BHI / sin(altitude) blow up; cutoff from PVGIS / r.sun.
+    mask_solar_altitude_positive = (
+        solar_altitude_series.radians > MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM
+    )
     # Following, the _complementary_ solar incidence angle is used (Jenčo, 1992)!
     mask_solar_incidence_positive = solar_incidence_series.radians > 0
     mask_not_in_shade = ~surface_in_shade_series.value
@@ -188,19 +194,26 @@ def calculate_direct_inclined_irradiance_series_pvgis(
         "\ni [bold]Calculating[/bold] the [magenta]direct inclined irradiance[/magenta] .."
     )
 
-    direct_inclined_irradiance_series = (
-        direct_horizontal_irradiance_series
-        * sin(
-            solar_incidence_series.radians
-        )  # Should be the _complementary_ incidence angle!
-        / sin(solar_altitude_series.radians)
+    # Direct Inclined = DNI * sin(incidence), with DNI = BHI / sin(altitude)
+    direct_normal_irradiance_series = calculate_direct_normal_from_horizontal_irradiance(
+        direct_horizontal_irradiance_series,
+        solar_altitude_series.radians,
+        minimum_solar_altitude_radians=MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
+        clip_to_physically_possible_limits=False,
     )
-    
+    direct_inclined_irradiance_series = direct_normal_irradiance_series * sin(
+        solar_incidence_series.radians
+    )  # Should be the _complementary_ incidence angle!
+
     direct_inclined_irradiance_series[~mask_sunlit_surface_series] = 0
-    
-    direct_inclined_irradiance_series[direct_inclined_irradiance_series < LOWER_PHYSICALLY_POSSIBLE_LIMIT] = LOWER_PHYSICALLY_POSSIBLE_LIMIT # NOTE THIS IS IMPORTANT BECAUSE VALUES CAN AFFECT THE CALCULATIONS!
-    direct_inclined_irradiance_series[direct_inclined_irradiance_series > UPPER_PHYSICALLY_POSSIBLE_LIMIT] = UPPER_PHYSICALLY_POSSIBLE_LIMIT # NOTE
-    
+
+    direct_inclined_irradiance_series[
+        direct_inclined_irradiance_series < LOWER_PHYSICALLY_POSSIBLE_LIMIT
+    ] = LOWER_PHYSICALLY_POSSIBLE_LIMIT  # NOTE THIS IS IMPORTANT BECAUSE VALUES CAN AFFECT THE CALCULATIONS!
+    direct_inclined_irradiance_series[
+        direct_inclined_irradiance_series > UPPER_PHYSICALLY_POSSIBLE_LIMIT
+    ] = UPPER_PHYSICALLY_POSSIBLE_LIMIT  # NOTE
+
     if not apply_reflectivity_factor:
         direct_inclined_irradiance_before_reflectivity_series = None
         direct_irradiance_reflectivity_factor_series = None

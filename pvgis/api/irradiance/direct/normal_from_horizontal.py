@@ -80,6 +80,7 @@ def calculate_direct_normal_from_horizontal_irradiance_series(
     # refracted_solar_zenith: float | None = REFRACTED_SOLAR_ZENITH_ANGLE_DEFAULT,
     perigee_offset: float = PERIGEE_OFFSET,
     eccentricity_correction_factor: float = ECCENTRICITY_CORRECTION_FACTOR,
+    clip_to_physically_possible_limits: bool = True,
     angle_output_units: str = RADIANS,
     dtype: str = DATA_TYPE_DEFAULT,
     array_backend: str = ARRAY_BACKEND_DEFAULT,
@@ -95,7 +96,9 @@ def calculate_direct_normal_from_horizontal_irradiance_series(
     current position in the sky.
 
     This function calculates the normal irradiance from the given horizontal
-    irradiance component.
+    irradiance component via the shared
+    :func:`~pvgis.api.irradiance.direct.horizontal_to_normal.calculate_direct_normal_from_horizontal_irradiance`
+    kernel.
 
     Notes
     -----
@@ -126,6 +129,7 @@ def calculate_direct_normal_from_horizontal_irradiance_series(
         solar_altitude_series=solar_altitude_series,
         perigee_offset=perigee_offset,
         eccentricity_correction_factor=eccentricity_correction_factor,
+        clip_to_physically_possible_limits=clip_to_physically_possible_limits,
         dtype=dtype,
         array_backend=array_backend,
         verbose=verbose,

@@ -16,12 +16,18 @@ from devtools import debug
 from pandas import DatetimeIndex, Timestamp
 
 from pvgis import DirectIrradiance, LinkeTurbidityFactor, SolarAltitude
+from pvgis.api.irradiance.direct.horizontal_to_normal import (
+    calculate_direct_horizontal_from_normal_irradiance,
+)
 from pvgis.api.irradiance.direct.normal import (
     calculate_direct_normal_irradiance_series,
 )
 from pvgis.api.irradiance.direct.rayleigh_optical_thickness import (
     calculate_optical_air_mass_series,
     calculate_refracted_solar_altitude_series,
+)
+from pvgis.api.irradiance.limits import (
+    MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
 )
 from pvgis.core.caching import custom_cached
 from pvgis.constants import (
@@ -37,12 +43,11 @@ from pvgis.constants import (
     LINKE_TURBIDITY_TIME_SERIES_DEFAULT,
     LOG_LEVEL_DEFAULT,
     PERIGEE_OFFSET,
-    RADIANS,
     SOLAR_CONSTANT,
     VERBOSE_LEVEL_DEFAULT,
 )
-from pvgis.log import log_data_fingerprint, log_function_call
-from pvgis.core.arrays import create_array
+from pvgis.api.series.hardcodings import exclamation_mark
+from pvgis.log import log_data_fingerprint, log_function_call, logger
 from numpy import ndarray
 
 
@@ -76,6 +81,21 @@ def calculate_direct_horizontal_irradiance_series_pvgis(
     .. [1] Hofierka, J. (2002). Some title of the paper. Journal Name, vol(issue), pages.
 
     """
+    if solar_altitude_series is None:
+        error_message = (
+            f"{exclamation_mark} Aborting: a solar altitude series is required "
+            f"to calculate the direct horizontal irradiance."
+        )
+        logger.error(
+            error_message,
+            alt=(
+                f"{exclamation_mark} [red]Aborting[/red]: a "
+                f"[code]solar_altitude_series[/code] is required to calculate "
+                f"the direct horizontal irradiance."
+            ),
+        )
+        raise ValueError(error_message)
+
     # expects solar altitude in degrees! ----------------------------------vvv
     refracted_solar_altitude_series = calculate_refracted_solar_altitude_series(
         solar_altitude_series=solar_altitude_series,  # expects altitude in degrees!
@@ -105,24 +125,19 @@ def calculate_direct_horizontal_irradiance_series_pvgis(
         verbose=verbose,
     )
 
-    # Mask conditions -------------------------------------------------------
-    mask_solar_altitude_positive = solar_altitude_series.radians > 0
-    mask_not_in_shade = ~surface_in_shade_series
-    mask = np.logical_and.reduce((mask_solar_altitude_positive, mask_not_in_shade))
-
-    # Initialize the direct irradiance series to zeros
-    array_parameters = {
-        "shape": timestamps.shape,
-        "dtype": dtype,
-        "init_method": "zeros",
-        "backend": array_backend,
-    }  # Borrow shape from timestamps
-    direct_horizontal_irradiance_series = create_array(**array_parameters)
-    if np.any(mask):
-        direct_horizontal_irradiance_series[mask] = (
-            direct_normal_irradiance_series.value
-            * np.sin(solar_altitude_series.radians)
-        )[mask]
+    direct_horizontal_irradiance_series = (
+        calculate_direct_horizontal_from_normal_irradiance(
+            direct_normal_irradiance_series.value,
+            solar_altitude_series.radians,
+            minimum_solar_altitude_radians=MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
+        )
+    )
+    if surface_in_shade_series is not None:
+        direct_horizontal_irradiance_series = np.where(
+            ~np.asarray(surface_in_shade_series, dtype=bool),
+            direct_horizontal_irradiance_series,
+            0.0,
+        )
 
     if verbose > DEBUG_AFTER_THIS_VERBOSITY_LEVEL:
         debug(locals())
