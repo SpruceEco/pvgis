@@ -9,9 +9,13 @@ from pvgis.constants import (
 from pvgis.log import log_data_fingerprint, log_function_call
 
 # ------------------------------------------------------------------ FixMe ---
-LOWER_PHYSICALLY_POSSIBLE_LIMIT = 0 # NOTE In the document it is -4 but irradiance cannot be negative
+LOWER_PHYSICALLY_POSSIBLE_LIMIT = (
+    0  # NOTE In the document it is -4 but irradiance cannot be negative
+)
 UPPER_PHYSICALLY_POSSIBLE_LIMIT = 2000  # Update-Me
 # See : https://bsrn.awi.de/fileadmin/user_upload/bsrn.awi.de/Publications/BSRN_recommended_QC_tests_V2.pdf
+# Low-sun cutoff for direct beam / DNI (~2.3°). Matches PVGIS / r.sun.
+MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM = 0.04  # Radians
 # --- FixMe --- Use stuff below... ! -----------------------------------------
 
 PHYSICALLY_POSSIBLE_LIMITS = {

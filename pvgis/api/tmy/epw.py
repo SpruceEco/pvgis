@@ -18,6 +18,10 @@ from pvgis.algorithms.tmy.pvgis_legacy.weighting_scheme_model import (
 from pvgis.algorithms.tmy.weighting_scheme_model import MeteorologicalVariable
 from pvgis.api.datetime.frequency import require_hourly_timestamps
 from pvgis.api.datetime.timezone import ZONEINFO_UTC
+from pvgis.api.irradiance.direct.horizontal_to_normal import (
+    calculate_direct_horizontal_from_normal_irradiance,
+    calculate_direct_normal_from_horizontal_irradiance,
+)
 from pvgis.api.irradiance.direct.normal_from_horizontal import (
     calculate_direct_normal_from_horizontal_irradiance_series,
 )
@@ -125,17 +129,15 @@ def model_epw_irradiance_from_horizontal_beam_and_diffuse(
         np.asarray(diffuse_horizontal_irradiance, dtype=float),
         0.0,
     )
-    sin_altitude = np.sin(np.asarray(solar_altitude_radians, dtype=float))
     global_horizontal_irradiance = horizontal_beam + diffuse_horizontal
-    with np.errstate(divide="ignore", invalid="ignore"):
-        direct_normal_irradiance = np.where(
-            sin_altitude > 0.01,
-            horizontal_beam / sin_altitude,
-            0.0,
-        )
+    direct_normal_irradiance = calculate_direct_normal_from_horizontal_irradiance(
+        horizontal_beam,
+        solar_altitude_radians,
+        clip_to_physically_possible_limits=True,
+    )
     return (
         global_horizontal_irradiance,
-        np.nan_to_num(direct_normal_irradiance, nan=0.0),
+        direct_normal_irradiance,
         diffuse_horizontal,
     )
 
@@ -163,15 +165,14 @@ def model_epw_irradiance_from_direct_normal_components(
         if diffuse_horizontal_irradiance is None
         else np.asarray(diffuse_horizontal_irradiance, dtype=float)
     )
-    sin_altitude = np.sin(np.asarray(solar_altitude_radians, dtype=float))
-
     if (
         diffuse_horizontal is None
         and global_horizontal is not None
         and direct_normal is not None
     ):
-        horizontal_beam = np.where(
-            sin_altitude > 0.01, direct_normal * sin_altitude, 0.0
+        horizontal_beam = calculate_direct_horizontal_from_normal_irradiance(
+            direct_normal,
+            solar_altitude_radians,
         )
         diffuse_horizontal = np.maximum(global_horizontal - horizontal_beam, 0.0)
     if (
@@ -179,8 +180,9 @@ def model_epw_irradiance_from_direct_normal_components(
         and direct_normal is not None
         and diffuse_horizontal is not None
     ):
-        horizontal_beam = np.where(
-            sin_altitude > 0.01, direct_normal * sin_altitude, 0.0
+        horizontal_beam = calculate_direct_horizontal_from_normal_irradiance(
+            direct_normal,
+            solar_altitude_radians,
         )
         global_horizontal = horizontal_beam + diffuse_horizontal
     if global_horizontal is None or direct_normal is None or diffuse_horizontal is None:

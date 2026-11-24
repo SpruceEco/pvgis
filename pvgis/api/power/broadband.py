@@ -25,6 +25,9 @@ from pvgis.api.irradiance.diffuse.inclined import (
 from pvgis.api.irradiance.direct.inclined import (
     calculate_direct_inclined_irradiance_series,
 )
+from pvgis.api.irradiance.limits import (
+    MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
+)
 from pvgis.api.irradiance.models import (
     MethodForInexactMatches,
     ModuleTemperatureAlgorithm,
@@ -453,7 +456,7 @@ def calculate_photovoltaic_power_output_series(
         mask_low_angle = numpy.logical_and(
             solar_altitude_series.value >= 0,
             solar_altitude_series.value
-            < 0.04,  # FIXME: Is 0.04 in radians or degrees ?
+            < MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
             sun_horizon_position_series == None,  # operate only on unset elements
         )
         sun_horizon_position_series[mask_low_angle] = (
@@ -790,7 +793,7 @@ def calculate_photovoltaic_power_output_series(
             mask_low_angle = numpy.logical_and(
                 solar_altitude_series.value >= 0,
                 solar_altitude_series.value
-                < 0.04,  # FIXME: Is 0.04 in radians or degrees ?
+                < MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
                 rear_side_sun_horizon_position_series
                 == None,  # operate only on unset elements
             )
