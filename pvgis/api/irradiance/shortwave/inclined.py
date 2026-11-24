@@ -23,6 +23,7 @@ from pvgis.api.irradiance.direct.inclined import (
 )
 from pvgis.api.irradiance.limits import (
     LOWER_PHYSICALLY_POSSIBLE_LIMIT,
+    MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
     UPPER_PHYSICALLY_POSSIBLE_LIMIT,
 )
 from pvgis.api.irradiance.models import MethodForInexactMatches
@@ -290,7 +291,7 @@ def calculate_global_inclined_irradiance_series(
         mask_low_angle = numpy.logical_and(
             solar_altitude_series.value >= 0,
             solar_altitude_series.value
-            < 0.04,  # FIXME: Is 0.04 in radians or degrees ?
+            < MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
             sun_horizon_position_series == None,  # operate only on unset elements
         )
         sun_horizon_position_series[mask_low_angle] = (

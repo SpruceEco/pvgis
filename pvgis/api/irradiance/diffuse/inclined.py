@@ -17,6 +17,9 @@ from pvgis import (
 from pvgis.algorithms.pvgis.diffuse.inclined import (
     calculate_diffuse_inclined_irradiance_series_pvgis,
 )
+from pvgis.api.irradiance.limits import (
+    MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
+)
 from pvgis.api.irradiance.diffuse.horizontal_from_sarah import (
     read_horizontal_irradiance_components_from_sarah,
 )
@@ -233,7 +236,8 @@ def calculate_diffuse_inclined_irradiance_series(
     if SunHorizonPositionModel.low_angle in sun_horizon_positions:
         mask_low_angle = np.logical_and(
             solar_altitude_series.value >= 0,
-            solar_altitude_series.value < 0.04,
+            solar_altitude_series.value
+            < MINIMUM_SOLAR_ALTITUDE_RADIANS_FOR_DIRECT_BEAM,
             sun_horizon_position_series == None,
         )
         sun_horizon_position_series[mask_low_angle] = (
