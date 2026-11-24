@@ -456,6 +456,99 @@ def test_smooth_tmy_statistics_by_variable_skips_only_solar():
     np.testing.assert_array_equal(ghi.values, ghi_values)
 
 
+def test_smooth_month_boundaries_clips_relative_humidity_overshoot():
+    values = np.concatenate([np.full(16, 100.0), np.full(16, 90.0)])
+    tmy = DataArray(
+        values,
+        coords={
+            "time": pd.date_range("2000-01-01", periods=len(values), freq="h"),
+            "tmy_month": ("time", [1] * 16 + [2] * 16),
+            "source_year": ("time", [2010] * len(values)),
+        },
+        dims=["time"],
+        name=MeteorologicalVariable.MEAN_RELATIVE_HUMIDITY.value,
+    )
+
+    smoothed = smooth_month_boundaries(tmy, boundary_hours=8)
+    assert float(np.nanmax(smoothed.values)) <= 100.0
+    assert float(np.nanmin(smoothed.values)) >= 0.0
+
+
+def test_smooth_month_boundaries_clips_non_negative_wind_speed():
+    values = np.concatenate([np.full(16, 0.0), np.full(16, 10.0)])
+    tmy = DataArray(
+        values,
+        coords={
+            "time": pd.date_range("2000-01-01", periods=len(values), freq="h"),
+            "tmy_month": ("time", [1] * 16 + [2] * 16),
+            "source_year": ("time", [2010] * len(values)),
+        },
+        dims=["time"],
+        name=MeteorologicalVariable.MEAN_WIND_SPEED.value,
+    )
+
+    smoothed = smooth_month_boundaries(tmy, boundary_hours=8)
+    assert float(np.nanmin(smoothed.values)) >= 0.0
+
+
+def test_smooth_month_boundaries_wraps_wind_direction():
+    # Upward join fit would otherwise exceed 360 without wrapping.
+    values = np.concatenate([np.full(16, 350.0), np.full(16, 355.0)])
+    tmy = DataArray(
+        values,
+        coords={
+            "time": pd.date_range("2000-01-01", periods=len(values), freq="h"),
+            "tmy_month": ("time", [1] * 16 + [2] * 16),
+            "source_year": ("time", [2010] * len(values)),
+        },
+        dims=["time"],
+        name=MeteorologicalVariable.WIND_DIRECTION.value,
+    )
+
+    smoothed = smooth_month_boundaries(tmy, boundary_hours=8)
+    assert float(np.nanmin(smoothed.values)) >= 0.0
+    assert float(np.nanmax(smoothed.values)) < 360.0
+
+
+def test_smooth_tmy_statistics_caps_dew_point_to_dry_bulb():
+    time = pd.date_range("2000-01-01", periods=32, freq="h")
+    coords = {
+        "time": time,
+        "tmy_month": ("time", [1] * 16 + [2] * 16),
+        "source_year": ("time", [2010] * 32),
+    }
+    dry_bulb_values = np.concatenate([np.full(16, 0.0), np.full(16, 10.0)])
+    # Larger step than dry-bulb so the independent fit can overshoot above it.
+    dew_point_values = np.concatenate([np.full(16, -1.0), np.full(16, 12.0)])
+    statistics = {
+        MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE: {
+            TMY_COLUMN_NAME: DataArray(
+                dry_bulb_values,
+                coords=coords,
+                dims=["time"],
+                name=MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE.value,
+            )
+        },
+        MeteorologicalVariable.MEAN_DEW_POINT_TEMPERATURE: {
+            TMY_COLUMN_NAME: DataArray(
+                dew_point_values,
+                coords=coords,
+                dims=["time"],
+                name=MeteorologicalVariable.MEAN_DEW_POINT_TEMPERATURE.value,
+            )
+        },
+    }
+
+    smoothed = smooth_tmy_statistics_by_variable(statistics, boundary_hours=8)
+    dry_bulb = smoothed[MeteorologicalVariable.MEAN_DRY_BULB_TEMPERATURE][
+        TMY_COLUMN_NAME
+    ].values
+    dew_point = smoothed[MeteorologicalVariable.MEAN_DEW_POINT_TEMPERATURE][
+        TMY_COLUMN_NAME
+    ].values
+    assert np.all(dew_point <= dry_bulb + 1e-9)
+
+
 def test_typical_month_source_years_maps_indices():
     ranked = DataArray(
         [[1, 2]],
