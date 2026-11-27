@@ -53,7 +53,7 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
 
     ---
 
-    - Spatial coverage: :earth_africa: From 75°N - 60°S and 180°W - 180°E.
+    - Spatial coverage: :earth_africa: Global land coverage plus 25 km into the sea from the coastline.
     - Country/regional maps of solar resource & PV potential
 
 - :fontawesome-solid-people-group:{ .lg .middle } __Public Service__
