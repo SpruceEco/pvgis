@@ -62,17 +62,17 @@ Based on [Python](https://www.python.org/) & [NumPy](https://numpy.org/), this n
 PVGIS offers cost-free public service insights on solar radiation and photovoltaic performance,
 providing location-specific estimates of power output for systems using various PV technologies.
 
-- __Photovoltaic Potential__ for various technologies for Grid-connected & Stand-alone systems
+- __Photovoltaic Potential__ for various technologies for grid-connected & stand-alone systems
 
-  ![Analysis of Photovoltaic Performance](docs/images/pvgis6_example_of_performance_analysis.png)
+  ![Analysis of Photovoltaic Performance](docs/images/pvgis6_performance_broadband.gif)
 
-- __Solar Irradiance Analysis__ for global, direct and diffuse Irradiance based on Hofierka (2004)
+- __Solar Irradiance Analysis__ for global, direct and diffuse irradiance
 
-  ![Analysis of Solar Irradiance Components](docs/images/pvgis6_example_of_solar_irradiance_analysis.png)
+  ![Analysis of Solar Irradiance Components](docs/images/pvgis6_power_broadband.gif)
 
-- __Solar Position Analysis__ based on various algorithms, the defaul being NOAA's solar geometry model
+- __Solar Position Analysis__ based on various algorithms, the default being NOAA's solar geometry model
 
-  ![Analysis of Solar Position](docs/images/pvgis6_example_of_solar_positioning.png)
+  ![Analysis of Solar Position](docs/images/pvgis6_solar_position.gif)
 
 - [Fingerprinted](docs/cli/fingerprint.md) reproducible calculations & [QR-Code](docs/cli/qrcode.md) shareable results
   
@@ -87,8 +87,8 @@ providing location-specific estimates of power output for systems using various 
 
 - __Coverage & Maps__ [^1][^4]
     - Service:
-        - Spatial coverage: 🌍 From 75°N - 60°S and 180°W - 180°E.
-        - Time period: 2014-2024
+        - Spatial coverage: 🌍 Global land, plus 25 km into the sea from the coastline.
+        - Time period: 2014-2025
     - Locally:
         - Depends entirely on your dataset.
 
@@ -352,7 +352,7 @@ Get the solar position overview for a day over ESTI:
  -aou degrees
 ```
 
-![Analysis of Solar Position](docs/images/pvgis6_example_of_solar_positioning.png)
+![Analysis of Solar Position](docs/images/pvgis6_solar_position.gif)
 
 And with plot the horizon over the location and the sun position
 
@@ -364,7 +364,7 @@ And with plot the horizon over the location and the sun position
  -aou degrees \
  --horizon-uniplot
 ```
-![Analysis of Solar Position with horizon](docs/images/pvgis6_example_of_solar_positioning_with_horizon.png)
+![Analysis of Solar Position with horizon](docs/images/pvgis6_solar_position_horizon.gif)
 
 ### Photovoltaic Power & Solar Irradiance Analysis for global, direct and diffuse Irradiance 
 
@@ -376,11 +376,11 @@ pvgis power broadband 8.628 45.812 214 180 0 --start-time '2014-01-01 00:00:00' 
 --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
 --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
 --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
--aou degrees 
+-aou degrees \
 -vvvvvvvv
 ```
 
-![Analysis of Solar Irradiance Components](docs/images/pvgis6_example_of_solar_irradiance_analysis.png)
+![Analysis of Solar Irradiance Components](docs/images/pvgis6_power_broadband.gif)
 
 ### Photovoltaic Perfomance
 
@@ -395,7 +395,7 @@ pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --e
 -aou degrees 
 ```
 
-![Analysis of Photovoltaic Performance](docs/images/pvgis6_example_of_performance_analysis.png)
+![Analysis of Photovoltaic Performance](docs/images/pvgis6_performance_broadband.gif)
 
 and with the `--uniplot` option
 
@@ -409,7 +409,7 @@ pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --e
 --uniplot
 ```
 
-![Analysis of Photovoltaic Performance with uniplot](docs/images/pvgis6_example_of_performance_analysis_with_uniplot.png)
+![Analysis of Photovoltaic Performance with uniplot](docs/images/pvgis6_performance_uniplot.gif)
 
 You can also get the a 🫆 fingerprint using the `--fingerprint` option and ▒ QR-Code shareable results using the `--qr-code` option:
 
@@ -422,7 +422,7 @@ pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --e
 -aou degrees \
 --fingerprint
 ```
-![Analysis of Photovoltaic Performance with fingerprint](docs/images/pvgis6_example_of_performance_analysis_fingerprint.png)
+![Analysis of Photovoltaic Performance with fingerprint](docs/images/pvgis6_performance_fingerprint.gif)
 
 ```bash
 pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
