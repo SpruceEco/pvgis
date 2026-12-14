@@ -30,15 +30,15 @@ BatteryPower:
     unit: Wh
     description: Produced energy kept (not dumped) each hour, Wh.
     initial:
-  energy_lost_wh:
+  energy_surplus_wh:
     type: ndarray
     unit: Wh
-    description: Surplus dumped when the battery is full, Wh.
+    description: PV energy that could not be stored because the battery was full, Wh.
     initial:
-  energy_missing_wh:
+  energy_deficit_wh:
     type: ndarray
     unit: Wh
-    description: Unmet load when the battery is empty, Wh.
+    description: Demand that could not be met because the battery was empty, Wh.
     initial:
   active:
     type: ndarray

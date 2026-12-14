@@ -7,9 +7,9 @@ class PhotovoltaicModel(StrEnum):
     Attributes
     ----------
     simplified
-        Irradiance × performance ratio × peak power (kWp).
+        Inclined (POA) irradiance × system efficiency × peak power (kWp).
     pvgis
-        :func:`~pvgis.api.power.broadband.calculate_photovoltaic_power_output_series`.
+        :func:`~pvgis.api.power.photovoltaic.calculate_photovoltaic_power_output_series`.
     """
 
     simplified = "Simplified"

@@ -24,7 +24,7 @@ _INDIVIDUAL_SURFACE_COMPONENT_KEY = re.compile(r"^surface_\d+$")
 _INDIVIDUAL_SURFACE_SERIES_KEY = re.compile(r"^surface_(\d+)_(.+)$")
 
 # Labels that cannot be inferred from snake_case (abbreviations, symbols, etc.).
-# Off-grid keys match STATE_OF_CHARGE_COLUMN_NAME / CONSUMPTION_COLUMN_NAME / …
+# Battery keys match STATE_OF_CHARGE_COLUMN_NAME / CONSUMPTION_COLUMN_NAME / …
 # in pvgis.constants (string literals here avoid a circular import).
 COLUMN_DISPLAY_NAME_OVERRIDES: dict[str, str] = {
     "above_horizon": "Above horizon",
@@ -36,10 +36,8 @@ COLUMN_DISPLAY_NAME_OVERRIDES: dict[str, str] = {
     "day_of_year": "Day of year",
     "distance_correction": "Distance correction",
     "efficiency_factor": "Efficiency factor",
-    "energy_capacity_wh": "Energy capacity",
-    "energy_lost_wh": "Surplus dumped",
-    "energy_missing_wh": "Energy missing",
-    "energy_used_wh": "Energy kept",
+    "energy_used": "Energy kept",
+    "energy_used_per_day": "Energy kept per day",
     "in_shade": "In shade",
     "incidence_algorithm": "Incidence algorithm",
     "irradiance_data_source": "Irradiance data source",

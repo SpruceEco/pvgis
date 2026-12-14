@@ -2,18 +2,21 @@
 
 ``photovoltaic_model`` builds (or replaces) the hourly PV energy series:
 
-- ``simplified`` — inclined (POA) irradiance × performance ratio × peak
+- ``simplified`` — inclined (POA) irradiance × system efficiency × peak
   power (kWp), matching legacy SHS / ``rstandalone.cpp`` (``-t 0``): GHI
   and beam are converted with surface tilt and orientation first
-- ``pvgis`` — ``calculate_photovoltaic_power_output_series`` (no extra performance ratio)
+- ``pvgis`` — ``calculate_photovoltaic_power_output_series`` (same
+  ``system_efficiency``, battery default 0.76)
 
 ``battery_model`` chooses how that energy interacts with the battery:
 
 - ``simple`` — Wh SOC balance (legacy C ``-t 0``)
 - ``maximum-power-point`` — battery V(I) Newton solve (C ``-t 1``)
 - ``coupled-iv`` — coupled PV I(V) + battery V(I) Newton solve (C ``-t 2``);
-  ignores ``photovoltaic_model`` and needs irradiance and temperature;
-  uses the built-in CSI power surface when ``power_matrix`` is omitted
+  ignores ``photovoltaic_model``; converts GHI/DHI to fixed-tilt POA
+  (same transposition as ``simplified`` / ``radiationVals`` in
+  ``rstandalone.cpp``), then Newton-solves with temperature and the
+  built-in CSI power surface when ``power_matrix`` is omitted
 
 Every calendar day is counted (legacy SHScalc). Monthly bins use real
 calendar months from the series timestamps. SARAH-3 time offsets belong on
@@ -78,8 +81,8 @@ from pvgis.api.position.models import (
 from pvgis.api.irradiance.shortwave.inclined import (
     calculate_global_inclined_irradiance_series,
 )
-from pvgis.api.power.broadband import calculate_photovoltaic_power_output_series
-from pvgis.api.power.broadband_multiple_surfaces import (
+from pvgis.api.power.photovoltaic import calculate_photovoltaic_power_output_series
+from pvgis.api.power.photovoltaic_multiple_surfaces import (
     calculate_photovoltaic_power_output_series_from_multiple_surfaces,
 )
 from pvgis.api.power.photovoltaic_module import (
@@ -109,7 +112,6 @@ from pvgis.constants import (
     PEAK_POWER_UNIT,
     PEAK_POWER_UNIT_COLUMN_NAME,
     PERIGEE_OFFSET,
-    PERFORMANCE_RATIO,
     PHOTOVOLTAIC_MODULE_TYPE_NAME,
     PHOTOVOLTAIC_POWER_COLUMN_NAME,
     PHOTOVOLTAIC_POWER_NAME,
@@ -125,8 +127,8 @@ from pvgis.constants import (
     SURFACE_ORIENTATION_DEFAULT_IN_RADIANS,
     SURFACE_TILT_COLUMN_NAME,
     SURFACE_TILT_DEFAULT_IN_RADIANS,
+    SYSTEM_EFFICIENCY_BATTERY_DEFAULT,
     SYSTEM_EFFICIENCY_COLUMN_NAME,
-    SYSTEM_EFFICIENCY_DEFAULT,
     TECHNOLOGY_COLUMN_NAME,
     TEMPERATURE_DEFAULT,
     TITLE_KEY_NAME,
@@ -149,8 +151,154 @@ _UTC = ZoneInfo("UTC")
 _UNIFORM_FRACTION = np.full(HOURS_PER_DAY, 1.0 / HOURS_PER_DAY)
 
 
+
+
+def _plane_of_array_irradiance_series(
+    *,
+    longitude: float,
+    latitude: float,
+    elevation: float,
+    surface_orientation: list[float],
+    surface_tilt: list[float],
+    peak_power: list[float],
+    timestamps: DatetimeIndex,
+    timezone: ZoneInfo | None,
+    global_horizontal_irradiance: ndarray | None,
+    direct_horizontal_irradiance: ndarray | None,
+    linke_turbidity_factor_series: LinkeTurbidityFactor,
+    apply_atmospheric_refraction: bool,
+    refracted_solar_zenith: float | None,
+    albedo: float | None,
+    apply_reflectivity_factor: bool,
+    solar_position_model: SolarPositionModel,
+    sun_horizon_position: List[SunHorizonPositionModel],
+    solar_incidence_model: SolarIncidenceModel,
+    zero_negative_solar_incidence_angle: bool,
+    horizon_profile: DataArray | None,
+    shading_model: ShadingModel,
+    shading_states: List[ShadingState],
+    solar_time_model: SolarTimeModel,
+    solar_constant: float,
+    perigee_offset: float,
+    eccentricity_correction_factor: float,
+    angle_output_units: str,
+    dtype: str,
+    array_backend: str,
+    validate_output: bool,
+    verbose: int,
+    log: int,
+    fingerprint: bool,
+) -> tuple[ndarray, ndarray, ndarray, DatetimeIndex]:
+    """Convert horizontal irradiance to fixed-tilt POA (legacy ``radiationVals``).
+
+    Multi-surface returns the peak-weighted equivalent POA so one Coupled-IV
+    solve with ``sum(peak_power)`` matches the summed surface contributions.
+
+    Returns
+    -------
+    poa, poa_before_reflectivity, ghi, timestamps
+    """
+    _validate_multi_surface_lists(surface_orientation, surface_tilt, peak_power)
+    if (global_horizontal_irradiance is None) != (direct_horizontal_irradiance is None):
+        raise ValueError(
+            "Coupled-IV requires both global_horizontal_irradiance and "
+            "direct_horizontal_irradiance to build plane-of-array irradiance "
+            "(or omit both for a zero series)."
+        )
+    ghi = _resolve_irradiance(global_horizontal_irradiance, timestamps)
+    timestamps = _hourly_timestamps_covering(timestamps, ghi.size)
+    beam = (
+        np.zeros_like(ghi)
+        if direct_horizontal_irradiance is None
+        else np.nan_to_num(
+            np.asarray(direct_horizontal_irradiance, dtype=float).reshape(-1), nan=0.0
+        )
+    )
+    if beam.size == 1:
+        beam = np.full(ghi.size, float(beam[0]))
+    if beam.size != ghi.size:
+        raise ValueError(
+            "Direct horizontal irradiance length "
+            f"({beam.size}) must match the global horizontal series ({ghi.size})."
+        )
+
+    poa_weighted = np.zeros(ghi.size, dtype=float)
+    poa_before_weighted = np.zeros(ghi.size, dtype=float)
+    total_peak = float(sum(peak_power))
+    for orientation, tilt, peak in zip(
+        surface_orientation, surface_tilt, peak_power, strict=True
+    ):
+        inclined = calculate_global_inclined_irradiance_series(
+            longitude=longitude,
+            latitude=latitude,
+            elevation=elevation,
+            surface_orientation=orientation,
+            surface_tilt=tilt,
+            timestamps=timestamps,
+            timezone=timezone,
+            global_horizontal_irradiance=ghi,
+            direct_horizontal_irradiance=beam,
+            linke_turbidity_factor_series=linke_turbidity_factor_series,
+            apply_atmospheric_refraction=apply_atmospheric_refraction,
+            refracted_solar_zenith=refracted_solar_zenith,
+            albedo=albedo,
+            apply_reflectivity_factor=apply_reflectivity_factor,
+            solar_position_model=solar_position_model,
+            sun_horizon_position=sun_horizon_position,
+            solar_incidence_model=solar_incidence_model,
+            zero_negative_solar_incidence_angle=zero_negative_solar_incidence_angle,
+            horizon_profile=horizon_profile,
+            shading_model=shading_model,
+            shading_states=shading_states,
+            solar_time_model=solar_time_model,
+            solar_constant=solar_constant,
+            perigee_offset=perigee_offset,
+            eccentricity_correction_factor=eccentricity_correction_factor,
+            angle_output_units=angle_output_units,
+            dtype=dtype,
+            array_backend=array_backend,
+            validate_output=validate_output,
+            verbose=(
+                max(verbose, 7)
+                if verbose > 0 and apply_reflectivity_factor
+                else verbose
+            ),
+            log=log,
+            fingerprint=fingerprint,
+        )
+        poa = np.asarray(inclined.value, dtype=float).reshape(-1)
+        if poa.size != ghi.size:
+            raise ValueError(
+                "Inclined irradiance length "
+                f"({poa.size}) must match the horizontal series ({ghi.size})."
+            )
+        if apply_reflectivity_factor:
+            poa_before = np.asarray(
+                inclined.components[
+                    GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME
+                ],
+                dtype=float,
+            ).reshape(-1)
+        else:
+            poa_before = poa
+        weight = float(peak)
+        poa_weighted = poa_weighted + poa * weight
+        poa_before_weighted = poa_before_weighted + poa_before * weight
+
+    if total_peak > 0.0:
+        poa_weighted = poa_weighted / total_peak
+        poa_before_weighted = poa_before_weighted / total_peak
+    return poa_weighted, poa_before_weighted, ghi, timestamps
+
+
+
+
 def timezone_name_from_location(longitude: float, latitude: float) -> str | None:
     """Return the IANA timezone name at ``(longitude, latitude)``, or ``None``.
+
+    Uses the shared, cached ``timezonefinder`` instance from
+    :mod:`pvgis.api.tmy.time_offset` — constructing ``TimezoneFinder()`` per
+    call is hundreds of milliseconds.
 
     Parameters
     ----------
@@ -164,9 +312,14 @@ def timezone_name_from_location(longitude: float, latitude: float) -> str | None
     str or None
         IANA name from ``timezonefinder``, or ``None`` if unresolved.
     """
-    from timezonefinder import TimezoneFinder
+    from pvgis.api.tmy.time_offset import (
+        timezone_name_from_location as _cached_timezone_name_from_location,
+    )
 
-    return TimezoneFinder().timezone_at(lng=longitude, lat=latitude)
+    return _cached_timezone_name_from_location(
+        longitude=float(longitude),
+        latitude=float(latitude),
+    )
 
 
 def _hourly_timestamps_covering(
@@ -227,7 +380,7 @@ def _align_component_series(components: dict, number_of_hours: int) -> dict:
 def _attach_photovoltaic_components(
     power: BatteryPower, photovoltaic_components: dict
 ) -> BatteryPower:
-    """Store PV verbose components on the returned off-grid series."""
+    """Store PV verbose components on the returned battery series."""
     if photovoltaic_components:
         power.components = _align_component_series(
             photovoltaic_components, int(np.asarray(power.value).size)
@@ -429,7 +582,7 @@ def _simplified_power_from_inclined_surfaces(
     surface_orientation: list[float],
     surface_tilt: list[float],
     peak_power: list[float],
-    performance_ratio: float,
+    system_efficiency: float,
     timestamps: DatetimeIndex,
     timezone: ZoneInfo | None,
     global_horizontal_irradiance: ndarray | None,
@@ -461,11 +614,11 @@ def _simplified_power_from_inclined_surfaces(
         PhotovoltaicModuleType.Monofacial
     ),
 ) -> tuple[ndarray, ndarray, DatetimeIndex, dict]:
-    """Legacy SHS simplified PV: POA(tilt, aspect) × PR × peak per surface.
+    """Legacy SHS simplified PV: POA(tilt, aspect) × SE × peak per surface.
 
     Horizontal irradiance is converted to global inclined irradiance for each
     surface (same role as ``radiationVals`` in ``rstandalone.cpp``), then
-    scaled by ``performance_ratio * peak_power``. Multiple surfaces are summed.
+    scaled by ``system_efficiency * peak_power``. Multiple surfaces are summed.
     """
     _validate_multi_surface_lists(surface_orientation, surface_tilt, peak_power)
     if (global_horizontal_irradiance is None) != (direct_horizontal_irradiance is None):
@@ -557,7 +710,7 @@ def _simplified_power_from_inclined_surfaces(
             )
             power_before_reflectivity += poa_before * float(peak)
 
-    hourly_power = power_without_loss * performance_ratio
+    hourly_power = power_without_loss * system_efficiency
     components: dict = {}
     if verbose > 0:
         power_w = np.asarray(hourly_power, dtype=float).reshape(-1)
@@ -580,7 +733,7 @@ def _simplified_power_from_inclined_surfaces(
             PEAK_POWER_UNIT_COLUMN_NAME: PEAK_POWER_UNIT,
             PHOTOVOLTAIC_MODULE_TYPE_NAME: module_type,
             # Colon form matches broadband ``cSi:Free standing`` for the panel.
-            TECHNOLOGY_COLUMN_NAME: ("Simplified:Plane of array × Performance ratio"),
+            TECHNOLOGY_COLUMN_NAME: ("Simplified:Plane of array × System efficiency"),
             GLOBAL_HORIZONTAL_IRRADIANCE_COLUMN_NAME: np.asarray(
                 ghi, dtype=float
             ).reshape(-1),
@@ -589,14 +742,175 @@ def _simplified_power_from_inclined_surfaces(
             REFLECTIVITY_COLUMN_NAME: poa_w - poa_before,
             SPECTRAL_EFFECT_COLUMN_NAME: zeros,
             SYSTEM_EFFICIENCY_COLUMN_NAME: np.full_like(
-                power_w, float(performance_ratio)
+                power_w, float(system_efficiency)
             ),
-            "performance_ratio": performance_ratio,
         }
         if len(surface_orientation) == 1:
             components[SURFACE_ORIENTATION_COLUMN_NAME] = float(surface_orientation[0])
             components[SURFACE_TILT_COLUMN_NAME] = float(surface_tilt[0])
     return hourly_power, poa_sum, timestamps, components
+
+
+def _calculate_coupled_iv_battery_performance(
+    *,
+    longitude: float,
+    latitude: float,
+    elevation: float,
+    surface_orientation: list[float],
+    surface_tilt: list[float],
+    peak_power: list[float],
+    timestamps: DatetimeIndex,
+    timezone: ZoneInfo | None,
+    global_horizontal_irradiance: ndarray | None,
+    direct_horizontal_irradiance: ndarray | None,
+    temperature_series: TemperatureSeries,
+    linke_turbidity_factor_series: LinkeTurbidityFactor,
+    apply_atmospheric_refraction: bool,
+    refracted_solar_zenith: float | None,
+    albedo: float | None,
+    apply_reflectivity_factor: bool,
+    solar_position_model: SolarPositionModel,
+    sun_horizon_position: List[SunHorizonPositionModel],
+    solar_incidence_model: SolarIncidenceModel,
+    zero_negative_solar_incidence_angle: bool,
+    horizon_profile: DataArray | None,
+    shading_model: ShadingModel,
+    shading_states: List[ShadingState],
+    solar_time_model: SolarTimeModel,
+    solar_constant: float,
+    perigee_offset: float,
+    eccentricity_correction_factor: float,
+    angle_output_units: str,
+    photovoltaic_module_type: PhotovoltaicModuleType,
+    battery_capacity_wh: float,
+    cutoff_percent: float,
+    consumption_fraction: ndarray | None,
+    power_matrix: PowerMatrix | None,
+    charge_matrix: ChargeMatrix,
+    consumption_options: dict,
+    dtype: str,
+    array_backend: str,
+    validate_output: bool,
+    verbose: int,
+    log: int,
+    fingerprint: bool,
+) -> BatteryPower:
+    """Fixed-tilt POA transposition then Coupled-IV Newton solve (C ``-t 2``)."""
+    if power_matrix is None:
+        power_matrix = CSI_POWER_MATRIX
+    total_peak_power = float(sum(peak_power))
+    # Legacy radiationVals: fixed-tilt POA from GHI + beam, then I-V solve.
+    poa, poa_before, ghi, timestamps = _plane_of_array_irradiance_series(
+        longitude=longitude,
+        latitude=latitude,
+        elevation=elevation,
+        surface_orientation=surface_orientation,
+        surface_tilt=surface_tilt,
+        peak_power=peak_power,
+        timestamps=timestamps,
+        timezone=timezone,
+        global_horizontal_irradiance=global_horizontal_irradiance,
+        direct_horizontal_irradiance=direct_horizontal_irradiance,
+        linke_turbidity_factor_series=linke_turbidity_factor_series,
+        apply_atmospheric_refraction=apply_atmospheric_refraction,
+        refracted_solar_zenith=refracted_solar_zenith,
+        albedo=albedo,
+        apply_reflectivity_factor=apply_reflectivity_factor,
+        solar_position_model=solar_position_model,
+        sun_horizon_position=sun_horizon_position,
+        solar_incidence_model=solar_incidence_model,
+        zero_negative_solar_incidence_angle=zero_negative_solar_incidence_angle,
+        horizon_profile=horizon_profile,
+        shading_model=shading_model,
+        shading_states=shading_states,
+        solar_time_model=solar_time_model,
+        solar_constant=solar_constant,
+        perigee_offset=perigee_offset,
+        eccentricity_correction_factor=eccentricity_correction_factor,
+        angle_output_units=angle_output_units,
+        dtype=dtype,
+        array_backend=array_backend,
+        validate_output=validate_output,
+        verbose=verbose,
+        log=log,
+        fingerprint=fingerprint,
+    )
+    poa, _ = _validate_battery_inputs(
+        consumption_fraction=consumption_fraction,
+        battery_capacity_wh=battery_capacity_wh,
+        cutoff_percent=cutoff_percent,
+        hourly_series=poa,
+    )
+    timestamps = _hourly_timestamps_covering(timestamps, poa.size)
+    temperature = np.asarray(temperature_series.value, dtype=float).reshape(-1)
+    if temperature.size == 0:
+        temperature = np.full(poa.size, float(TEMPERATURE_DEFAULT))
+    elif temperature.size == 1:
+        temperature = np.full(poa.size, float(temperature[0]))
+    elif temperature.size != poa.size:
+        raise ValueError(
+            "Temperature series length "
+            f"({temperature.size}) must match irradiance "
+            f"({poa.size}) before day truncation."
+        )
+    pre_timestamps = timestamps
+    poa, timestamps, _day_index = truncate_to_complete_days(poa, pre_timestamps)
+    temperature, _, _ = truncate_to_complete_days(temperature, pre_timestamps)
+    poa_before, _, _ = truncate_to_complete_days(poa_before, pre_timestamps)
+    ghi, _, _ = truncate_to_complete_days(ghi, pre_timestamps)
+    if poa.size < 1:
+        raise ValueError(
+            "The irradiance series must cover at least one complete calendar day."
+        )
+    timestep_hours = infer_timestep_hours(timestamps)
+    result = simulate_battery_coupled_iv(
+        hourly_irradiance=poa,
+        hourly_temperature=temperature,
+        daily_consumption=_consumption_wh_per_step(
+            timestamps=timestamps, **consumption_options
+        ),
+        peak_power=total_peak_power,
+        battery_capacity=battery_capacity_wh,
+        cutoff_percent=cutoff_percent,
+        consumption_fraction=_UNIFORM_FRACTION,
+        charge_matrix=charge_matrix,
+        power_matrix=power_matrix,
+        timestamps=timestamps,
+        timestep_hours=timestep_hours,
+    )
+    module_type = (
+        photovoltaic_module_type.value
+        if hasattr(photovoltaic_module_type, "value")
+        else str(photovoltaic_module_type)
+    )
+    produced_wh = np.asarray(result.produced_wh, dtype=float).reshape(-1)
+    n = produced_wh.size
+    poa = np.asarray(poa, dtype=float).reshape(-1)[:n]
+    poa_before = np.asarray(poa_before, dtype=float).reshape(-1)[:n]
+    ghi = np.asarray(ghi, dtype=float).reshape(-1)[:n]
+    zeros = np.zeros(n, dtype=float)
+    photovoltaic_components = {
+        TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME,
+        PEAK_POWER_COLUMN_NAME: (
+            float(peak_power[0]) if len(peak_power) == 1 else [float(v) for v in peak_power]
+        ),
+        PEAK_POWER_UNIT_COLUMN_NAME: PEAK_POWER_UNIT,
+        PHOTOVOLTAIC_MODULE_TYPE_NAME: module_type,
+        TECHNOLOGY_COLUMN_NAME: "cSi:Coupled I-V",
+        GLOBAL_HORIZONTAL_IRRADIANCE_COLUMN_NAME: ghi,
+        GLOBAL_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME: poa_before,
+        GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME: poa,
+        REFLECTIVITY_COLUMN_NAME: poa - poa_before,
+        SPECTRAL_EFFECT_COLUMN_NAME: zeros,
+        PHOTOVOLTAIC_POWER_COLUMN_NAME: produced_wh,
+        PHOTOVOLTAIC_POWER_WITHOUT_SYSTEM_LOSS_COLUMN_NAME: produced_wh,
+    }
+    if len(surface_orientation) == 1:
+        photovoltaic_components[SURFACE_ORIENTATION_COLUMN_NAME] = float(
+            surface_orientation[0]
+        )
+        photovoltaic_components[SURFACE_TILT_COLUMN_NAME] = float(surface_tilt[0])
+    return _attach_photovoltaic_components(result, photovoltaic_components)
 
 
 @log_function_call
@@ -605,7 +919,6 @@ def calculate_battery_performance(
     battery_model: BatteryModel = BatteryModel.simple,
     battery_type: BatteryType = BatteryType.li_ion_12v,
     consumption_alignment: ConsumptionAlignment = (ConsumptionAlignment.timezone),
-    performance_ratio: float = PERFORMANCE_RATIO,
     longitude: float = 0.0,
     latitude: float = 0.0,
     elevation: float = 0.0,
@@ -649,7 +962,7 @@ def calculate_battery_performance(
         PhotovoltaicModuleModel.CSI_FREE_STANDING_2025
     ),
     peak_power: float = PEAK_POWER_DEFAULT,
-    system_efficiency: float | None = SYSTEM_EFFICIENCY_DEFAULT,
+    system_efficiency: float | None = SYSTEM_EFFICIENCY_BATTERY_DEFAULT,
     power_model: PhotovoltaicModulePerformanceModel = (
         PhotovoltaicModulePerformanceModel.king
     ),
@@ -670,14 +983,14 @@ def calculate_battery_performance(
     fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
     profile: bool = cPROFILE_FLAG_DEFAULT,
 ) -> BatteryPower:
-    """Estimate off-grid battery hourly balance for a location and period.
+    """Estimate battery hourly balance for a location and period.
 
     Parameters
     ----------
     photovoltaic_model : PhotovoltaicModel, optional
         ``simplified`` converts horizontal irradiance to inclined POA
         with tilt/orientation (legacy SHS), then multiplies by
-        ``performance_ratio * peak_power``. ``pvgis`` uses the full
+        ``system_efficiency * peak_power``. ``pvgis`` uses the full
         PVGIS photovoltaic power series. Ignored when ``battery_model``
         is ``coupled-iv``.
     battery_model : BatteryModel, optional
@@ -690,9 +1003,6 @@ def calculate_battery_performance(
         Local time used for the consumption: ``timezone`` (default) or
         the legacy ``longitude`` offset of ``trunc(longitude / 15)`` hours
         from UTC.
-    performance_ratio : float, optional
-        Constant system performance ratio for the ``simplified`` PV
-        model (default ``PERFORMANCE_RATIO``, 0.68). Unused by ``pvgis``.
     longitude, latitude, elevation : float, optional
         Longitude and latitude in radians; elevation in metres.
         Used for inclined / ``pvgis`` irradiance,
@@ -700,19 +1010,21 @@ def calculate_battery_performance(
         (when ``consumption_alignment='longitude'``) the legacy profile
         roll.
     surface_orientation, surface_tilt : float, optional
-        Array geometry in radians (``pvgis`` path).
+        Array geometry in radians. Used by ``pvgis``, ``simplified``, and
+        ``coupled-iv`` (fixed-tilt POA transposition for Coupled-IV).
     timestamps : DatetimeIndex or None, optional
         Hourly time axis. Defaults to a single UTC timestamp.
     timezone : ZoneInfo or None, optional
         Time zone for ``pvgis`` solar position.
     global_horizontal_irradiance, direct_horizontal_irradiance : ndarray or None, optional
-        Horizontal irradiance components (W/m²). For ``simplified``, supply
-        both components together; omitting both gives zero production.
-        ``coupled-iv`` needs global irradiance only. Optional for ``pvgis``.
+        Horizontal irradiance components (W/m²). For ``simplified`` and
+        ``coupled-iv``, supply both together; omitting both gives zero
+        production. Optional for ``pvgis``.
     apply_reflectivity_factor : bool or None, optional
         Apply angular reflection losses. ``None`` disables them for
-        ``simplified`` (legacy SHScalc) and uses the broadband default for
-        ``pvgis``. Explicit booleans override the model default.
+        ``simplified`` and ``coupled-iv`` (legacy SHScalc) and uses the
+        broadband default for ``pvgis``. Explicit booleans override the
+        model default.
     spectral_factor_series : SpectralFactorSeries, optional
         Spectral correction for ``pvgis``.
     temperature_series : TemperatureSeries, optional
@@ -724,7 +1036,11 @@ def calculate_battery_performance(
     peak_power : float, optional
         Array peak power in kWp.
     system_efficiency, efficiency : float or None, optional
-        ``pvgis`` system / module efficiency factors.
+        System / module efficiency. Default
+        ``SYSTEM_EFFICIENCY_BATTERY_DEFAULT`` (0.76) — lower than
+        PV-only (0.86) to proxy battery/charge-path losses that PVGIS
+        does not model. Scales ``simplified`` production and the
+        ``pvgis`` power series.
     power_model : PhotovoltaicModulePerformanceModel, optional
         Module performance model for ``pvgis``.
     radiation_cutoff_threshold : float, optional
@@ -782,10 +1098,14 @@ def calculate_battery_performance(
     :func:`~pvgis.api.datetime.datetimeindex.generate_timestamps`).
     """
     if apply_reflectivity_factor is None:
-        apply_reflectivity_factor = (
-            photovoltaic_model != PhotovoltaicModel.simplified
-            and ANGULAR_LOSS_FACTOR_FLAG_DEFAULT
-        )
+        # Legacy SHScalc: no angular reflection for simplified / coupled-iv.
+        if (
+            battery_model == BatteryModel.coupled_iv
+            or photovoltaic_model == PhotovoltaicModel.simplified
+        ):
+            apply_reflectivity_factor = False
+        else:
+            apply_reflectivity_factor = ANGULAR_LOSS_FACTOR_FLAG_DEFAULT
     if timestamps is None:
         timestamps = DatetimeIndex([Timestamp.now(tz="UTC")])
     consumption_options = dict(
@@ -803,76 +1123,58 @@ def calculate_battery_performance(
         )
 
     if battery_model == BatteryModel.coupled_iv:
-        if power_matrix is None:
-            power_matrix = CSI_POWER_MATRIX
-        irradiance = _resolve_irradiance(global_horizontal_irradiance, timestamps)
-        irradiance, _ = _validate_battery_inputs(
-            consumption_fraction=consumption_fraction,
+        return _calculate_coupled_iv_battery_performance(
+            longitude=longitude,
+            latitude=latitude,
+            elevation=elevation,
+            surface_orientation=[float(surface_orientation)],
+            surface_tilt=[float(surface_tilt)],
+            peak_power=[float(peak_power)],
+            timestamps=timestamps,
+            timezone=timezone,
+            global_horizontal_irradiance=global_horizontal_irradiance,
+            direct_horizontal_irradiance=direct_horizontal_irradiance,
+            temperature_series=temperature_series,
+            linke_turbidity_factor_series=linke_turbidity_factor_series,
+            apply_atmospheric_refraction=apply_atmospheric_refraction,
+            refracted_solar_zenith=refracted_solar_zenith,
+            albedo=albedo,
+            apply_reflectivity_factor=apply_reflectivity_factor,
+            solar_position_model=solar_position_model,
+            sun_horizon_position=sun_horizon_position,
+            solar_incidence_model=solar_incidence_model,
+            zero_negative_solar_incidence_angle=zero_negative_solar_incidence_angle,
+            horizon_profile=horizon_profile,
+            shading_model=shading_model,
+            shading_states=shading_states,
+            solar_time_model=solar_time_model,
+            solar_constant=solar_constant,
+            perigee_offset=perigee_offset,
+            eccentricity_correction_factor=eccentricity_correction_factor,
+            angle_output_units=angle_output_units,
+            photovoltaic_module_type=photovoltaic_module_type,
             battery_capacity_wh=battery_capacity_wh,
             cutoff_percent=cutoff_percent,
-            hourly_series=irradiance,
-        )
-        timestamps = _hourly_timestamps_covering(timestamps, irradiance.size)
-        temperature = np.asarray(temperature_series.value, dtype=float).reshape(-1)
-        if temperature.size == 0:
-            temperature = np.full(irradiance.size, float(TEMPERATURE_DEFAULT))
-        elif temperature.size == 1:
-            temperature = np.full(irradiance.size, float(temperature[0]))
-        elif temperature.size != irradiance.size:
-            raise ValueError(
-                "Temperature series length "
-                f"({temperature.size}) must match irradiance "
-                f"({irradiance.size}) before day truncation."
-            )
-        # Same complete-day truncation for irradiance and temperature.
-        pre_timestamps = timestamps
-        irradiance, timestamps, _day_index = truncate_to_complete_days(
-            irradiance, pre_timestamps
-        )
-        temperature, _, _ = truncate_to_complete_days(temperature, pre_timestamps)
-        if irradiance.size < 1:
-            raise ValueError(
-                "The irradiance series must cover at least one complete calendar day."
-            )
-        timestep_hours = infer_timestep_hours(timestamps)
-        result = simulate_battery_coupled_iv(
-            hourly_irradiance=irradiance,
-            hourly_temperature=temperature,
-            daily_consumption=_consumption_wh_per_step(
-                timestamps=timestamps, **consumption_options
-            ),
-            peak_power=peak_power,
-            battery_capacity=battery_capacity_wh,
-            cutoff_percent=cutoff_percent,
-            consumption_fraction=_UNIFORM_FRACTION,
-            charge_matrix=charge_matrix,
+            consumption_fraction=consumption_fraction,
             power_matrix=power_matrix,
-            timestamps=timestamps,
-            timestep_hours=timestep_hours,
+            charge_matrix=charge_matrix,
+            consumption_options=consumption_options,
+            dtype=dtype,
+            array_backend=array_backend,
+            validate_output=validate_output,
+            verbose=verbose,
+            log=log,
+            fingerprint=fingerprint,
         )
-        # No broadband PV cascade: attach module context only (no analysis table).
-        module_type = (
-            photovoltaic_module_type.value
-            if hasattr(photovoltaic_module_type, "value")
-            else str(photovoltaic_module_type)
-        )
-        photovoltaic_components = {
-            TITLE_KEY_NAME: PHOTOVOLTAIC_POWER_NAME,
-            PEAK_POWER_COLUMN_NAME: float(peak_power),
-            PEAK_POWER_UNIT_COLUMN_NAME: PEAK_POWER_UNIT,
-            PHOTOVOLTAIC_MODULE_TYPE_NAME: module_type,
-            TECHNOLOGY_COLUMN_NAME: "cSi:Coupled I-V",
-            GLOBAL_HORIZONTAL_IRRADIANCE_COLUMN_NAME: np.asarray(
-                irradiance, dtype=float
-            ).reshape(-1),
-            SURFACE_ORIENTATION_COLUMN_NAME: float(surface_orientation),
-            SURFACE_TILT_COLUMN_NAME: float(surface_tilt),
-        }
-        return _attach_photovoltaic_components(result, photovoltaic_components)
 
     photovoltaic_components: dict = {}
     if photovoltaic_model == PhotovoltaicModel.simplified:
-        # Legacy SHS: inclined POA × PR × peak (tilt/aspect matter).
+        # Legacy SHS: inclined POA × SE × peak (tilt/aspect matter).
+        simplified_system_efficiency = (
+            SYSTEM_EFFICIENCY_BATTERY_DEFAULT
+            if system_efficiency is None
+            else float(system_efficiency)
+        )
         hourly_power_wh, day_mask, timestamps, photovoltaic_components = (
             _simplified_power_from_inclined_surfaces(
                 longitude=longitude,
@@ -881,7 +1183,7 @@ def calculate_battery_performance(
                 surface_orientation=[float(surface_orientation)],
                 surface_tilt=[float(surface_tilt)],
                 peak_power=[float(peak_power)],
-                performance_ratio=performance_ratio,
+                system_efficiency=simplified_system_efficiency,
                 timestamps=timestamps,
                 timezone=timezone,
                 global_horizontal_irradiance=global_horizontal_irradiance,
@@ -1041,11 +1343,12 @@ def _balance_battery_from_hourly_power(
     photovoltaic_components = _align_component_series(
         photovoltaic_components, hourly_power_wh.size
     )
-    # Keep the shared `power` column (pvgis / simplified) aligned with the
-    # Wh-per-step series that enters the battery — same key as pvgis.
-    if photovoltaic_components:
-        photovoltaic_components[PHOTOVOLTAIC_POWER_COLUMN_NAME] = hourly_power_wh
-        photovoltaic_components.setdefault(TITLE_KEY_NAME, PHOTOVOLTAIC_POWER_NAME)
+    # Always expose the shared `power` column (same key as simplified / pvgis),
+    # aligned with the Wh-per-step series that enters the battery.
+    if not photovoltaic_components:
+        photovoltaic_components = {}
+    photovoltaic_components[PHOTOVOLTAIC_POWER_COLUMN_NAME] = hourly_power_wh
+    photovoltaic_components.setdefault(TITLE_KEY_NAME, PHOTOVOLTAIC_POWER_NAME)
     consumption_wh = _consumption_wh_per_step(
         timestamps=timestamps, **consumption_options
     )
@@ -1093,12 +1396,11 @@ def _validate_multi_surface_lists(
 
 
 @log_function_call
-def calculate_battery_performance_from_multiple_surfaces(
+def calculate_multiple_surfaces_battery_performance(
     photovoltaic_model: PhotovoltaicModel = PhotovoltaicModel.pvgis,
     battery_model: BatteryModel = BatteryModel.simple,
     battery_type: BatteryType = BatteryType.li_ion_12v,
     consumption_alignment: ConsumptionAlignment = (ConsumptionAlignment.timezone),
-    performance_ratio: float = PERFORMANCE_RATIO,
     longitude: float = 0.0,
     latitude: float = 0.0,
     elevation: float = 0.0,
@@ -1142,7 +1444,7 @@ def calculate_battery_performance_from_multiple_surfaces(
         PhotovoltaicModuleModel.CSI_FREE_STANDING_2025
     ),
     peak_power: list[float] | None = None,
-    system_efficiency: float | None = SYSTEM_EFFICIENCY_DEFAULT,
+    system_efficiency: float | None = SYSTEM_EFFICIENCY_BATTERY_DEFAULT,
     power_model: PhotovoltaicModulePerformanceModel = (
         PhotovoltaicModulePerformanceModel.king
     ),
@@ -1164,7 +1466,7 @@ def calculate_battery_performance_from_multiple_surfaces(
     fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
     profile: bool = cPROFILE_FLAG_DEFAULT,
 ) -> BatteryPower:
-    """Estimate off-grid battery balance for multiple solar surfaces.
+    """Estimate battery balance for multiple solar surfaces.
 
     Surface orientation, tilt, and peak power are parallel lists of equal
     length. Photovoltaic power is summed across surfaces, then the same
@@ -1173,10 +1475,11 @@ def calculate_battery_performance_from_multiple_surfaces(
 
     For ``simplified``, each surface converts horizontal irradiance to
     inclined POA with its tilt/orientation, then
-    ``POA × performance_ratio × peak``; surface powers are summed (legacy
-    SHS). For ``coupled-iv``, only ``sum(peak_power)`` enters the scalar
-    electrical path. For ``pvgis``, each surface is evaluated via
-    :func:`~pvgis.api.power.broadband_multiple_surfaces.calculate_photovoltaic_power_output_series_from_multiple_surfaces`.
+    ``POA × system_efficiency × peak``; surface powers are summed (legacy
+    SHS). For ``coupled-iv``, each surface is transposed to POA, then a
+    peak-weighted equivalent POA feeds one electrical solve with
+    ``sum(peak_power)``. For ``pvgis``, each surface is evaluated via
+    :func:`~pvgis.api.power.photovoltaic_multiple_surfaces.calculate_photovoltaic_power_output_series_from_multiple_surfaces`.
 
     Parameters
     ----------
@@ -1200,10 +1503,13 @@ def calculate_battery_performance_from_multiple_surfaces(
         If the surface lists have unequal or empty lengths.
     """
     if apply_reflectivity_factor is None:
-        apply_reflectivity_factor = (
-            photovoltaic_model != PhotovoltaicModel.simplified
-            and ANGULAR_LOSS_FACTOR_FLAG_DEFAULT
-        )
+        if (
+            battery_model == BatteryModel.coupled_iv
+            or photovoltaic_model == PhotovoltaicModel.simplified
+        ):
+            apply_reflectivity_factor = False
+        else:
+            apply_reflectivity_factor = ANGULAR_LOSS_FACTOR_FLAG_DEFAULT
     if surface_orientation is None:
         surface_orientation = [SURFACE_ORIENTATION_DEFAULT_IN_RADIANS]
     if surface_tilt is None:
@@ -1213,26 +1519,26 @@ def calculate_battery_performance_from_multiple_surfaces(
     _validate_multi_surface_lists(surface_orientation, surface_tilt, peak_power)
     total_peak_power = float(sum(peak_power))
 
-    # coupled-iv: one electrical solve for the total array size.
+    # coupled-iv: peak-weighted POA across surfaces, one electrical solve.
     if battery_model == BatteryModel.coupled_iv:
-        return calculate_battery_performance(
-            photovoltaic_model=photovoltaic_model,
-            battery_model=battery_model,
-            battery_type=battery_type,
-            consumption_alignment=consumption_alignment,
-            performance_ratio=performance_ratio,
+        if timestamps is None:
+            timestamps = DatetimeIndex([Timestamp.now(tz="UTC")])
+        if charge_matrix is None:
+            charge_matrix = _scaled_charge_matrix(
+                battery_capacity_wh, cutoff_percent, battery_type
+            )
+        return _calculate_coupled_iv_battery_performance(
             longitude=longitude,
             latitude=latitude,
             elevation=elevation,
-            surface_orientation=float(surface_orientation[0]),
-            surface_tilt=float(surface_tilt[0]),
+            surface_orientation=[float(v) for v in surface_orientation],
+            surface_tilt=[float(v) for v in surface_tilt],
+            peak_power=[float(v) for v in peak_power],
             timestamps=timestamps,
             timezone=timezone,
             global_horizontal_irradiance=global_horizontal_irradiance,
             direct_horizontal_irradiance=direct_horizontal_irradiance,
-            spectral_factor_series=spectral_factor_series,
             temperature_series=temperature_series,
-            wind_speed_series=wind_speed_series,
             linke_turbidity_factor_series=linke_turbidity_factor_series,
             apply_atmospheric_refraction=apply_atmospheric_refraction,
             refracted_solar_zenith=refracted_solar_zenith,
@@ -1251,29 +1557,25 @@ def calculate_battery_performance_from_multiple_surfaces(
             eccentricity_correction_factor=eccentricity_correction_factor,
             angle_output_units=angle_output_units,
             photovoltaic_module_type=photovoltaic_module_type,
-            bifacialy_factor=bifacialy_factor,
-            module_height=module_height,
-            module_length=module_length,
-            photovoltaic_module=photovoltaic_module,
-            peak_power=total_peak_power,
-            system_efficiency=system_efficiency,
-            power_model=power_model,
-            radiation_cutoff_threshold=radiation_cutoff_threshold,
-            temperature_model=temperature_model,
-            efficiency=efficiency,
             battery_capacity_wh=battery_capacity_wh,
             cutoff_percent=cutoff_percent,
-            consumption=consumption,
             consumption_fraction=consumption_fraction,
             power_matrix=power_matrix,
             charge_matrix=charge_matrix,
+            consumption_options=dict(
+                consumption=consumption,
+                consumption_fraction=consumption_fraction,
+                consumption_alignment=consumption_alignment,
+                timezone=timezone,
+                longitude=longitude,
+                latitude=latitude,
+            ),
             dtype=dtype,
             array_backend=array_backend,
             validate_output=validate_output,
             verbose=verbose,
             log=log,
             fingerprint=fingerprint,
-            profile=profile,
         )
 
     if timestamps is None:
@@ -1293,6 +1595,11 @@ def calculate_battery_performance_from_multiple_surfaces(
             longitude=longitude,
             latitude=latitude,
         )
+        simplified_system_efficiency = (
+            SYSTEM_EFFICIENCY_BATTERY_DEFAULT
+            if system_efficiency is None
+            else float(system_efficiency)
+        )
         hourly_power, day_mask, timestamps, photovoltaic_components = (
             _simplified_power_from_inclined_surfaces(
                 longitude=longitude,
@@ -1301,7 +1608,7 @@ def calculate_battery_performance_from_multiple_surfaces(
                 surface_orientation=[float(v) for v in surface_orientation],
                 surface_tilt=[float(v) for v in surface_tilt],
                 peak_power=[float(v) for v in peak_power],
-                performance_ratio=performance_ratio,
+                system_efficiency=simplified_system_efficiency,
                 timestamps=timestamps,
                 timezone=timezone,
                 global_horizontal_irradiance=global_horizontal_irradiance,
@@ -1415,3 +1722,9 @@ def calculate_battery_performance_from_multiple_surfaces(
             latitude=latitude,
         ),
     )
+
+
+# Back-compat alias (former battery-first name)
+calculate_battery_performance_from_multiple_surfaces = (
+    calculate_multiple_surfaces_battery_performance
+)

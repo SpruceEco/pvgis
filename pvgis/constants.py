@@ -834,6 +834,8 @@ LOSS_FACTOR_COLUMN_NAME_WITH_SYMBOL = (
 SYSTEM_NAME = "System"
 
 SYSTEM_EFFICIENCY_DEFAULT = 0.86  # systemEfficiency_global = 1.0  # from PVGIS v5.2
+# PV-battery: lower default — PVGIS does not model battery/charge-path losses.
+SYSTEM_EFFICIENCY_BATTERY_DEFAULT = 0.76
 SYSTEM_EFFICIENCY_MINIMUM = 0
 SYSTEM_EFFICIENCY_MAXIMUM = 1
 SYSTEM_EFFICIENCY = f"{SYSTEM_NAME} {EFFICIENCY_NAME}"
@@ -1379,6 +1381,7 @@ REAR_SIDE_SURFACE_TILT_COLUMN_NAME_WITH_SYMBOL = (
 SURFACE_TILT_DESCRIPTION = (
     f"{SYMBOL_TILT} {column_display_name(SURFACE_TILT_COLUMN_NAME)} {ANGLE_NAME}"
 )
+# Radians; used by pose uniplots for night masking (not tilt ≤ 0).
 
 
 NOT_AVAILABLE_COLUMN_NAME = "na"
@@ -1441,6 +1444,8 @@ VOLTAGE_AT_STANDARD_TEST_CONDITIONS_TEMPERATURE_COEFFICIENT = -0.159  # BETA_VM
 ENERGY_PER_PEAK_POWER_UNIT = "Wh/kWp"
 ENERGY_UNIT = "Wh"
 ENERGY_UNIT_K = "kWh"
+ENERGY_UNIT_PER_DAY = "Wh/day"
+ENERGY_UNIT_K_PER_DAY = "kWh/day"
 PHOTOVOLTAIC_ENERGY_UNIT = ENERGY_UNIT
 
 PHOTOVOLTAIC_ENERGY_COLUMN_NAME = "energy"
@@ -1509,7 +1514,7 @@ PHOTOVOLTAIC_POWER_COLUMN_NAME_WITH_SYMBOL = (
     f"{SYMBOL_POWER} {column_display_name(PHOTOVOLTAIC_POWER_COLUMN_NAME)}"
 )
 
-# Off-grid battery series / component keys
+# Battery series / component keys
 STATE_OF_CHARGE_COLUMN_NAME = "state_of_charge_wh"
 STATE_OF_CHARGE_COLUMN_NAME_WITH_SYMBOL = (
     f"{SYMBOL_BATTERY} {column_display_name(STATE_OF_CHARGE_COLUMN_NAME)}"
@@ -1522,19 +1527,19 @@ CONSUMPTION_COLUMN_NAME = "consumption_wh"
 CONSUMPTION_COLUMN_NAME_WITH_SYMBOL = (
     f"{SYMBOL_CONSUMPTION} {column_display_name(CONSUMPTION_COLUMN_NAME)}"
 )
-ENERGY_USED_COLUMN_NAME = "energy_used_wh"
+ENERGY_USED_COLUMN_NAME = "energy_used"
 ENERGY_USED_COLUMN_NAME_WITH_SYMBOL = (
     f"{SYMBOL_ENERGY} {column_display_name(ENERGY_USED_COLUMN_NAME)}"
 )
-ENERGY_LOST_COLUMN_NAME = "energy_lost_wh"
-ENERGY_LOST_COLUMN_NAME_WITH_SYMBOL = (
-    f"{SYMBOL_LOSS} {column_display_name(ENERGY_LOST_COLUMN_NAME)}"
+ENERGY_SURPLUS_COLUMN_NAME = "energy_surplus"
+ENERGY_SURPLUS_COLUMN_NAME_WITH_SYMBOL = (
+    f"{SYMBOL_LOSS} {column_display_name(ENERGY_SURPLUS_COLUMN_NAME)}"
 )
-ENERGY_MISSING_COLUMN_NAME = "energy_missing_wh"
-ENERGY_MISSING_COLUMN_NAME_WITH_SYMBOL = (
-    f"{SYMBOL_LOSS} {column_display_name(ENERGY_MISSING_COLUMN_NAME)}"
+ENERGY_DEFICIT_COLUMN_NAME = "energy_deficit"
+ENERGY_DEFICIT_COLUMN_NAME_WITH_SYMBOL = (
+    f"{SYMBOL_LOSS} {column_display_name(ENERGY_DEFICIT_COLUMN_NAME)}"
 )
-ENERGY_CAPACITY_COLUMN_NAME = "energy_capacity_wh"
+ENERGY_CAPACITY_COLUMN_NAME = "energy_capacity"
 ENERGY_CAPACITY_COLUMN_NAME_WITH_SYMBOL = (
     f"{SYMBOL_BATTERY} {column_display_name(ENERGY_CAPACITY_COLUMN_NAME)}"
 )
@@ -2118,7 +2123,7 @@ TOTAL_LOSS_COLUMN_NAME_WITH_SYMBOL = column_display_name(TOTAL_LOSS_COLUMN_NAME)
 
 ANALYSIS_FLAG_DEFAULT = False
 ANALYSIS_FLAG_TRUE = True
-ANALYSIS_DESCRIPTION = f"{SYMBOL_CALCULATOR} Analysis of performance. Will force detailed calculations internally (`verbose>=9` and `quiet=True`) and report along with basic Information for location, surface position, photovoltaic cell technology, peak power and mount type, the requested level of details, i.e. `Minimal` reports : {column_display_name(PHOTOVOLTAIC_ENERGY_COLUMN_NAME)}, `Simple` reports in addition {column_display_name(TOTAL_GLOBAL_IN_PLANE_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME)} and {column_display_name(TOTAL_EFFECT_COLUMN_NAME)}, `Advanced` reports in addition in-between figures for the gain/loss due to various effects and `Extended` will report in addition almost all intermediate quantities."
+ANALYSIS_DESCRIPTION = f"{SYMBOL_CALCULATOR} Analysis of energy. Will force detailed calculations internally (`verbose>=9` and `quiet=True`) and report along with basic Information for location, surface position, photovoltaic cell technology, peak power and mount type, the requested level of details, i.e. `Minimal` reports : {column_display_name(PHOTOVOLTAIC_ENERGY_COLUMN_NAME)}, `Simple` reports in addition {column_display_name(TOTAL_GLOBAL_IN_PLANE_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME)} and {column_display_name(TOTAL_EFFECT_COLUMN_NAME)}, `Advanced` reports in addition in-between figures for the gain/loss due to various effects and `Extended` will report in addition almost all intermediate quantities."
 
 
 # for Output options, features, etc.
@@ -2133,7 +2138,8 @@ FINGERPRINT_DESCRIPTION = f"{SYMBOL_FINGERPRINT} {FINGERPRINT_NAME} the {PHOTOVO
 
 # Off-grid (legacy PVGIS SHS / rstandalone.cpp)
 
-PERFORMANCE_RATIO = 0.68
+# Legacy alias for SYSTEM_EFFICIENCY_BATTERY_DEFAULT (Simplified SHS used 0.68; current default 0.76).
+PERFORMANCE_RATIO = SYSTEM_EFFICIENCY_BATTERY_DEFAULT
 DUST_TRANSMITTANCE = 1.00
 TEMPERATURE_INTERVAL = 1
 MODULE_TEMPERATURE_COEFFICIENT = 0.035
@@ -2191,8 +2197,8 @@ COLUMN_NAME_TO_COLUMN_NAME_WITH_SYMBOL_MAP = {
     DAILY_LOST_ENERGY_COLUMN_NAME: DAILY_LOST_ENERGY_COLUMN_NAME_WITH_SYMBOL,
     DAY_OF_YEAR_COLUMN_NAME: DAY_OF_YEAR_COLUMN_NAME_WITH_SYMBOL,
     ENERGY_CAPACITY_COLUMN_NAME: ENERGY_CAPACITY_COLUMN_NAME_WITH_SYMBOL,
-    ENERGY_LOST_COLUMN_NAME: ENERGY_LOST_COLUMN_NAME_WITH_SYMBOL,
-    ENERGY_MISSING_COLUMN_NAME: ENERGY_MISSING_COLUMN_NAME_WITH_SYMBOL,
+    ENERGY_SURPLUS_COLUMN_NAME: ENERGY_SURPLUS_COLUMN_NAME_WITH_SYMBOL,
+    ENERGY_DEFICIT_COLUMN_NAME: ENERGY_DEFICIT_COLUMN_NAME_WITH_SYMBOL,
     ENERGY_USED_COLUMN_NAME: ENERGY_USED_COLUMN_NAME_WITH_SYMBOL,
     DECLINATION_COLUMN_NAME: DECLINATION_COLUMN_NAME_WITH_SYMBOL,
     DIFFUSE_CLEAR_SKY_IRRADIANCE_COLUMN_NAME: DIFFUSE_CLEAR_SKY_IRRADIANCE_COLUMN_NAME_WITH_SYMBOL,
@@ -2438,8 +2444,8 @@ COLUMN_NAME_TO_SYMBOL_MAP = {
     BELOW_HORIZON_COLUMN_NAME: "",
     DAILY_ENERGY_COLUMN_NAME: "",
     DAILY_LOST_ENERGY_COLUMN_NAME: "",
-    ENERGY_LOST_COLUMN_NAME: f"{SYMBOL_LOSS}",
-    ENERGY_MISSING_COLUMN_NAME: f"{SYMBOL_LOSS}",
+    ENERGY_SURPLUS_COLUMN_NAME: f"{SYMBOL_LOSS}",
+    ENERGY_DEFICIT_COLUMN_NAME: f"{SYMBOL_LOSS}",
     ENERGY_USED_COLUMN_NAME: f"{SYMBOL_ENERGY}",
     CONSUMPTION_COLUMN_NAME: f"{SYMBOL_CONSUMPTION}",
     PRODUCED_ENERGY_COLUMN_NAME: f"{SYMBOL_ENERGY}",

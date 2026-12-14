@@ -1,4 +1,4 @@
-"""API tests for off-grid dual power models."""
+"""API tests for battery dual power models."""
 
 from unittest.mock import MagicMock, patch
 
@@ -17,12 +17,13 @@ from pvgis.api.power.battery import (
     ConsumptionAlignment,
     PhotovoltaicModel,
     calculate_battery_performance,
-    calculate_battery_performance_from_multiple_surfaces,
+    calculate_multiple_surfaces_battery_performance,
 )
+from pvgis.constants import SYSTEM_EFFICIENCY_BATTERY_DEFAULT
 
 
-def test_simplified_model_matches_poa_times_performance_ratio():
-    """Legacy SHS: power = inclined POA × PR × peak (not raw GHI)."""
+def test_simplified_model_matches_poa_times_system_efficiency():
+    """Legacy SHS: power = inclined POA × SE × peak (not raw GHI)."""
     fake_inclined = MagicMock()
     fake_inclined.value = np.full(24, 1000.0)
 
@@ -48,14 +49,14 @@ def test_simplified_model_matches_poa_times_performance_ratio():
     assert power.value.shape == (24,)
 
     performance = battery_performance_from_power(power)
-    produced = 1000.0 * 0.68
+    produced = 1000.0 * SYSTEM_EFFICIENCY_BATTERY_DEFAULT
     surplus = produced - 1000.0 / 24.0
     assert performance.days == 1
     assert performance.days_full == 1
-    assert performance.energy_lost_wh == pytest.approx(24 * surplus)
+    assert performance.energy_surplus_wh == pytest.approx(24 * surplus)
 
 
-def test_simplified_model_accepts_custom_performance_ratio():
+def test_simplified_model_accepts_custom_system_efficiency():
     fake_inclined = MagicMock()
     fake_inclined.value = np.full(24, 1000.0)
 
@@ -66,7 +67,7 @@ def test_simplified_model_accepts_custom_performance_ratio():
         power = calculate_battery_performance(
             photovoltaic_model=PhotovoltaicModel.simplified,
             battery_model=BatteryModel.simple,
-            performance_ratio=0.5,
+            system_efficiency=0.5,
             global_horizontal_irradiance=np.full(24, 1000.0),
             direct_horizontal_irradiance=np.zeros(24),
             peak_power=1.0,
@@ -77,7 +78,7 @@ def test_simplified_model_accepts_custom_performance_ratio():
         )
     performance = battery_performance_from_power(power)
     surplus = 1000.0 * 0.5 - 1000.0 / 24.0
-    assert performance.energy_lost_wh == pytest.approx(24 * surplus)
+    assert performance.energy_surplus_wh == pytest.approx(24 * surplus)
 
 
 def test_pvgis_model_uses_photovoltaic_power_series():
@@ -109,7 +110,7 @@ def test_pvgis_model_uses_photovoltaic_power_series():
     assert performance.days == 1
     # 500 Wh/h vs ~41.7 Wh load → surplus every hour from a full battery.
     assert performance.days_full == 1
-    assert performance.energy_lost_wh == pytest.approx(24 * (500.0 - 1000.0 / 24.0))
+    assert performance.energy_surplus_wh == pytest.approx(24 * (500.0 - 1000.0 / 24.0))
 
 
 def test_maximum_power_point_battery_model_via_api():
@@ -139,19 +140,37 @@ def test_maximum_power_point_battery_model_via_api():
 
 
 def test_coupled_iv_uses_builtin_power_matrix():
-    power = calculate_battery_performance(
-        battery_model=BatteryModel.coupled_iv,
-        global_horizontal_irradiance=np.full(24, 800.0),
-        direct_horizontal_irradiance=np.zeros(24),
-        peak_power=1.0,
-        battery_capacity_wh=1000.0,
-        consumption=500.0,
-        consumption_fraction=np.full(24, 1.0 / 24.0),
-    )
+    from pvgis.constants import GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME
+
+    fake_inclined = MagicMock()
+    fake_inclined.value = np.full(24, 900.0)
+    fake_inclined.components = {}
+    with patch(
+        "pvgis.api.power.battery.calculate_global_inclined_irradiance_series",
+        return_value=fake_inclined,
+    ) as mocked:
+        power = calculate_battery_performance(
+            battery_model=BatteryModel.coupled_iv,
+            global_horizontal_irradiance=np.full(24, 800.0),
+            direct_horizontal_irradiance=np.zeros(24),
+            surface_orientation=1.2,
+            surface_tilt=0.4,
+            peak_power=1.0,
+            battery_capacity_wh=1000.0,
+            consumption=500.0,
+            consumption_fraction=np.full(24, 1.0 / 24.0),
+        )
+    mocked.assert_called_once()
+    assert mocked.call_args.kwargs["surface_orientation"] == 1.2
+    assert mocked.call_args.kwargs["surface_tilt"] == 0.4
+    assert mocked.call_args.kwargs["apply_reflectivity_factor"] is False
     performance = battery_performance_from_power(power)
 
     assert isinstance(power, BatteryPower)
     assert power.value.shape == (24,)
+    assert np.allclose(
+        power.components[GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME], np.full(24, 900.0)
+    )
     assert performance.days == 1
     assert performance.charge_histogram.sum() == 24
 
@@ -198,7 +217,7 @@ def test_legacy_longitude_consumption_alignment():
 
 def test_multi_surface_list_length_mismatch_raises():
     with pytest.raises(ValueError, match="same length"):
-        calculate_battery_performance_from_multiple_surfaces(
+        calculate_multiple_surfaces_battery_performance(
             photovoltaic_model=PhotovoltaicModel.simplified,
             battery_model=BatteryModel.simple,
             global_horizontal_irradiance=np.full(24, 1000.0),
@@ -233,7 +252,7 @@ def test_simplified_multi_equals_scalar_when_geometry_matches():
         return_value=fake_inclined,
     ):
         scalar = calculate_battery_performance(peak_power=2.0, **kwargs)
-        multi = calculate_battery_performance_from_multiple_surfaces(
+        multi = calculate_multiple_surfaces_battery_performance(
             peak_power=[1.0, 1.0],
             surface_orientation=[0.0, 0.0],
             surface_tilt=[0.5, 0.5],
@@ -281,7 +300,7 @@ def test_pvgis_multi_uses_multi_surface_photovoltaic_api():
         "pvgis.api.power.battery.calculate_photovoltaic_power_output_series_from_multiple_surfaces",
         return_value=fake_power,
     ) as mocked:
-        power = calculate_battery_performance_from_multiple_surfaces(
+        power = calculate_multiple_surfaces_battery_performance(
             photovoltaic_model=PhotovoltaicModel.pvgis,
             battery_model=BatteryModel.simple,
             longitude=0.0,
@@ -312,7 +331,7 @@ def test_simplified_rejects_unpaired_irradiance(multiple, missing):
     }
     del inputs[missing]
     calculate = (
-        calculate_battery_performance_from_multiple_surfaces
+        calculate_multiple_surfaces_battery_performance
         if multiple
         else calculate_battery_performance
     )
@@ -401,7 +420,7 @@ def test_multi_surface_power_and_diagnostics_are_weighted_by_peak(peaks, expecte
         "pvgis.api.power.battery.calculate_global_inclined_irradiance_series",
         side_effect=surfaces,
     ):
-        power = calculate_battery_performance_from_multiple_surfaces(
+        power = calculate_multiple_surfaces_battery_performance(
             photovoltaic_model=PhotovoltaicModel.simplified,
             global_horizontal_irradiance=np.full(24, 800.0),
             direct_horizontal_irradiance=np.full(24, 600.0),
@@ -410,7 +429,7 @@ def test_multi_surface_power_and_diagnostics_are_weighted_by_peak(peaks, expecte
             peak_power=peaks,
             verbose=1,
         )
-    np.testing.assert_allclose(power.produced_wh, expected * 0.68)
+    np.testing.assert_allclose(power.produced_wh, expected * SYSTEM_EFFICIENCY_BATTERY_DEFAULT)
     np.testing.assert_allclose(power.components["power_without_loss"], expected)
     np.testing.assert_allclose(
         power.components[GLOBAL_INCLINED_IRRADIANCE_COLUMN_NAME] * sum(peaks), expected
@@ -428,3 +447,6 @@ def test_longitude_alignment_uses_degrees_from_api_radians(longitude, offset):
         times, ConsumptionAlignment.longitude, None, np.radians(longitude), 0.0
     )
     np.testing.assert_array_equal(local.hour, (times.hour + offset) % 24)
+
+
+

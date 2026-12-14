@@ -33,16 +33,16 @@ BatteryPerformance:
     initial: 0.0
     unit: Wh
     description: Produced energy kept after waste, Wh.
-  energy_lost_wh:
+  energy_surplus_wh:
     type: float
     initial: 0.0
     unit: Wh
-    description: Surplus dumped when the battery is full, Wh.
-  energy_missing_wh:
+    description: PV energy that could not be stored because the battery was full, Wh.
+  energy_deficit_wh:
     type: float
     initial: 0.0
     unit: Wh
-    description: Unmet load when the battery is empty, Wh.
+    description: Demand that could not be met because the battery was empty, Wh.
   month_days:
     type: ndarray
     description: Counted days per calendar month (length 12).
@@ -65,10 +65,10 @@ BatteryPerformance:
     unit: Wh
     description: Kept energy per calendar month, Wh (length 12).
     initial:
-  month_energy_lost_wh:
+  month_energy_surplus_wh:
     type: ndarray
     unit: Wh
-    description: Lost energy per calendar month, Wh (length 12).
+    description: Surplus energy per calendar month, Wh (length 12).
     initial:
   charge_histogram:
     type: ndarray
