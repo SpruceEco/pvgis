@@ -43,7 +43,7 @@ def solar_position_parameter_callback(
     parameter!
 
     """
-    if ctx.params.get("uniplot") and ctx.command.name == "overview":
+    if ctx.params.get("uniplot") and ctx.command.name == "series":
         from pvgis.log import logger
 
         logger.warning(
@@ -402,16 +402,16 @@ typer_option_random_surface_tilt = typer.Option(
     # default_factory = SURFACE_TILT_DEFAULT,
 )
 typer_option_optimise_surface_tilt = typer.Option(
-    "--optimise-surface-tilt",
-    "--optimise-panel-tilt",
+    "--optimise-surface-tilt/--no-optimise-surface-tilt",
+    "--optimise-panel-tilt/--no-optimise-panel-tilt",
     help="Optimise inclination for a fixed PV system",  # in PVGIS : optimalinclination
-    # default_factory = OPTIMISE_SURFACE_TILT_FLAG_DEFAULT,
+    rich_help_panel=rich_help_panel_surface_geometry,
 )
 typer_option_optimise_surface_geometry = typer.Option(
-    "--optimise-surface-position",
-    "--optimise-panel-position",
+    "--optimise-surface-position/--no-optimise-surface-position",
+    "--optimise-panel-position/--no-optimise-panel-position",
     help="Optimise inclination and orientation for a fixed PV system",  # in PVGIS : optimalangles
-    # default_factory = OPTIMISE_SURFACE_GEOMETRY_FLAG_DEFAULT,
+    rich_help_panel=rich_help_panel_surface_geometry,
 )
 
 

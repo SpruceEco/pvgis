@@ -1,5 +1,5 @@
 """
-CLI module to calculate and overview the solar position parameters over a
+CLI module to calculate a series of solar position parameters over a
 location for a period in time.
 """
 
@@ -24,8 +24,8 @@ from pvgis.api.position.models import (
     SunHorizonPositionModel,
     select_models,
 )
-from pvgis.api.position.overview import (
-    calculate_solar_position_overview_series,
+from pvgis.api.position.series import (
+    calculate_solar_position_series,
 )
 from pvgis.api.series.models import MethodForInexactMatches
 from pvgis.api.utilities.conversions import (
@@ -134,7 +134,7 @@ from pvgis.log import log_function_call, logger
 
 
 @log_function_call
-def overview(
+def series(
     ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude],
     latitude: Annotated[float, typer_argument_latitude],
@@ -207,7 +207,7 @@ def overview(
     horizon_profile: Annotated[DataArray | None, typer_option_horizon_profile] = None,
     shading_model: Annotated[
         ShadingModel, typer_option_shading_model
-    ] = ShadingModel.pvgis,  # for 'overview' : should be one !
+    ] = ShadingModel.pvgis,  # for 'series' : should be one !
     perigee_offset: Annotated[float, typer_option_perigee_offset] = PERIGEE_OFFSET,
     eccentricity_correction_factor: Annotated[
         float, typer_option_eccentricity_correction_factor
@@ -255,7 +255,7 @@ def overview(
     )  # Using a callback fails!
     # Why does the callback function `_parse_model` not work?
 
-    solar_position_series = calculate_solar_position_overview_series(
+    solar_position_series = calculate_solar_position_series(
         longitude=longitude,
         latitude=latitude,
         timestamps=utc_timestamps,
@@ -302,7 +302,7 @@ def overview(
             timezone=utc_timestamps.tz,
             table=solar_position_series,
             position_parameters=solar_position_parameters,
-            title="Solar Position Overview",
+            title="Solar Position Series",
             index=index,
             version=version,
             fingerprint=fingerprint,

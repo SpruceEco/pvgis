@@ -42,7 +42,7 @@ def plot_horizon_profile_uniplot(
     --------
     To use this function via the command line:
 
-    >>> pvgis position overview 7.9672 45.9684 --start-time "2010-06-15 05:00:00" --end-time "2010-06-15 20:00:00"  --horizon-profile horizon_12_076.zarr --horizon-plot
+    >>> pvgis position series 7.9672 45.9684 --start-time "2010-06-15 05:00:00" --end-time "2010-06-15 20:00:00"  --horizon-profile horizon_12_076.zarr --horizon-plot
 
     This command will generate a polar plot.
 

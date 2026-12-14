@@ -121,7 +121,7 @@ from pvgis.api.position.output import (
 )
 from pvgis.log import log_function_call, logger
 from pvgis.validation.functions import (
-    ModelSolarPositionOverviewSeriesInputModel,
+    ModelSolarPositionSeriesInputModel,
     validate_with_pydantic,
 )
 from pvgis.constants import FINGERPRINT_FLAG_DEFAULT, FINGERPRINT_COLUMN_NAME
@@ -129,8 +129,8 @@ from pvgis.core.hashing import generate_hash
 
 
 @log_function_call
-@validate_with_pydantic(ModelSolarPositionOverviewSeriesInputModel)
-def model_solar_position_overview_series(
+@validate_with_pydantic(ModelSolarPositionSeriesInputModel)
+def model_solar_position_series(
     longitude: Longitude,
     latitude: Latitude,
     timestamps: DatetimeIndex,
@@ -646,7 +646,7 @@ def model_solar_position_overview_series(
     return position_series
 
 
-def calculate_solar_position_overview_series(
+def calculate_solar_position_series(
     longitude: Longitude,
     latitude: Latitude,
     timestamps: DatetimeIndex,
@@ -673,9 +673,9 @@ def calculate_solar_position_overview_series(
     log: int = VERBOSE_LEVEL_DEFAULT,
     fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ) -> Dict:
-    """Calculate an overview of solar position parameters for a time series.
+    """Calculate a series of solar position parameters for a time series.
 
-    Calculate an overview of solar position parameters for a solar surface
+    Calculate a series of solar position parameters for a solar surface
     orientation and tilt at a given geographic position for a time series and
     for the user-requested solar position models (as in positioning algorithms)
     and one solar time model (as in solar timing algorithm).
@@ -696,7 +696,7 @@ def calculate_solar_position_overview_series(
         # for the time being! ------------------------------------------------
         if solar_position_model != SolarPositionModel.noaa:
             logger.warning(
-                f"Solar geometry overview series is not implemented for the requested solar position model: {solar_position_model}!"
+                f"Solar position series is not implemented for the requested solar position model: {solar_position_model}!"
             )
         # --------------------------------------------------------------------
         if (
@@ -715,7 +715,7 @@ def calculate_solar_position_overview_series(
                 surface_in_shade_series,
                 solar_event_type_series,
                 solar_event_time_series,
-            ) = model_solar_position_overview_series(
+            ) = model_solar_position_series(
                 longitude=longitude,
                 latitude=latitude,
                 timestamps=timestamps,
@@ -740,7 +740,7 @@ def calculate_solar_position_overview_series(
                 log=log,
                 validate_output=validate_output,
             )
-            solar_position_model_overview = {
+            solar_position_model_series = {
                 solar_position_model.name: {
                     SolarPositionParameter.timing: (
                         solar_hour_angle_series.timing_algorithm
@@ -852,7 +852,7 @@ def calculate_solar_position_overview_series(
                     ),
                 }
             }
-            results = results | solar_position_model_overview
+            results = results | solar_position_model_series
 
     if verbose > DEBUG_AFTER_THIS_VERBOSITY_LEVEL:
         debug(locals())

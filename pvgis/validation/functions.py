@@ -368,7 +368,7 @@ class ModelSolarAzimuthTimeSeriesInputModel(
     pass
 
 
-class ModelSolarPositionOverviewSeriesInputModel(
+class ModelSolarPositionSeriesInputModel(
     BaseCoordinatesModel,
     BaseTimeSeriesModel,
     BaseTimeEventModel,

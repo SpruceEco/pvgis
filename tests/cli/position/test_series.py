@@ -35,7 +35,7 @@ class TestCliApp(ValidateTyperApplication):
             (
                 cmd
                 for cmd in ValidateTyperApplication.collect_commands(app)
-                if cmd == ["position", "overview"]
+                if cmd == ["position", "series"]
             ),
             None,
         )
@@ -58,7 +58,7 @@ class TestCliApp(ValidateTyperApplication):
             return ValidateTyperApplication.build_command_id(command, param_values)
         return f"Invalid Command : {command}"
 
-    def test_position_overview_with_combinations(self, parameter_combination):
+    def test_position_series_with_combinations(self, parameter_combination):
         (
             longitude,
             latitude,
@@ -73,7 +73,7 @@ class TestCliApp(ValidateTyperApplication):
 
         command = [
             "position",
-            "overview",
+            "series",
             longitude,
             latitude,
             surface_orientation,

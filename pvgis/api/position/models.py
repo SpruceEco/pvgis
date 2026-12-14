@@ -64,7 +64,7 @@ class SolarPositionParameter(str, Enum):
     visible = VISIBLE_NAME
     event_type = SOLAR_EVENT_NAME
     event_time = SOLAR_EVENT_TIME_NAME
-    overview = "Overview"
+    series = "Series"
 
 
 class SolarPositionParameterColumnName(str, Enum):

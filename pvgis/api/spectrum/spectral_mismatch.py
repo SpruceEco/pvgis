@@ -143,7 +143,7 @@ def calculate_spectral_mismatch(
     log: int = LOG_LEVEL_DEFAULT,
     fingerprint: bool = FINGERPRINT_FLAG_DEFAULT,
 ) -> Dict:
-    """Calculate an overview of solar position parameters for a time series."""
+    """Calculate a series of solar position parameters for a time series."""
     results = {}
     # ctx.params.get() does not return a list !
     photovoltaic_module_types = select_models(
