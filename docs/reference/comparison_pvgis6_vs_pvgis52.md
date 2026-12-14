@@ -72,7 +72,7 @@ while aiming to preserve all capabilities of the previous generation.
     |---------------------|------------|------------|
     | Grid-connected      | Yes        | Yes        |
     | Off-grid            | Yes        | Yes        |
-    | Tracking            | Yes        | Planned    |
+    | Tracking            | Yes        | Yes        |
 
 !!! note "Other capabilities"
 

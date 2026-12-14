@@ -20,3 +20,6 @@ pvgis power series surface \
     --qr Image
 ```
 
+Tracked surface poses use a **mean diurnal** QR card (morning / noon / evening
+anchors, tracker identity, fingerprint). See
+[surface tracking](surface/tracking.md#qr-code).

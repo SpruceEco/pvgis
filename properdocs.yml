@@ -84,6 +84,7 @@ nav:
       - Introduction: cli/surface/introduction.md
       - Tools : cli/surface/tools.md
       - Optimal Surface Position: cli/surface/optimal_positioning.md
+      - Tracking: cli/surface/tracking.md
   - Web API:
     - web_api/index.md
     - web_api/resources.md

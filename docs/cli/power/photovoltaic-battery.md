@@ -195,7 +195,7 @@ How the battery state of charge is updated each step:
 |-------|-----------|
 | `Simple` | Wh bookkeeping only: `SOC += produced − load`, clamp to usable capacity. No voltages or currents. |
 | `Maximum-Power-Point` | Same Wh PV input as `Simple`, then a battery **V(I)** Newton solve on the charge matrix so charging/discharging follows the battery curve. |
-| `Coupled-IV` | Ignores `--photovoltaic-model`. Converts GHI/DHI to **fixed-tilt POA** (same transposition as `Simplified`), then fits PV **I(V)** from the built-in CSI power surface and battery **V(I)** from the charge matrix and Newton-solves a shared operating point with the load. |
+| `Coupled-IV` | Ignores `--photovoltaic-model`. Converts GHI/DHI to **fixed-tilt POA** (same transposition as `Simplified`), then fits PV **I(V)** from the built-in CSI power surface and battery **V(I)** from the charge matrix and Newton-solves a shared operating point with the load. Tracking mounts are not supported. |
 
 The battery **V(I)** curve is terminal voltage versus current at a given
 state of charge, taken from `--battery-type` (see below). For `Coupled-IV`,

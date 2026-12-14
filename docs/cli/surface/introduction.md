@@ -36,6 +36,9 @@ The most interesting ones are
 `#!bash pvgis surface optimal-surface-position`
 which estimates the optimal fixed position of a _photovoltaic_ surface
 that will maximise the photovoltaic power output,
+and `#!bash pvgis surface tracking`
+which returns the tracked face orientation and tilt series
+for a chosen tracker type.
 
 ``` bash
 pvgis surface introduction

@@ -125,6 +125,23 @@ pvgis power series surface \
     --terminal-width-fraction 0.46
 ```
 
+## Tracking mounts
+
+A two-axis tracker follows the sun in both orientation and tilt:
+
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="5 6"
+pvgis power series surface \
+    8.628 45.812 214 \
+    --start-time '2014-06-21' \
+    --end-time '2014-06-22' \
+    --mounting Tracking \
+    --tracking-type Two-Axis \
+    -aou degrees \
+    --uniplot
+```
+
+More tracker types, energy summary, and axis-tilt optimisation are in
+[Tracking](../surface/tracking.md).
 
 ## Analysis of energy
 
@@ -141,3 +158,20 @@ pvgis energy summary surface \
     --analysis
 ```
 
+### Tracking mounts
+
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="5 6"
+pvgis energy summary surface \
+    8.628 45.812 214 \
+    --start-time '2014-06-21' \
+    --end-time '2014-06-22' \
+    --mounting Tracking \
+    --tracking-type Two-Axis \
+    -aou degrees \
+    --uniplot
+```
+
+!!! info "--analysis silences the time series output"
+
+    When asking for the analysis of energy,
+    the `--quiet` flag is automatically set.

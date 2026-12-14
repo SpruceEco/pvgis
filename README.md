@@ -74,6 +74,7 @@ providing location-specific estimates of power output for systems using various 
 
   ![Analysis of Solar Position](docs/images/pvgis6_solar_position.gif)
 
+- __Tracking mounts__ (horizontal, vertical, inclined, two-axis)
 
 - __Battery__ energy balance against a daily load (`energy summary battery`)
 
@@ -453,6 +454,23 @@ pvgis energy summary surface 8.628 45.812 214 180 0 --start-time '2014-01-01' --
 
 <img src="docs/images/pvgis6_example_of_energy_summary_qr_code.png" alt="QR-Code" width="200"/>
 
+### Tracking
+
+Two-axis tracker over ESTI for a summer day (`--uniplot` draws the tracked facing polar):
+
+```bash
+pvgis power series surface 8.628 45.812 214 \
+  --start-time '2014-06-21' --end-time '2014-06-22' \
+  --mounting Tracking --tracking-type Two-Axis \
+  --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+  --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+  --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+  --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+  -aou degrees \
+  --uniplot
+```
+
+See also the tracking-types explainer animation in the [tracking docs](docs/cli/surface/tracking.md).
 
 ### Energy summary battery
 

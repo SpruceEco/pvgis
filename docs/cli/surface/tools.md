@@ -9,6 +9,7 @@ tags:
   - Optimal Positioning
   - Optimal Surface Orientation
   - Optimal Surface Tilt
+  - Tracking
 ---
 
 <div class="grid cards" markdown>
@@ -21,5 +22,6 @@ tags:
     |-----------------------------------------------------------------------------------------|-----------------------------------------------------------|
     | :octicons-command-palette-24: [**`introduction`**](introduction.md)                     | i A short primer on solar surface optimisation            |
     | :octicons-command-palette-24: [**`optimal-surface-position`**](optimal_positioning.md)   | :material-solar-panel: Optimise solar surface position    |
+    | :octicons-command-palette-24: [**`tracking`**](tracking.md)                              | :material-axis-z-rotate-clockwise: Tracked orientation & tilt |
 
 </div>
