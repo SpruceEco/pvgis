@@ -1,4 +1,4 @@
-from math import cos, pi, sin
+from math import pi
 from pathlib import Path
 from typing import List
 from zoneinfo import ZoneInfo
@@ -19,6 +19,7 @@ from pvgis import (
     SurfaceOrientation,
     SurfaceTilt,
 )
+from pvgis.api.surface.tracking import as_radians_array
 from pvgis.algorithms.martin_ruiz.reflectivity import (
     calculate_reflectivity_factor_for_nondirect_irradiance,
 )
@@ -233,7 +234,9 @@ def calculate_diffuse_inclined_irradiance_series_pvgis(
         timestamps.shape, dtype="object", init_method="empty", backend=array_backend
     )
 
-    if surface_tilt <= surface_tilt_horizontally_flat_panel_threshold:
+    surface_tilt = as_radians_array(surface_tilt)
+    surface_orientation = as_radians_array(surface_orientation)
+    if np.all(surface_tilt <= surface_tilt_horizontally_flat_panel_threshold):
         diffuse_inclined_irradiance_series = np.copy(
             diffuse_horizontal_irradiance_series.value
         )
@@ -444,7 +447,11 @@ def calculate_diffuse_inclined_irradiance_series_pvgis(
                     ]
                     * (1 - kb_series[mask_potentially_sunlit_surface_series])
                     + kb_series[mask_potentially_sunlit_surface_series]
-                    * sin(surface_tilt)
+                    * (
+                        np.sin(surface_tilt)[mask_potentially_sunlit_surface_series]
+                        if surface_tilt.size > 1
+                        else np.sin(surface_tilt)
+                    )
                     * np.cos(
                         azimuth_difference_series[
                             mask_potentially_sunlit_surface_series
@@ -495,23 +502,32 @@ def calculate_diffuse_inclined_irradiance_series_pvgis(
     diffuse_irradiance_reflectivity_factor_series = None
     diffuse_inclined_irradiance_before_reflectivity_series = None
     if apply_reflectivity_factor:
-        if abs(surface_tilt - pi) < EPSILON:
-            surface_tilt -= EPSILON
-
-        diffuse_irradiance_reflectivity_coefficient = sin(surface_tilt) + (
-            pi - surface_tilt - sin(surface_tilt)
-        ) / (1 + cos(surface_tilt))
-
-        diffuse_irradiance_reflectivity_factor = calculate_reflectivity_factor_for_nondirect_irradiance(
-            indirect_angular_loss_coefficient=diffuse_irradiance_reflectivity_coefficient,
+        surface_tilt = np.where(
+            np.abs(surface_tilt - pi) < EPSILON, surface_tilt - EPSILON, surface_tilt
         )
-        
-        diffuse_irradiance_reflectivity_factor_series = create_array(
-            timestamps.shape,
-            dtype=dtype,
-            init_method=diffuse_irradiance_reflectivity_factor,
-            backend=array_backend,
+
+        diffuse_irradiance_reflectivity_coefficient = np.sin(surface_tilt) + (
+            pi - surface_tilt - np.sin(surface_tilt)
+        ) / (1 + np.cos(surface_tilt))
+
+        diffuse_irradiance_reflectivity_factor = (
+            calculate_reflectivity_factor_for_nondirect_irradiance(
+                indirect_angular_loss_coefficient=diffuse_irradiance_reflectivity_coefficient,
+            )
         )
+
+        factor = np.asarray(diffuse_irradiance_reflectivity_factor, dtype=float)
+        if factor.ndim == 0 or factor.size == 1:
+            diffuse_irradiance_reflectivity_factor_series = create_array(
+                timestamps.shape,
+                dtype=dtype,
+                init_method=float(factor.reshape(-1)[0]),
+                backend=array_backend,
+            )
+        else:
+            diffuse_irradiance_reflectivity_factor_series = factor.reshape(
+                timestamps.shape
+            )
         
         diffuse_inclined_irradiance_series *= (
             diffuse_irradiance_reflectivity_factor_series

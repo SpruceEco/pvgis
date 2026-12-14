@@ -1,4 +1,3 @@
-from math import cos
 from zoneinfo import ZoneInfo
 from devtools import debug
 from numpy import nan, ndarray
@@ -6,6 +5,7 @@ import numpy as np
 from pandas import DatetimeIndex, Timestamp
 
 from pvgis import GroundReflectedIrradiance, LinkeTurbidityFactor
+from pvgis.api.surface.tracking import as_radians_array
 from pvgis.api.irradiance.diffuse.horizontal import (
     calculate_diffuse_horizontal_irradiance_series,
 )
@@ -101,7 +101,8 @@ def calculate_ground_reflected_inclined_irradiance_series_pvgis(
     direct_horizontal_irradiance_series = diffuse_horizontal_irradiance_series = (
         create_array(**irradiance_parameters)
     )
-    if (
+    surface_tilt = as_radians_array(surface_tilt)
+    if np.all(
         surface_tilt <= surface_tilt_threshold
     ):  # No ground reflection for a flat or nearly flat surface
         flat_surface_array_parameters = {
@@ -120,7 +121,7 @@ def calculate_ground_reflected_inclined_irradiance_series_pvgis(
         data_source = None
 
     else:
-        ground_view_fraction = (1 - cos(surface_tilt)) / 2
+        ground_view_fraction = (1 - np.cos(surface_tilt)) / 2
         data_source = "External time series"
         if global_horizontal_irradiance_series is None:  # then model it !
             data_source = CLEAR_SKY_INDEX_MODELLING_NAME
@@ -525,7 +526,8 @@ def calculate_rear_side_ground_reflected_inclined_irradiance_series_vogt(
         )
     )
 
-    if (
+    surface_tilt = as_radians_array(surface_tilt)
+    if np.all(
         surface_tilt <= surface_tilt_threshold
     ):  # No ground reflection for a flat or nearly flat surface
         flat_surface_array_parameters = {

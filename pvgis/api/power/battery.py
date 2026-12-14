@@ -82,6 +82,7 @@ from pvgis.api.irradiance.shortwave.inclined import (
     calculate_global_inclined_irradiance_series,
 )
 from pvgis.api.power.photovoltaic import calculate_photovoltaic_power_output_series
+from pvgis.api.surface.mounting import MountingType, TrackingType
 from pvgis.api.power.photovoltaic_multiple_surfaces import (
     calculate_photovoltaic_power_output_series_from_multiple_surfaces,
 )
@@ -151,6 +152,31 @@ _UTC = ZoneInfo("UTC")
 _UNIFORM_FRACTION = np.full(HOURS_PER_DAY, 1.0 / HOURS_PER_DAY)
 
 
+def _reject_tracking_for_coupled_iv(
+    *,
+    battery_model: BatteryModel,
+    mounting: MountingType | None = None,
+    tracking_type: TrackingType | None = None,
+) -> None:
+    """Reject tracking with the Coupled-IV battery model.
+
+    Coupled-IV transposes horizontal irradiance to fixed-tilt POA and has no
+    tracker pose cascade, so ``mounting=Tracking`` is unsupported.
+    """
+    if battery_model != BatteryModel.coupled_iv:
+        return
+    if mounting != MountingType.tracking and tracking_type is None:
+        return
+    tracking_label = (
+        tracking_type.value if tracking_type is not None else "unspecified"
+    )
+    raise ValueError(
+        "Tracking is not supported with battery_model Coupled-IV "
+        f"(mounting={getattr(mounting, 'value', mounting)}, "
+        f"tracking_type={tracking_label}). "
+        "Coupled-IV uses fixed-tilt plane-of-array irradiance only. "
+        "Use mounting Fixed, or battery_model Simple / Maximum-Power-Point."
+    )
 
 
 def _plane_of_array_irradiance_series(
@@ -291,6 +317,50 @@ def _plane_of_array_irradiance_series(
     return poa_weighted, poa_before_weighted, ghi, timestamps
 
 
+def _warn_if_simplified_ignores_tracking_or_bifacial(
+    *,
+    photovoltaic_model: PhotovoltaicModel,
+    mounting: MountingType | None = None,
+    tracking_type: TrackingType | None = None,
+    photovoltaic_module_type: PhotovoltaicModuleType = (
+        PhotovoltaicModuleType.Monofacial
+    ),
+) -> None:
+    """Reject tracking (and warn on bifacial) with the simplified PV model.
+
+    The simplified battery PV path is fixed-tilt POA × PR and has no tracker
+    pose cascade or rear-side bifacial irradiance. Tracking requires
+    ``PhotovoltaicModel.pvgis``; bifacial is ignored with a warning under
+    simplified.
+    """
+    if photovoltaic_model != PhotovoltaicModel.simplified:
+        return
+
+    if mounting == MountingType.tracking or tracking_type is not None:
+        tracking_label = (
+            tracking_type.value if tracking_type is not None else "unspecified"
+        )
+        raise ValueError(
+            "Tracking is not supported with --photovoltaic-model simplified "
+            f"(mounting={getattr(mounting, 'value', mounting)}, "
+            f"tracking-type={tracking_label}). "
+            "Use --photovoltaic-model pvgis for tracked surface poses."
+        )
+
+    if photovoltaic_module_type == PhotovoltaicModuleType.Bifacial:
+        from pvgis.log import logger
+
+        logger.warning(
+            "Bifacial modules are ignored with --photovoltaic-model simplified "
+            "(no rear-side irradiance). "
+            "Use --photovoltaic-model pvgis for bifacial.",
+            alt=(
+                "Bifacial modules are [bold]ignored[/bold] with "
+                "[code]--photovoltaic-model simplified[/code] "
+                "(no rear-side irradiance). "
+                "Use [code]--photovoltaic-model pvgis[/code] for bifacial."
+            ),
+        )
 
 
 def timezone_name_from_location(longitude: float, latitude: float) -> str | None:
@@ -753,6 +823,8 @@ def _simplified_power_from_inclined_surfaces(
 
 def _calculate_coupled_iv_battery_performance(
     *,
+    mounting: MountingType,
+    tracking_type: TrackingType | None,
     longitude: float,
     latitude: float,
     elevation: float,
@@ -796,6 +868,11 @@ def _calculate_coupled_iv_battery_performance(
     fingerprint: bool,
 ) -> BatteryPower:
     """Fixed-tilt POA transposition then Coupled-IV Newton solve (C ``-t 2``)."""
+    _reject_tracking_for_coupled_iv(
+        battery_model=BatteryModel.coupled_iv,
+        mounting=mounting,
+        tracking_type=tracking_type,
+    )
     if power_matrix is None:
         power_matrix = CSI_POWER_MATRIX
     total_peak_power = float(sum(peak_power))
@@ -924,6 +1001,8 @@ def calculate_battery_performance(
     elevation: float = 0.0,
     surface_orientation: float = SURFACE_ORIENTATION_DEFAULT_IN_RADIANS,
     surface_tilt: float = SURFACE_TILT_DEFAULT_IN_RADIANS,
+    mounting: MountingType = MountingType.fixed,
+    tracking_type: TrackingType | None = None,
     timestamps: DatetimeIndex | None = None,
     timezone: ZoneInfo | None = ZoneInfo("UTC"),
     global_horizontal_irradiance: ndarray | None = None,
@@ -1124,6 +1203,8 @@ def calculate_battery_performance(
 
     if battery_model == BatteryModel.coupled_iv:
         return _calculate_coupled_iv_battery_performance(
+            mounting=mounting,
+            tracking_type=tracking_type,
             longitude=longitude,
             latitude=latitude,
             elevation=elevation,
@@ -1167,6 +1248,12 @@ def calculate_battery_performance(
             fingerprint=fingerprint,
         )
 
+    _warn_if_simplified_ignores_tracking_or_bifacial(
+        photovoltaic_model=photovoltaic_model,
+        mounting=mounting,
+        tracking_type=tracking_type,
+        photovoltaic_module_type=photovoltaic_module_type,
+    )
     photovoltaic_components: dict = {}
     if photovoltaic_model == PhotovoltaicModel.simplified:
         # Legacy SHS: inclined POA × SE × peak (tilt/aspect matter).
@@ -1221,6 +1308,8 @@ def calculate_battery_performance(
             elevation=elevation,
             surface_orientation=surface_orientation,
             surface_tilt=surface_tilt,
+            mounting=mounting,
+            tracking_type=tracking_type,
             timestamps=timestamps,
             timezone=timezone,
             global_horizontal_irradiance=global_horizontal_irradiance,
@@ -1528,6 +1617,8 @@ def calculate_multiple_surfaces_battery_performance(
                 battery_capacity_wh, cutoff_percent, battery_type
             )
         return _calculate_coupled_iv_battery_performance(
+            mounting=MountingType.fixed,
+            tracking_type=None,
             longitude=longitude,
             latitude=latitude,
             elevation=elevation,
@@ -1586,6 +1677,10 @@ def calculate_multiple_surfaces_battery_performance(
             battery_capacity_wh, cutoff_percent, battery_type
         )
 
+    _warn_if_simplified_ignores_tracking_or_bifacial(
+        photovoltaic_model=photovoltaic_model,
+        photovoltaic_module_type=photovoltaic_module_type,
+    )
     if photovoltaic_model == PhotovoltaicModel.simplified:
         consumption_options = dict(
             consumption=consumption,

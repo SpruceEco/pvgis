@@ -52,6 +52,8 @@ from pvgis.api.position.models import (
     SunHorizonPositionModel,
     select_models,
 )
+from pvgis.api.surface.mounting import MountingType, TrackingType
+from pvgis.api.surface.tracking import calculate_tracked_surface_position_series
 from pvgis.api.position.shading import model_surface_in_shade_series
 from pvgis.api.position.output import (
     generate_dictionary_of_surface_in_shade_series,
@@ -155,6 +157,12 @@ from pvgis.constants import (
     SURFACE_TILT_COLUMN_NAME,
     SURFACE_TILT_DEFAULT,
     SURFACE_TILT_DEFAULT_IN_RADIANS,
+    MOUNTING_COLUMN_NAME,
+    TRACKING_TYPE_COLUMN_NAME,
+    AXIS_TILT_COLUMN_NAME,
+    TRACKED_SURFACE_ORIENTATION_COLUMN_NAME,
+    TRACKED_SURFACE_TILT_COLUMN_NAME,
+    TRACKED_POSE_SOLAR_ALTITUDE_COLUMN_NAME,
     SYSTEM_EFFICIENCY_COLUMN_NAME,
     SYSTEM_EFFICIENCY_DEFAULT,
     TECHNOLOGY_COLUMN_NAME,
@@ -214,6 +222,8 @@ def calculate_photovoltaic_power_output_series(
     elevation: float,
     surface_orientation: float = SURFACE_ORIENTATION_DEFAULT_IN_RADIANS,
     surface_tilt: float = SURFACE_TILT_DEFAULT_IN_RADIANS,
+    mounting: MountingType = MountingType.fixed,
+    tracking_type: TrackingType | None = None,
     timestamps: DatetimeIndex | None = DatetimeIndex([Timestamp.now(tz="UTC")]),
     timezone: ZoneInfo | None = ZoneInfo("UTC"),
     global_horizontal_irradiance: ndarray | None = None,
@@ -360,9 +370,44 @@ def calculate_photovoltaic_power_output_series(
         validate_output=validate_output,
     )
 
-    # Representative scalars for metadata.
+    # Representative scalars for metadata (axis tilt / placeholder orientation).
     surface_orientation_metadata = surface_orientation
     surface_tilt_metadata = surface_tilt
+    tracked_surface_orientation_series = None
+    tracked_surface_tilt_series = None
+    if mounting == MountingType.tracking:
+        if tracking_type is None:
+            raise ValueError(
+                "tracking_type is required when mounting is MountingType.tracking"
+            )
+        # horizontal-ns uses hour angle for morning/afternoon aspect (5.3 timeAngle).
+        solar_hour_angle = None
+        if tracking_type == TrackingType.horizontal_ns:
+            solar_hour_angle_series = model_solar_hour_angle_series(
+                longitude=longitude,
+                timestamps=timestamps,
+                timezone=timezone,
+                solar_position_model=solar_position_model,
+                solar_time_model=solar_time_model,
+                dtype=dtype,
+                array_backend=array_backend,
+                verbose=0,
+                log=log,
+                validate_output=validate_output,
+            )
+            if solar_hour_angle_series is not None:
+                solar_hour_angle = solar_hour_angle_series.radians
+        tracked = calculate_tracked_surface_position_series(
+            solar_altitude=solar_altitude_series.radians,
+            solar_azimuth=solar_azimuth_series.radians,
+            tracking_type=tracking_type,
+            axis_tilt=float(surface_tilt),
+            solar_hour_angle=solar_hour_angle,
+        )
+        surface_orientation = tracked.surface_orientation
+        surface_tilt = tracked.surface_tilt
+        tracked_surface_orientation_series = tracked.surface_orientation
+        tracked_surface_tilt_series = tracked.surface_tilt
 
     # Generate series of moments in-shade
     surface_in_shade_series = model_surface_in_shade_series(
@@ -1376,13 +1421,38 @@ def calculate_photovoltaic_power_output_series(
         ),
         "Surface Position Metadata": lambda: (
             {
+                # Face pose: scalar for Fixed, hourly series for Tracking.
                 SURFACE_ORIENTATION_COLUMN_NAME: convert_angles_to_degrees_if_requested(
-                    surface_orientation_metadata,
+                    (
+                        tracked_surface_orientation_series
+                        if mounting == MountingType.tracking
+                        else surface_orientation_metadata
+                    ),
                     angle_output_units,
                 ),
                 SURFACE_TILT_COLUMN_NAME: convert_angles_to_degrees_if_requested(
-                    surface_tilt_metadata,
+                    (
+                        tracked_surface_tilt_series
+                        if mounting == MountingType.tracking
+                        else surface_tilt_metadata
+                    ),
                     angle_output_units,
+                ),
+                MOUNTING_COLUMN_NAME: mounting.value,
+                **(
+                    {TRACKING_TYPE_COLUMN_NAME: tracking_type.value}
+                    if tracking_type is not None
+                    else {}
+                ),
+                **(
+                    {
+                        AXIS_TILT_COLUMN_NAME: convert_float_to_degrees_if_requested(
+                            surface_tilt_metadata, angle_output_units
+                        )
+                    }
+                    if tracking_type
+                    in (TrackingType.vertical, TrackingType.inclined)
+                    else {}
                 ),
                 SHADING_ALGORITHM_COLUMN_NAME: (
                     surface_in_shade_series.shading_algorithm
@@ -1393,6 +1463,17 @@ def calculate_photovoltaic_power_output_series(
                     shading_states if shading_states else NOT_AVAILABLE
                 ),
             }
+        ),
+        "Tracked poses": lambda: (
+            {
+                # Always radians — CLI uniplot converts with angle_output_units.
+                TRACKED_SURFACE_ORIENTATION_COLUMN_NAME: tracked_surface_orientation_series,
+                TRACKED_SURFACE_TILT_COLUMN_NAME: tracked_surface_tilt_series,
+                # Radians; daytime pose plots mask on altitude, not tilt.
+                TRACKED_POSE_SOLAR_ALTITUDE_COLUMN_NAME: solar_altitude_series.radians,
+            }
+            if tracked_surface_tilt_series is not None
+            else {}
         ),
         "Surface position": lambda: (
             {

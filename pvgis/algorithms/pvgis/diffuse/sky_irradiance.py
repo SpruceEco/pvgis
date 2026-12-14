@@ -1,9 +1,10 @@
-from math import cos, pi, sin
+from math import pi
 from typing import List
 
 import numpy as np
 from devtools import debug
 
+from pvgis.api.surface.tracking import as_radians_array
 from pvgis.constants import (
     ARRAY_BACKEND_DEFAULT,
     DATA_TYPE_DEFAULT,
@@ -28,9 +29,9 @@ def calculate_diffuse_sky_irradiance_series_hofierka(
 
     Parameters
     ----------
-    surface_tilt: float (radians)
+    surface_tilt: float | ndarray (radians)
         The tilt (also referred to as : inclination or slope) angle of a solar
-        surface
+        surface. May be a pose series for tracking mounts.
 
     n_series: float
         The term N
@@ -44,11 +45,12 @@ def calculate_diffuse_sky_irradiance_series_hofierka(
     sky dome viewed by a tilted (or inclined) surface `ri(γN)`.
 
     """
+    tilt = as_radians_array(surface_tilt)
     # sky_view_fraction = (1 + cos(surface_tilt)) / 2
-    diffuse_sky_irradiance_series = ((1 + cos(surface_tilt)) / 2) + (
-        sin(surface_tilt)
-        - surface_tilt * cos(surface_tilt)
-        - pi * np.power((sin(surface_tilt / 2)), 2)
+    diffuse_sky_irradiance_series = ((1 + np.cos(tilt)) / 2) + (
+        np.sin(tilt)
+        - tilt * np.cos(tilt)
+        - pi * np.power((np.sin(tilt / 2)), 2)
     ) * n_series
     log_data_fingerprint(
         data=diffuse_sky_irradiance_series,

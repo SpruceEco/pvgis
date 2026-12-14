@@ -1,0 +1,16 @@
+TrackedSurfacePosition:
+  surface_orientation:
+    type: SurfaceOrientation
+    description: Time-varying surface orientation from the tracker (radians series).
+    initial: null
+  surface_tilt:
+    type: SurfaceTilt
+    description: Time-varying surface tilt from the tracker (radians series).
+    initial: null
+  unit:
+    type: str
+    initial: 'radians'
+  tracking_type:
+    type: str | None
+    description: Axis tracking subtype that produced the series.
+    initial: null

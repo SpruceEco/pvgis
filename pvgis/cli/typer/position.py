@@ -401,6 +401,9 @@ typer_option_random_surface_tilt = typer.Option(
     rich_help_panel=rich_help_panel_surface_geometry,
     # default_factory = SURFACE_TILT_DEFAULT,
 )
+# Prefer ``typer_option_optimise`` in ``pvgis.cli.typer.mounting`` (single
+# ``--optimise Tilt|Orientation|Orientation & Tilt``). These boolean flags
+# remain for the legacy ``energy_`` CLI only.
 typer_option_optimise_surface_tilt = typer.Option(
     "--optimise-surface-tilt/--no-optimise-surface-tilt",
     "--optimise-panel-tilt/--no-optimise-panel-tilt",

@@ -49,10 +49,16 @@ from pvgis.constants import (
     SHADING_ALGORITHM_COLUMN_NAME,
     SHADING_ALGORITHM_NAME,
     SPECTRAL_EFFECT_NAME,
+    AXIS_TILT_COLUMN_NAME,
+    AXIS_TILT_COLUMN_NAME_WITH_SYMBOL,
+    MOUNTING_COLUMN_NAME,
+    MOUNTING_COLUMN_NAME_WITH_SYMBOL,
     SURFACE_ORIENTATION_COLUMN_NAME,
     SURFACE_ORIENTATION_COLUMN_NAME_WITH_SYMBOL,
     SURFACE_TILT_COLUMN_NAME,
     SURFACE_TILT_COLUMN_NAME_WITH_SYMBOL,
+    TRACKING_TYPE_COLUMN_NAME,
+    TRACKING_TYPE_COLUMN_NAME_WITH_SYMBOL,
     SYSTEM_LOSS,
     TECHNOLOGY_COLUMN_NAME,
     TECHNOLOGY_COLUMN_NAME_WITH_SYMBOL,
@@ -122,7 +128,11 @@ def build_performance_table(
     return table
 
 
-def build_position_table() -> Table:
+def build_position_table(
+    *,
+    tracking: bool = False,
+    include_axis_tilt: bool = False,
+) -> Table:
     position_table = Table(
         box=None,
         show_header=True,
@@ -139,15 +149,39 @@ def build_position_table() -> Table:
     position_table.add_column(
         ELEVATION_COLUMN_NAME_WITH_SYMBOL, justify="center", style="bold", no_wrap=True
     )
-    position_table.add_column(
-        SURFACE_ORIENTATION_COLUMN_NAME_WITH_SYMBOL,
-        justify="center",
-        style="bold",
-        no_wrap=True,
-    )
-    position_table.add_column(
-        SURFACE_TILT_COLUMN_NAME_WITH_SYMBOL, justify="center", style="bold", no_wrap=True
-    )
+    if tracking:
+        position_table.add_column(
+            MOUNTING_COLUMN_NAME_WITH_SYMBOL,
+            justify="center",
+            style="bold",
+            no_wrap=True,
+        )
+        position_table.add_column(
+            TRACKING_TYPE_COLUMN_NAME_WITH_SYMBOL,
+            justify="center",
+            style="bold",
+            no_wrap=True,
+        )
+        if include_axis_tilt:
+            position_table.add_column(
+                AXIS_TILT_COLUMN_NAME_WITH_SYMBOL,
+                justify="center",
+                style="bold",
+                no_wrap=True,
+            )
+    else:
+        position_table.add_column(
+            SURFACE_ORIENTATION_COLUMN_NAME_WITH_SYMBOL,
+            justify="center",
+            style="bold",
+            no_wrap=True,
+        )
+        position_table.add_column(
+            SURFACE_TILT_COLUMN_NAME_WITH_SYMBOL,
+            justify="center",
+            style="bold",
+            no_wrap=True,
+        )
     return position_table
 
 
@@ -351,7 +385,7 @@ def print_change_percentages_panel(
     timestamps: DatetimeIndex | None = None,
     timezone: ZoneInfo | None = None,
     dictionary: dict | None = None,
-    title: str = "Analysis of Performance",
+    title: str = "Analysis of Energy",
     rounding_places: int = 1,
     verbose: int = 1,
     version: bool = False,
@@ -438,24 +472,62 @@ def print_change_percentages_panel(
     latitude = round_float_values(latitude, positioning_rounding_places)
     longitude = round_float_values(longitude, positioning_rounding_places)
 
-    surface_orientation = dictionary.get(SURFACE_ORIENTATION_COLUMN_NAME)
-    if surface_orientation is not None:
-        surface_orientation = round_float_values(
-            surface_orientation, positioning_rounding_places
-        )
+    from pvgis.api.surface.mounting import MountingType, TrackingType
 
-    surface_tilt = dictionary.get(SURFACE_TILT_COLUMN_NAME)
-    if surface_tilt is not None:
-        surface_tilt = round_float_values(surface_tilt, positioning_rounding_places)
-
-    position_table = build_position_table()
-    position_table.add_row(
-        f"{latitude}",
-        f"{longitude}",
-        f"{elevation}",
-        f"{surface_orientation}",
-        f"{surface_tilt}",
+    mounting = dictionary.get(MOUNTING_COLUMN_NAME)
+    tracking_type = dictionary.get(TRACKING_TYPE_COLUMN_NAME)
+    is_tracking = mounting == MountingType.tracking.value or (
+        mounting == MountingType.tracking
     )
+    include_axis_tilt = tracking_type in {
+        TrackingType.vertical.value,
+        TrackingType.inclined.value,
+        TrackingType.vertical,
+        TrackingType.inclined,
+    }
+
+    if is_tracking:
+        from pvgis.cli.formatting import format_mounting_or_tracking_label
+
+        position_table = build_position_table(
+            tracking=True, include_axis_tilt=include_axis_tilt
+        )
+        row = [
+            f"{latitude}",
+            f"{longitude}",
+            f"{elevation}",
+            format_mounting_or_tracking_label(mounting),
+            format_mounting_or_tracking_label(tracking_type),
+        ]
+        if include_axis_tilt:
+            axis_tilt = dictionary.get(AXIS_TILT_COLUMN_NAME)
+            if axis_tilt is not None:
+                axis_tilt = round_float_values(
+                    axis_tilt, positioning_rounding_places
+                )
+            row.append(f"{axis_tilt}")
+        position_table.add_row(*row)
+    else:
+        surface_orientation = dictionary.get(SURFACE_ORIENTATION_COLUMN_NAME)
+        if surface_orientation is not None:
+            surface_orientation = round_float_values(
+                surface_orientation, positioning_rounding_places
+            )
+
+        surface_tilt = dictionary.get(SURFACE_TILT_COLUMN_NAME)
+        if surface_tilt is not None:
+            surface_tilt = round_float_values(
+                surface_tilt, positioning_rounding_places
+            )
+
+        position_table = build_position_table()
+        position_table.add_row(
+            f"{latitude}",
+            f"{longitude}",
+            f"{elevation}",
+            f"{surface_orientation}",
+            f"{surface_tilt}",
+        )
     position_panel = build_position_panel(position_table)
 
     timing_algorithm = dictionary.get(TIMING_ALGORITHM_COLUMN_NAME)

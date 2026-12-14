@@ -68,6 +68,29 @@ def get_display_column_name(column_name: str) -> str:
     return column_display_name(column_name)
 
 
+def format_mounting_or_tracking_label(value) -> str:
+    """Display mounting / tracking enum values in CamelCase with hyphen segments.
+
+    Examples
+    --------
+    ``tracking`` → ``Tracking``
+    ``two-axis`` → ``Two-Axis``
+    ``horizontal-ns`` → ``Horizontal-NS``
+    """
+    if value is None:
+        return ""
+    text = value.value if hasattr(value, "value") else str(value)
+    parts: list[str] = []
+    for part in text.split("-"):
+        if not part:
+            continue
+        if len(part) <= 2:
+            parts.append(part.upper())
+        else:
+            parts.append(part[:1].upper() + part[1:].lower())
+    return "-".join(parts)
+
+
 def resolve_angle_output_units(
     angle_output_units: str,
     dictionary: Mapping | None = None,

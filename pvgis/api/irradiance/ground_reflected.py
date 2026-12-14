@@ -1,4 +1,3 @@
-from math import cos, sin
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -6,6 +5,8 @@ import numpy as np
 from devtools import debug
 from numpy import ndarray, where
 from pandas import DatetimeIndex, Timestamp
+
+from pvgis.api.surface.tracking import as_radians_array
 
 from pvgis import (
     DiffuseIrradiance,
@@ -106,27 +107,37 @@ def apply_reflectivity_factor_for_nondirect_irradiance(
     # sin(β) + (β - sin(β)) / (1 - cos(β)). The denominator is 0 for a flat
     # surface (β = 0), which the optimiser hits on the rear side when the
     # front tilt is π. The limit of the expression there is 0.
-    sine_tilt = sin(surface_tilt)
-    one_minus_cosine_tilt = 1 - cos(surface_tilt)
-    if one_minus_cosine_tilt == 0:
-        ground_reflected_irradiance_reflectivity_coefficient = 0.0
+    tilt = as_radians_array(surface_tilt)
+    sine_tilt = np.sin(tilt)
+    one_minus_cosine_tilt = 1.0 - np.cos(tilt)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ground_reflected_irradiance_reflectivity_coefficient = np.where(
+            one_minus_cosine_tilt == 0,
+            0.0,
+            sine_tilt + (tilt - sine_tilt) / one_minus_cosine_tilt,
+        )
+
+    # The reflectivity factor (scalar or per-timestep for tracking poses)
+    ground_reflected_inclined_irradiance_reflectivity_factor = (
+        calculate_reflectivity_factor_for_nondirect_irradiance(
+            indirect_angular_loss_coefficient=ground_reflected_irradiance_reflectivity_coefficient,
+        )
+    )
+
+    factor = np.asarray(
+        ground_reflected_inclined_irradiance_reflectivity_factor, dtype=float
+    )
+    if factor.ndim == 0 or factor.size == 1:
+        ground_reflected_inclined_irradiance_reflectivity_factor_series = create_array(
+            ground_reflected_inclined_irradiance_series.shape,
+            dtype=dtype,
+            init_method=float(factor.reshape(-1)[0]),
+            backend=array_backend,
+        )
     else:
-        ground_reflected_irradiance_reflectivity_coefficient = sine_tilt + (
-            surface_tilt - sine_tilt
-        ) / one_minus_cosine_tilt
-
-    # The reflectivity factor
-    ground_reflected_inclined_irradiance_reflectivity_factor = calculate_reflectivity_factor_for_nondirect_irradiance(
-        indirect_angular_loss_coefficient=ground_reflected_irradiance_reflectivity_coefficient,
-    )
-
-    # Generate a time series
-    ground_reflected_inclined_irradiance_reflectivity_factor_series = create_array(
-        ground_reflected_inclined_irradiance_series.shape,
-        dtype=dtype,
-        init_method=ground_reflected_inclined_irradiance_reflectivity_factor,
-        backend=array_backend,
-    )
+        ground_reflected_inclined_irradiance_reflectivity_factor_series = np.asarray(
+            factor, dtype=dtype
+        ).reshape(ground_reflected_inclined_irradiance_series.shape)
 
     # Apply the reflectivity time series
     ground_reflected_inclined_irradiance_series *= (
@@ -227,7 +238,7 @@ def calculate_ground_reflected_inclined_irradiance_series(
         ground_view_fraction=0
     )
 
-    if surface_tilt != 0:
+    if np.any(as_radians_array(surface_tilt) != 0):
         calculated_ground_reflected_inclined_irradiance_series = (
             calculate_ground_reflected_inclined_irradiance_series_pvgis(
                 longitude=longitude,

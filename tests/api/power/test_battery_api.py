@@ -449,4 +449,47 @@ def test_longitude_alignment_uses_degrees_from_api_radians(longitude, offset):
     np.testing.assert_array_equal(local.hour, (times.hour + offset) % 24)
 
 
+def test_simplified_raises_when_tracking_requested():
+    from pvgis.api.power.battery import (
+        _warn_if_simplified_ignores_tracking_or_bifacial,
+    )
+    from pvgis.api.surface.mounting import MountingType, TrackingType
 
+    with pytest.raises(ValueError, match="Tracking is not supported"):
+        _warn_if_simplified_ignores_tracking_or_bifacial(
+            photovoltaic_model=PhotovoltaicModel.simplified,
+            mounting=MountingType.tracking,
+            tracking_type=TrackingType.vertical,
+        )
+
+
+def test_simplified_warns_when_bifacial_ignored():
+    from pvgis.api.power.battery import (
+        _warn_if_simplified_ignores_tracking_or_bifacial,
+    )
+    from pvgis.api.power.photovoltaic_module import PhotovoltaicModuleType
+
+    with patch("pvgis.log.logger.warning") as warn:
+        _warn_if_simplified_ignores_tracking_or_bifacial(
+            photovoltaic_model=PhotovoltaicModel.simplified,
+            photovoltaic_module_type=PhotovoltaicModuleType.Bifacial,
+        )
+    assert warn.call_count == 1
+    assert "Bifacial modules are ignored" in warn.call_args.args[0]
+
+
+def test_pvgis_model_does_not_warn_for_tracking_or_bifacial():
+    from pvgis.api.power.battery import (
+        _warn_if_simplified_ignores_tracking_or_bifacial,
+    )
+    from pvgis.api.power.photovoltaic_module import PhotovoltaicModuleType
+    from pvgis.api.surface.mounting import MountingType, TrackingType
+
+    with patch("pvgis.log.logger.warning") as warn:
+        _warn_if_simplified_ignores_tracking_or_bifacial(
+            photovoltaic_model=PhotovoltaicModel.pvgis,
+            mounting=MountingType.tracking,
+            tracking_type=TrackingType.vertical,
+            photovoltaic_module_type=PhotovoltaicModuleType.Bifacial,
+        )
+    warn.assert_not_called()

@@ -85,12 +85,6 @@ from pvgis.cli.typer.location import (
     typer_argument_longitude,
 )
 from pvgis.cli.typer.log import typer_option_log
-from pvgis.cli.typer.mounting import (
-    OPTIMISE_DEFAULT,
-    OPTIMISER_METHOD_DEFAULT,
-    typer_option_optimise,
-    typer_option_optimiser_method,
-)
 from pvgis.cli.typer.output import (
     typer_option_angle_output_units,
     typer_option_command_metadata,
@@ -112,11 +106,22 @@ from pvgis.cli.typer.plot import (
     typer_option_uniplot,
     typer_option_uniplot_terminal_width,
 )
+from pvgis.api.surface.mounting import MountingType, TrackingType
 from pvgis.api.surface.parameter_models import (
     SurfacePositionOptimizerMethod,
     SurfacePositionOptimizerMode,
 )
 from pvgis.api.surface.resolve import resolve_surface_geometry
+from pvgis.cli.typer.mounting import (
+    MOUNTING_DEFAULT,
+    OPTIMISE_DEFAULT,
+    OPTIMISER_METHOD_DEFAULT,
+    TRACKING_TYPE_DEFAULT,
+    typer_option_mounting,
+    typer_option_optimise,
+    typer_option_optimiser_method,
+    typer_option_tracking_type,
+)
 from pvgis.cli.typer.position import (
     typer_argument_surface_orientation,
     typer_argument_surface_tilt,
@@ -235,6 +240,10 @@ def photovoltaic_power_output_series(
         float, typer_argument_surface_orientation
     ] = SURFACE_ORIENTATION_DEFAULT,
     surface_tilt: Annotated[float, typer_argument_surface_tilt] = SURFACE_TILT_DEFAULT,
+    mounting: Annotated[MountingType, typer_option_mounting] = MOUNTING_DEFAULT,
+    tracking_type: Annotated[
+        TrackingType | None, typer_option_tracking_type
+    ] = TRACKING_TYPE_DEFAULT,
     optimise: Annotated[
         SurfacePositionOptimizerMode | None, typer_option_optimise
     ] = OPTIMISE_DEFAULT,
@@ -452,6 +461,8 @@ def photovoltaic_power_output_series(
     )
     try:
         resolved_surface = resolve_surface_geometry(
+            mounting=mounting,
+            tracking_type=tracking_type,
             optimise=optimise,
             optimiser_method=optimiser_method,
             longitude=longitude,
@@ -503,6 +514,8 @@ def photovoltaic_power_output_series(
         elevation=elevation,
         surface_orientation=resolved_surface.surface_orientation,
         surface_tilt=resolved_surface.surface_tilt,
+        mounting=resolved_surface.mounting,
+        tracking_type=resolved_surface.tracking_type,
         timestamps=timestamps,
         timezone=timezone,
         global_horizontal_irradiance=global_horizontal_irradiance,
@@ -668,6 +681,15 @@ def photovoltaic_power_output_series(
             # extra_legend_labels=["Rear-side Photovoltaic Power"],
             unit=POWER_UNIT,
             terminal_width_fraction=terminal_width_fraction,
+        )
+        from pvgis.api.plot import uniplot_tracked_poses_from_components
+
+        uniplot_tracked_poses_from_components(
+            photovoltaic_power_output_series.components,
+            timestamps,
+            angle_output_units=angle_output_units,
+            terminal_width_fraction=terminal_width_fraction,
+            resample_large_series=resample_large_series,
         )
     if metadata:
 

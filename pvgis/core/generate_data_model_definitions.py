@@ -16,6 +16,7 @@ PVGIS_DATA_MODEL_YAML_DEFINITIONS = [
     "shading.yaml",
     "surface_orientation.yaml",
     "surface_tilt.yaml",
+    "tracked_surface_position.yaml",
     "perigee_offset.yaml",
     "eccentricity_correction_factor.yaml",
     "temperature.yaml",

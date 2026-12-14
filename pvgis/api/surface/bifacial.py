@@ -68,59 +68,37 @@ def calculate_rear_side_surface_position(
     >>> print(f"Rear orientation: {rear_orientation.value:.2f} rad")
     >>> print(f"Rear tilt: {rear_tilt.value:.2f} rad")
     """
-    # NOTE THIS HAS TO CHANGE IN THE FUTURE, as the arguments should be SurfaceOrientation and SurfaceTilt objects ALWAYS!
-    if isinstance(surface_orientation, (float, int)):
-        surface_orientation = SurfaceOrientation(
-            value=float(surface_orientation),
-            unit=angle_output_units,
-        )
-    if isinstance(surface_tilt, (float, int)):
-        surface_tilt = SurfaceTilt(
-            value=float(surface_tilt),
-            unit=angle_output_units,
-        )
+    from pvgis.api.surface.tracking import as_radians_array
 
-    # NOTE Handle arrays here. This occurs with the optimizer.
-    if isinstance(surface_orientation, np.ndarray):
-        surface_orientation = SurfaceOrientation(
-            value=surface_orientation.item(),
-            unit=angle_output_units,
-        )
-    if isinstance(surface_tilt, np.ndarray):
-        surface_tilt = SurfaceTilt(
-            value=surface_tilt.item(),
-            unit=angle_output_units,
-        )
+    # Scalars, angle models, or tracked pose series.
+    if isinstance(surface_orientation, (SurfaceOrientation, SurfaceTilt)):
+        if surface_orientation.unit == DEGREES:
+            logger.debug(
+                "i [bold]Converting[/bold] the [magenta]surface orientation[/magenta] to [magenta]radians[/magenta]..."
+            )
+            orientation = np.asarray(radians(surface_orientation.value), dtype=float)
+        else:
+            orientation = as_radians_array(surface_orientation)
+    else:
+        orientation = as_radians_array(surface_orientation)
 
-    if surface_orientation.unit == DEGREES or surface_tilt.unit == DEGREES:
-        logger.debug(
-            "i [bold]Converting[/bold] the [magenta]surface orientation and tilt[/magenta] to [magenta]radians[/magenta]..."
-        )
-        surface_orientation = SurfaceOrientation(
-            value=radians(surface_orientation.value),
-            unit=RADIANS,
-        )
-        surface_tilt = SurfaceTilt(
-            value=radians(surface_tilt.value),
-            unit=RADIANS,
-        )
+    if isinstance(surface_tilt, (SurfaceOrientation, SurfaceTilt)):
+        if surface_tilt.unit == DEGREES:
+            logger.debug(
+                "i [bold]Converting[/bold] the [magenta]surface tilt[/magenta] to [magenta]radians[/magenta]..."
+            )
+            tilt = np.asarray(radians(surface_tilt.value), dtype=float)
+        else:
+            tilt = as_radians_array(surface_tilt)
+    else:
+        tilt = as_radians_array(surface_tilt)
 
-    rear_side_surface_orientation = surface_orientation.value + pi
-    # NOTE Normalize orientation to 0-2π range (0-360°)
-    rear_side_surface_orientation = rear_side_surface_orientation % (2 * pi)
-    rear_side_surface_orientation = SurfaceOrientation(
-        value=rear_side_surface_orientation,
-        unit=ANGLE_OUTPUT_UNITS_DEFAULT,
-    )
-    rear_side_surface_tilt = pi - surface_tilt.value
-    rear_side_surface_tilt = SurfaceTilt(
-        value=rear_side_surface_tilt,
-        unit=ANGLE_OUTPUT_UNITS_DEFAULT,
-    )
+    rear_side_surface_orientation = np.mod(orientation + pi, 2 * pi)
+    rear_side_surface_tilt = pi - tilt
 
-    # return rear_side_surface_orientation, rear_side_surface_tilt
-
-    return (
-        rear_side_surface_orientation.value,
-        rear_side_surface_tilt.value,
-    )
+    if rear_side_surface_orientation.size == 1:
+        return (
+            float(rear_side_surface_orientation.reshape(-1)[0]),
+            float(rear_side_surface_tilt.reshape(-1)[0]),
+        )
+    return rear_side_surface_orientation, rear_side_surface_tilt

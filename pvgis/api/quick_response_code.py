@@ -16,6 +16,7 @@ from pvgis.core.arrays import create_array
 from pvgis.api.utilities.conversions import round_float_values
 from pvgis.constants import (
     ARRAY_BACKEND_DEFAULT,
+    AXIS_TILT_COLUMN_NAME,
     BATTERY_PERFORMANCE_COLUMN_NAME,
     DATA_TYPE_DEFAULT,
     DEGREES,
@@ -34,6 +35,10 @@ from pvgis.constants import (
     SYSTEM_EFFICIENCY_COLUMN_NAME,
     SURFACE_ORIENTATION_NAME,
     SURFACE_TILT_NAME,
+    TRACKED_POSE_SOLAR_ALTITUDE_COLUMN_NAME,
+    TRACKED_SURFACE_ORIENTATION_COLUMN_NAME,
+    TRACKED_SURFACE_TILT_COLUMN_NAME,
+    TRACKING_TYPE_COLUMN_NAME,
     UNITS_COLUMN_NAME,
 )
 
@@ -526,6 +531,135 @@ def _format_mean_diurnal_anchor_for_qr(
         f"Tilt {round_float_values(pose['tilt'], rounding_places)}"
     )
 
+
+def generate_quick_response_code_tracked_surface_position(
+    dictionary: dict,
+    longitude: float,
+    latitude: float,
+    elevation: float | None = None,
+    timestamps: DatetimeIndex = DatetimeIndex([datetime.now()]),
+    rounding_places: int = ROUNDING_PLACES_DEFAULT,
+    timezone=None,
+    output_type: QuickResponseCode = QuickResponseCode.Base64,
+) -> str | Image | None:
+    """QR for a tracked-surface run: identity + mean diurnal pose anchors.
+
+    Encodes location, tracking setup, time span, fingerprint, and three
+    stable panel poses from the **mean diurnal profile** (morning / noon /
+    evening local hours averaged over the whole series). Single-axis types
+    also get daytime tracker rotation min…max over the run.
+    """
+    tracking_type = dictionary.get(TRACKING_TYPE_COLUMN_NAME)
+    axis_tilt = dictionary.get(AXIS_TILT_COLUMN_NAME)
+    units = dictionary.get(UNITS_COLUMN_NAME)
+    orientation = dictionary.get(SURFACE_ORIENTATION_COLUMN_NAME, [])
+    tilt = dictionary.get(SURFACE_TILT_COLUMN_NAME, [])
+    solar_altitude = dictionary.get(TRACKED_POSE_SOLAR_ALTITUDE_COLUMN_NAME)
+
+    data = ""
+    data += "Latitude " + str(round_float_values(latitude, rounding_places)) + ", "
+    data += "Longitude " + str(round_float_values(longitude, rounding_places)) + ", "
+    if elevation is not None:
+        data += "Elevation " + str(int(elevation)) + ",\n"
+    data += "Mounting Tracking"
+    if tracking_type is not None:
+        data += ", Tracking Type " + str(
+            tracking_type.value if hasattr(tracking_type, "value") else tracking_type
+        )
+    if axis_tilt is not None:
+        data += (
+            ", Axis Tilt "
+            + str(round_float_values(float(axis_tilt), rounding_places))
+        )
+    if units:
+        data += ", Units " + str(units)
+    data += ",\n"
+    data += "Start " + str(timestamps[0].strftime("%Y-%m-%d %H:%M")) + ", "
+    data += "End " + str(timestamps[-1].strftime("%Y-%m-%d %H:%M")) + ",\n"
+
+    if solar_altitude is not None:
+        anchors = _tracked_pose_mean_diurnal_anchors(
+            timestamps,
+            orientation,
+            tilt,
+            solar_altitude,
+            angle_output_units=units,
+            timezone=timezone,
+        )
+        if anchors is not None:
+            data += f"Mean day ({anchors['timezone']}),\n"
+            data += (
+                _format_mean_diurnal_anchor_for_qr(
+                    "Morning", anchors["morning"], rounding_places
+                )
+                + ",\n"
+            )
+            data += (
+                _format_mean_diurnal_anchor_for_qr(
+                    "Noon", anchors["noon"], rounding_places
+                )
+                + ",\n"
+            )
+            data += (
+                _format_mean_diurnal_anchor_for_qr(
+                    "Evening", anchors["evening"], rounding_places
+                )
+                + ",\n"
+            )
+
+    # Joint travel for single-axis trackers (radians → display units).
+    tracked_orientation = dictionary.get(TRACKED_SURFACE_ORIENTATION_COLUMN_NAME)
+    tracked_tilt = dictionary.get(TRACKED_SURFACE_TILT_COLUMN_NAME)
+    if (
+        tracking_type is not None
+        and tracked_orientation is not None
+        and tracked_tilt is not None
+        and solar_altitude is not None
+    ):
+        from pvgis.api.plot import tracker_rotation_from_pose
+
+        rotation = tracker_rotation_from_pose(
+            numpy.asarray(tracked_tilt, dtype=float),
+            numpy.asarray(tracked_orientation, dtype=float),
+            tracking_type.value
+            if hasattr(tracking_type, "value")
+            else str(tracking_type),
+        )
+        if rotation is not None:
+            altitude = numpy.asarray(solar_altitude, dtype=float).reshape(-1)
+            daytime = altitude > 0.0
+            if daytime.shape == rotation.shape and numpy.any(daytime):
+                rotation_day = rotation[daytime]
+                to_display = (
+                    numpy.degrees if units == DEGREES else (lambda x: x)
+                )
+                data += (
+                    "Rotation "
+                    + str(
+                        round_float_values(
+                            float(to_display(numpy.nanmin(rotation_day))),
+                            rounding_places,
+                        )
+                    )
+                    + "..."
+                    + str(
+                        round_float_values(
+                            float(to_display(numpy.nanmax(rotation_day))),
+                            rounding_places,
+                        )
+                    )
+                    + ",\n"
+                )
+
+    fingerprint = dictionary.get(FINGERPRINT_COLUMN_NAME)
+    if fingerprint is not None:
+        data += "Fingerprint " + str(fingerprint) + ", "
+
+    from pvgis._version import __version__
+
+    data += f"PVGIS v6 ({__version__})"
+
+    return _encode_quick_response_code(data, output_type=output_type)
 
 
 def generate_quick_response_code_optimal_surface_position(

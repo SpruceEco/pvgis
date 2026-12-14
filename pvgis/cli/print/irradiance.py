@@ -30,8 +30,8 @@ from pvgis.core.labels import parse_individual_surface_series_key
 from pvgis.constants import (
     CONSUMPTION_COLUMN_NAME,
     EFFICIENCY_COLUMN_NAME,
-    ENERGY_LOST_COLUMN_NAME,
-    ENERGY_MISSING_COLUMN_NAME,
+    ENERGY_SURPLUS_COLUMN_NAME,
+    ENERGY_DEFICIT_COLUMN_NAME,
     ENERGY_USED_COLUMN_NAME,
     PEAK_POWER_UNIT_NAME,
     PHOTOVOLTAIC_POWER_COLUMN_NAME,
@@ -93,8 +93,11 @@ from pvgis.constants import (
     SHADING_STATES_COLUMN_NAME,
     SOLAR_CONSTANT_COLUMN_NAME,
     SOLAR_POSITIONS_TO_HORIZON_COLUMN_NAME,
+    AXIS_TILT_COLUMN_NAME,
+    MOUNTING_COLUMN_NAME,
     SURFACE_ORIENTATION_COLUMN_NAME,
     SURFACE_TILT_COLUMN_NAME,
+    TRACKING_TYPE_COLUMN_NAME,
     SYMBOL_LOSS,
     SYMBOL_LOSS_NAME,
     SYMBOL_MEAN,
@@ -183,8 +186,8 @@ KEYS_TO_SUM = {
     PRODUCED_ENERGY_COLUMN_NAME,
     CONSUMPTION_COLUMN_NAME,
     ENERGY_USED_COLUMN_NAME,
-    ENERGY_LOST_COLUMN_NAME,
-    ENERGY_MISSING_COLUMN_NAME,
+    ENERGY_SURPLUS_COLUMN_NAME,
+    ENERGY_DEFICIT_COLUMN_NAME,
     EFFECTIVE_GLOBAL_IRRADIANCE_COLUMN_NAME,
     EFFECTIVE_DIRECT_IRRADIANCE_COLUMN_NAME,
     EFFECTIVE_DIFFUSE_IRRADIANCE_COLUMN_NAME,
@@ -586,6 +589,11 @@ def _append_series_value_cell(
         return
 
     if isinstance(value, str):
+        if column_name in (MOUNTING_COLUMN_NAME, TRACKING_TYPE_COLUMN_NAME):
+            from pvgis.cli.formatting import format_mounting_or_tracking_label
+
+            row.append(format_mounting_or_tracking_label(value))
+            return
         position_style = _style_for_sun_horizon_position(value)
         if position_style is not None:
             row.append(Text(value, style=position_style))
@@ -647,44 +655,92 @@ def print_irradiance_table_2(
     if elevation:
         caption += f", Elevation: [bold]{elevation} m[/bold]"
 
-    surface_orientation = round_float_values(
+    from pvgis.api.surface.mounting import MountingType, TrackingType
+
+    mounting = dictionary.get(MOUNTING_COLUMN_NAME)
+    tracking_type = dictionary.get(TRACKING_TYPE_COLUMN_NAME)
+    is_tracking = mounting in (MountingType.tracking.value, MountingType.tracking)
+    include_axis_tilt = tracking_type in {
+        TrackingType.vertical.value,
+        TrackingType.inclined.value,
+        TrackingType.vertical,
+        TrackingType.inclined,
+    }
+
+    surface_orientation_value = round_float_values(
         (
             dictionary.get(SURFACE_ORIENTATION_COLUMN_NAME, None)
-            if surface_orientation
+            if surface_orientation and not is_tracking
             else None
         ),
         rounding_places,
     )
-    surface_tilt = round_float_values(
-        dictionary.get(SURFACE_TILT_COLUMN_NAME, None) if surface_tilt else None,
+    surface_tilt_value = round_float_values(
+        (
+            dictionary.get(SURFACE_TILT_COLUMN_NAME, None)
+            if surface_tilt and not is_tracking
+            else None
+        ),
         rounding_places,
     )
+    axis_tilt_value = None
+    if is_tracking and include_axis_tilt:
+        axis_tilt_value = round_float_values(
+            dictionary.get(AXIS_TILT_COLUMN_NAME, None),
+            rounding_places,
+        )
 
     effective_angle_output_units = resolve_angle_output_units(
         angle_output_units, dictionary
     )
 
-    if any(
+    if is_tracking or any(
         val is not None
-        # for val in [surface_orientation, surface_tilt, rear_side_surface_orientation, rear_side_surface_tilt]
-        for val in [surface_orientation, surface_tilt]
+        for val in [surface_orientation_value, surface_tilt_value, axis_tilt_value]
     ):
         caption += "\n[underline]Position[/underline]  "
 
-    if surface_orientation is not None:
-        caption += (
-            f"{get_display_column_name(SURFACE_ORIENTATION_COLUMN_NAME)}: "
-            f"[bold]{surface_orientation}[/bold], "
-        )
+    if is_tracking:
+        from pvgis.cli.formatting import format_mounting_or_tracking_label
 
-    if surface_tilt is not None:
         caption += (
-            f"{get_display_column_name(SURFACE_TILT_COLUMN_NAME)}: "
-            f"[bold]{surface_tilt}[/bold] "
+            f"{get_display_column_name(MOUNTING_COLUMN_NAME)}: "
+            f"[bold]{format_mounting_or_tracking_label(mounting)}[/bold], "
         )
+        if tracking_type is not None:
+            caption += (
+                f"{get_display_column_name(TRACKING_TYPE_COLUMN_NAME)}: "
+                f"[bold]{format_mounting_or_tracking_label(tracking_type)}[/bold]"
+            )
+            if axis_tilt_value is not None:
+                caption += (
+                    f", {get_display_column_name(AXIS_TILT_COLUMN_NAME)}: "
+                    f"[bold]{axis_tilt_value}[/bold] "
+                )
+            else:
+                caption += " "
+    else:
+        if surface_orientation_value is not None:
+            caption += (
+                f"{get_display_column_name(SURFACE_ORIENTATION_COLUMN_NAME)}: "
+                f"[bold]{surface_orientation_value}[/bold], "
+            )
+
+        if surface_tilt_value is not None:
+            caption += (
+                f"{get_display_column_name(SURFACE_TILT_COLUMN_NAME)}: "
+                f"[bold]{surface_tilt_value}[/bold] "
+            )
 
     # Units for both front-side and rear-side too !  Should _be_ the same !
-    if longitude or latitude or elevation or surface_orientation or surface_tilt:
+    if (
+        longitude
+        or latitude
+        or elevation
+        or is_tracking
+        or surface_orientation_value
+        or surface_tilt_value
+    ):
         caption = (
             f"[underline]Angular units[/underline] "
             f"[dim]{format_angle_units_caption(effective_angle_output_units)}[/dim]\n"
