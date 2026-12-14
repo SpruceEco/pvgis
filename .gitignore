@@ -318,8 +318,9 @@ tags
 *.nc
 !data/*.nc
 
-# Keep README/demo GIFs under docs/images/ (tracked via Git LFS; *.gif is ignored above)
+# Keep README/demo media under docs/images/ (tracked via Git LFS; image globs ignored above)
 !docs/images/*.gif
+!docs/images/*.png
 
 # EPW files
 *.epw
