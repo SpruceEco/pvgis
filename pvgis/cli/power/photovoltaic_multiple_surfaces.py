@@ -33,7 +33,7 @@ from pvgis.api.position.models import (
     SolarPositionModel,
     SolarTimeModel,
 )
-from pvgis.api.power.broadband_multiple_surfaces import (
+from pvgis.api.power.photovoltaic_multiple_surfaces import (
     calculate_photovoltaic_power_output_series_from_multiple_surfaces,
 )
 from pvgis.api.power.photovoltaic_module import (

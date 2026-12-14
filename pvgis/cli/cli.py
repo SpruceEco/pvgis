@@ -15,14 +15,14 @@ from typer._completion_shared import Shells
 from pvgis.cli import manual, surface, time, utilities
 from pvgis.cli.irradiance import irradiance
 from pvgis.cli.meteo import meteo
-from pvgis.cli.performance import performance
+from pvgis.cli.energy import energy
 from pvgis.cli.position import position
 from pvgis.cli.power import power
 from pvgis.cli.print.citation import print_citation_text
 from pvgis.cli.print.conventions import print_pvgis_conventions
 from pvgis.cli.print.symbols import print_pvgis_symbols
 from pvgis.cli.rich_help_panel_names import (
-    rich_help_panel_performance,
+    rich_help_panel_energy,
     rich_help_panel_position,
     rich_help_panel_reference,
     rich_help_panel_series,
@@ -89,16 +89,16 @@ app_completion.command(
 )(install)
 
 app.add_typer(
-    performance.app,
-    name="performance",
+    energy.app,
+    name="energy",
     no_args_is_help=True,
-    rich_help_panel=rich_help_panel_performance,
+    rich_help_panel=rich_help_panel_energy,
 )
 app.add_typer(
     power.app,
     name="power",
     no_args_is_help=True,
-    rich_help_panel=rich_help_panel_performance,
+    rich_help_panel=rich_help_panel_energy,
 )
 # app.add_typer(
 #     uniplot.app,

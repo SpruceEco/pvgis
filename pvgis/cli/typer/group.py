@@ -14,6 +14,13 @@ class OrderCommands(TyperGroup):
             "diffuse",
             "ground-reflected",
             "extraterrestrial",
+            "series",
+            "summary",
+            "surface",
+            "surface-with-battery",
+            "battery",
+            "multiple-surfaces",
+            "multiple-surfaces-with-battery",
         ]
         ordered_commands = [command for command in order if command in self.commands]
         additional_commands = [

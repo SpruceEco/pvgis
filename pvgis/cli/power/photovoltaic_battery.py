@@ -1,14 +1,19 @@
-"""Hourly off-grid battery balance (power series CLI).
+"""Hourly photovoltaic-battery balance (power series CLI).
 
-``--photovoltaic-model`` chooses how photovoltaic power is built (simplified
-or pvgis). ``--performance-ratio`` sets the constant for the simplified
-model (default 0.68). ``--battery-model`` chooses SOC physics (simple,
-maximum-power-point, coupled-iv). ``--battery-type`` chooses the built-in
-chemistry / voltage table. ``--consumption-alignment`` chooses timezone
-(default) or legacy longitude roll.
+Canonical command: ``pvgis power series surface-with-battery`` or
+``battery``. Annual and monthly summary tables use
+``pvgis energy summary surface-with-battery`` or ``battery``.
+Multi-surface battery runs use ``… multiple-surfaces-with-battery``.
 
-Series output (SOC CSV / uniplot / statistics) lives here. Annual and monthly
-summary tables live under ``pvgis performance battery``.
+``--photovoltaic-model`` chooses how photovoltaic power is built (pvgis
+default, or simplified). ``--system-efficiency-factor`` scales Simplified
+and PVGIS production (battery default 0.76). ``--battery-model`` chooses
+SOC physics (simple, maximum-power-point, coupled-iv). ``--battery-type``
+chooses the built-in chemistry / voltage table.
+``--consumption-alignment`` chooses timezone (default) or legacy
+longitude roll. Tracking requires ``--photovoltaic-model pvgis`` (error
+with simplified). Bifacial requires pvgis (simplified warns and ignores
+it). Option help text lives in :mod:`pvgis.cli.typer.battery`.
 """
 
 from __future__ import annotations
@@ -102,6 +107,12 @@ from pvgis.cli.typer.location import (
     typer_argument_longitude,
 )
 from pvgis.cli.typer.log import typer_option_log
+from pvgis.cli.typer.mounting import (
+    OPTIMISE_DEFAULT,
+    OPTIMISER_METHOD_DEFAULT,
+    typer_option_optimise,
+    typer_option_optimiser_method,
+)
 from pvgis.cli.typer.photovoltaic import (
     typer_option_bifacialy_factor,
     typer_option_module_height,
@@ -110,6 +121,11 @@ from pvgis.cli.typer.photovoltaic import (
     typer_option_photovoltaic_module_peak_power,
     typer_option_photovoltaic_module_type,
 )
+from pvgis.api.surface.parameter_models import (
+    SurfacePositionOptimizerMethod,
+    SurfacePositionOptimizerMode,
+)
+from pvgis.api.surface.resolve import resolve_surface_geometry
 from pvgis.cli.typer.position import (
     typer_argument_surface_orientation,
     typer_argument_surface_tilt,
@@ -153,6 +169,7 @@ from pvgis.cli.print.battery import (
 )
 from pvgis.cli.print.qr import QuickResponseCode
 from pvgis.cli.typer.output import (
+    typer_option_angle_output_units,
     typer_option_command_metadata,
     typer_option_csv,
     typer_option_fingerprint,
@@ -168,8 +185,8 @@ from pvgis.cli.typer.battery import (
     typer_option_battery_type,
     typer_option_consumption_alignment,
     consumption_from_option,
+    resource_group_name,
     typer_option_consumption,
-    typer_option_performance_ratio,
     typer_option_photovoltaic_model,
 )
 from pvgis.cli.typer.plot import (
@@ -188,8 +205,10 @@ from pvgis.constants import (
     ANALYSIS_FLAG_DEFAULT,
     ARRAY_BACKEND_DEFAULT,
     ATMOSPHERIC_REFRACTION_FLAG_DEFAULT,
+    BATTERY_PERFORMANCE_COLUMN_NAME,
     BIFACIALY_FACTOR_DEFAULT,
     CSV_PATH_DEFAULT,
+    ENERGY_CAPACITY_COLUMN_NAME,
     DATA_TYPE_DEFAULT,
     DEGREES,
     DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
@@ -208,9 +227,11 @@ from pvgis.constants import (
     MODULE_LENGTH_DEFAULT,
     MULTI_THREAD_FLAG_DEFAULT,
     NEIGHBOR_LOOKUP_DEFAULT,
-    PERFORMANCE_RATIO,
     PERIGEE_OFFSET,
     PHOTOVOLTAIC_MODULE_DEFAULT,
+    PHOTOVOLTAIC_POWER_COLUMN_NAME,
+    PHOTOVOLTAIC_POWER_NAME,
+    POWER_UNIT,
     QUIET_FLAG_DEFAULT,
     RADIANS,
     RANDOM_TIMESTAMPS_FLAG_DEFAULT,
@@ -223,7 +244,7 @@ from pvgis.constants import (
     SURFACE_ORIENTATION_DEFAULT,
     SURFACE_TILT_COLUMN_NAME,
     SURFACE_TILT_DEFAULT,
-    SYSTEM_EFFICIENCY_DEFAULT,
+    SYSTEM_EFFICIENCY_BATTERY_DEFAULT,
     TEMPERATURE_DEFAULT,
     TERMINAL_WIDTH_FRACTION,
     TOLERANCE_DEFAULT,
@@ -264,6 +285,50 @@ def _series_from_constant_or_path(source: str) -> np.ndarray:
     return np.array([float(source)], dtype=float)
 
 
+def _resample_series_for_uniplot(
+    values: np.ndarray,
+    timestamps: DatetimeIndex,
+    *,
+    base_title: str,
+) -> tuple[np.ndarray, DatetimeIndex, str, bool]:
+    """Downsample long hourly power/SOC series for terminal plots.
+
+    Returns
+    -------
+    values, timestamps, title, was_resampled
+        ``was_resampled`` is ``True`` when daily or monthly means were used.
+        Tracked pose plots should not reuse this flag: mean-resampling angles
+        erases diurnal tracking motion.
+    """
+    number_of_steps = int(np.asarray(values).size)
+    hours_per_day = 24
+    plot_timestamps = DatetimeIndex(timestamps)
+    series = np.asarray(values, dtype=float).reshape(-1)
+    if number_of_steps > hours_per_day * 400:
+        import xarray as xr
+
+        data_array = xr.DataArray(series, coords=[plot_timestamps], dims=["time"])
+        data_array = data_array.resample(time="1MS").mean()
+        return (
+            np.asarray(data_array.values, dtype=float),
+            DatetimeIndex(data_array.time.values),
+            f"{base_title} (monthly mean)",
+            True,
+        )
+    if number_of_steps > hours_per_day * 45:
+        import xarray as xr
+
+        data_array = xr.DataArray(series, coords=[plot_timestamps], dims=["time"])
+        data_array = data_array.resample(time="1D").mean()
+        return (
+            np.asarray(data_array.values, dtype=float),
+            DatetimeIndex(data_array.time.values),
+            f"{base_title} (daily mean)",
+            True,
+        )
+    return series, plot_timestamps, base_title, False
+
+
 def _emit_battery_cli_output(
     *,
     ctx: typer.Context,
@@ -293,6 +358,7 @@ def _emit_battery_cli_output(
     index: bool,
     timezone: ZoneInfo | None = None,
     time_offset_hours: float = 0.0,
+    angle_output_units: str = RADIANS,
 ) -> None:
     """Shared power/performance CLI output (series vs summary tables).
 
@@ -311,10 +377,12 @@ def _emit_battery_cli_output(
     photovoltaic_model, battery_model, battery_type : enum
         Mode labels stored on components and QR metadata.
     output : {``series``, ``summary``}
-        ``series`` for ``power battery``; ``summary`` for ``performance battery``.
+        ``series`` for ``power series surface-with-battery`` or ``battery``;
+        ``summary`` for ``energy summary surface-with-battery`` or ``battery``
+        (or the multiple-surfaces-with-battery leaves).
     quiet, verbose, rounding_places, analysis, statistics, groupby, uniplot,
     terminal_width_fraction, fingerprint, metadata, quick_response_code, csv,
-    index, timezone, time_offset_hours
+    index, timezone, time_offset_hours, angle_output_units
         Standard CLI output switches (same meaning as other power commands).
     """
     from pvgis.api.utilities.conversions import round_float_values
@@ -418,50 +486,58 @@ def _emit_battery_cli_output(
             data_array=np.asarray(power.value, dtype=float),
             timestamps=timestamps,
             groupby=groupby,
-            title="Off-grid state of charge",
+            title="State of charge",
             rounding_places=rounding_places,
         )
 
     if uniplot:
-        from pvgis.api.plot import uniplot_data_array_series
+        from pvgis.api.plot import (
+            uniplot_data_array_series,
+        )
 
-        capacity = float(power.energy_capacity_wh)
-        soc = np.asarray(power.value, dtype=float).reshape(-1)
         plot_timestamps = DatetimeIndex(timestamps)
-        # Terminal width cannot resolve multi-year hourly SOC (solid blob).
-        number_of_steps = soc.size
-        hours_per_day = 24
-        if number_of_steps > hours_per_day * 400:
-            import xarray as xr
-
-            data_array = xr.DataArray(soc, coords=[plot_timestamps], dims=["time"])
-            data_array = data_array.resample(time="1MS").mean()
-            soc = np.asarray(data_array.values, dtype=float)
-            plot_timestamps = DatetimeIndex(data_array.time.values)
-            title = "State of charge (monthly mean)"
-        elif number_of_steps > hours_per_day * 45:
-            import xarray as xr
-
-            data_array = xr.DataArray(soc, coords=[plot_timestamps], dims=["time"])
-            data_array = data_array.resample(time="1D").mean()
-            soc = np.asarray(data_array.values, dtype=float)
-            plot_timestamps = DatetimeIndex(data_array.time.values)
-            title = "State of charge (daily mean)"
-        else:
-            title = "State of charge"
-
+        photovoltaic_power = components.get(PHOTOVOLTAIC_POWER_COLUMN_NAME)
+        if photovoltaic_power is None:
+            photovoltaic_power = power.produced_wh
+        photovoltaic_power = np.asarray(photovoltaic_power, dtype=float).reshape(-1)
+        # Plot power only — ignore verbose-enriched ``_photovoltaic_title``
+        # (e.g. "… & effective components"), which describes table columns.
+        pv_values, pv_timestamps, pv_title, _ = _resample_series_for_uniplot(
+            photovoltaic_power,
+            plot_timestamps,
+            base_title=PHOTOVOLTAIC_POWER_NAME,
+        )
+        uniplot_data_array_series(
+            data_array=pv_values,
+            longitude=longitude,
+            latitude=latitude,
+            orientation=orientation,
+            tilt=tilt,
+            timestamps=pv_timestamps,
+            lines=True,
+            title=pv_title,
+            label="Photovoltaic Power",
+            unit=POWER_UNIT,
+            terminal_width_fraction=terminal_width_fraction,
+        )
+        capacity = float(power.energy_capacity_wh)
+        soc, soc_timestamps, soc_title, _ = _resample_series_for_uniplot(
+            np.asarray(power.value, dtype=float).reshape(-1),
+            plot_timestamps,
+            base_title="State of charge",
+        )
         uniplot_data_array_series(
             data_array=soc,
             longitude=longitude,
             latitude=latitude,
             orientation=orientation,
             tilt=tilt,
-            timestamps=plot_timestamps,
+            timestamps=soc_timestamps,
             lines=True,
             color=False,
             y_min=0.0,
             y_max=capacity if capacity > 0.0 else None,
-            title=title,
+            title=soc_title,
             label="SOC",
             unit="Wh",
             terminal_width_fraction=terminal_width_fraction,
@@ -482,11 +558,30 @@ def _emit_battery_cli_output(
     if csv:
         from pvgis.cli.write import write_irradiance_csv
 
+        # Series CSV only — drop nested / scalar metadata that is not a
+        # per-timestamp column (battery_performance would break the zipper).
+        csv_dictionary = {
+            key: value
+            for key, value in components.items()
+            if key
+            not in {
+                BATTERY_PERFORMANCE_COLUMN_NAME,
+                ENERGY_CAPACITY_COLUMN_NAME,
+                "longitude",
+                "latitude",
+                "elevation",
+                "photovoltaic_model",
+                "battery_model",
+                "battery_type",
+                "_photovoltaic_title",
+            }
+            and not isinstance(value, dict)
+        }
         write_irradiance_csv(
             longitude=longitude,
             latitude=latitude,
             timestamps=timestamps,
-            dictionary=components,
+            dictionary=csv_dictionary,
             filename=csv,
             index=index,
         )
@@ -501,15 +596,21 @@ def battery(
         float, typer_argument_surface_orientation
     ] = SURFACE_ORIENTATION_DEFAULT,
     surface_tilt: Annotated[float, typer_argument_surface_tilt] = SURFACE_TILT_DEFAULT,
+    optimise: Annotated[
+        SurfacePositionOptimizerMode | None, typer_option_optimise
+    ] = OPTIMISE_DEFAULT,
+    optimiser_method: Annotated[
+        SurfacePositionOptimizerMethod, typer_option_optimiser_method
+    ] = OPTIMISER_METHOD_DEFAULT,
+    angle_output_units: Annotated[
+        str, typer_option_angle_output_units
+    ] = RADIANS,
     timestamps: Annotated[DatetimeIndex | None, typer_argument_timestamps] = str(
         Timestamp.now()
     ),
     photovoltaic_model: Annotated[
         PhotovoltaicModel, typer_option_photovoltaic_model
-    ] = PhotovoltaicModel.simplified,
-    performance_ratio: Annotated[
-        float, typer_option_performance_ratio
-    ] = PERFORMANCE_RATIO,
+    ] = PhotovoltaicModel.pvgis,
     battery_model: Annotated[
         BatteryModel, typer_option_battery_model
     ] = BatteryModel.simple,
@@ -610,7 +711,7 @@ def battery(
     peak_power: Annotated[float, typer_option_photovoltaic_module_peak_power] = 1.0,
     system_efficiency: Annotated[
         float | None, typer_option_system_efficiency
-    ] = SYSTEM_EFFICIENCY_DEFAULT,
+    ] = SYSTEM_EFFICIENCY_BATTERY_DEFAULT,
     power_model: Annotated[
         PhotovoltaicModulePerformanceModel, typer_option_pv_power_algorithm
     ] = PhotovoltaicModulePerformanceModel.king,
@@ -636,7 +737,10 @@ def battery(
         bool,
         typer.Option(
             "--uniplot/--no-uniplot",
-            help="Plot the state-of-charge time series in the terminal",
+            help=(
+                "Plot photovoltaic power, tracked poses (when "
+                "--mounting Tracking), and state-of-charge in the terminal"
+            ),
             rich_help_panel=rich_help_panel_plotting,
         ),
     ] = UNIPLOT_FLAG_DEFAULT,
@@ -655,17 +759,24 @@ def battery(
 ):
     """Balance a battery against hourly photovoltaic power and consumption.
 
-    Under ``pvgis power battery`` the default output is the hourly state-of-charge
-    series (same style as other power commands). Under ``pvgis performance
-    battery`` the output is the photovoltaic analysis table plus annual /
-    monthly battery summary tables (add ``--uniplot`` for the charge-state
-    frequency plot). PV analysis is on by default only for ``performance``;
-    use ``--analysis`` under ``power`` to opt in.
+    Under ``pvgis power series surface-with-battery`` or ``battery`` the
+    default output is the hourly state-of-charge series (same style as other
+    power commands). Under ``pvgis energy summary surface-with-battery`` or
+    ``battery`` the output is the photovoltaic analysis table plus annual /
+    monthly battery summary tables (add ``--uniplot`` for PV power, tracked
+    poses when mounting is tracking, SOC, and the charge-state frequency
+    plot). PV analysis is on by default only for ``energy``; use
+    ``--analysis`` under ``power`` to opt in.
+
+    Tracking mounts (``--mounting Tracking --tracking-type …``) use the same
+    PV cascade as ``power series surface`` and require ``--photovoltaic-model
+    pvgis`` (default; simplified raises). Bifacial also requires pvgis
+    (simplified warns and ignores it).
 
     Notes
     -----
-    ``--photovoltaic-model`` chooses how PV Wh is built (``simplified`` or
-    ``pvgis``). ``--battery-model`` chooses SOC physics (``simple``,
+    ``--photovoltaic-model`` chooses how PV Wh is built (``pvgis`` default
+    or ``simplified``). ``--battery-model`` chooses SOC physics (``simple``,
     ``maximum-power-point``, or ``coupled-iv``). ``coupled-iv`` ignores
     ``--photovoltaic-model`` and uses the built-in CSI power surface.
     Option help text lives in :mod:`pvgis.cli.typer.battery`.
@@ -685,17 +796,10 @@ def battery(
             "and --direct-horizontal-irradiance."
         )
 
-    parent_name = ""
-    if ctx.parent is not None:
-        parent_name = getattr(ctx.parent, "info", None)
-        parent_name = getattr(parent_name, "name", "") or ""
-        if not parent_name:
-            parent_name = getattr(ctx.parent, "command", None)
-            parent_name = getattr(parent_name, "name", "") or ""
     output: Literal["series", "summary"] = (
-        "summary" if parent_name == "performance" else "series"
+        "summary" if resource_group_name(ctx) == "energy" else "series"
     )
-    # PV analysis belongs to ``performance`` by default; ``power`` is opt-in.
+    # PV analysis belongs to ``energy`` by default; ``power`` is opt-in.
     analysis_source = ctx.get_parameter_source("analysis")
     if output == "summary" and analysis_source != ParameterSource.COMMANDLINE:
         analysis = True
@@ -849,59 +953,116 @@ def battery(
     )
     tilt = surface_tilt.value if hasattr(surface_tilt, "value") else surface_tilt
 
-    result = calculate_battery_performance(
-        photovoltaic_model=photovoltaic_model,
-        battery_model=battery_model,
-        battery_type=battery_type,
-        consumption_alignment=consumption_alignment,
-        performance_ratio=performance_ratio,
-        longitude=longitude,
-        latitude=latitude,
-        elevation=elevation,
-        surface_orientation=orientation,
-        surface_tilt=tilt,
-        timestamps=timestamps,
-        timezone=timezone,
-        global_horizontal_irradiance=irradiance_series,
-        direct_horizontal_irradiance=direct_series,
-        spectral_factor_series=spectral_factor_series,
-        temperature_series=temperature_series,
-        wind_speed_series=wind_speed_series,
-        linke_turbidity_factor_series=linke_turbidity_factor_series,
-        apply_atmospheric_refraction=apply_atmospheric_refraction,
-        refracted_solar_zenith=refracted_solar_zenith,
-        albedo=albedo,
-        apply_reflectivity_factor=apply_reflectivity_factor,
-        solar_position_model=solar_position_model,
-        sun_horizon_position=sun_horizon_position,
-        solar_incidence_model=solar_incidence_model,
-        zero_negative_solar_incidence_angle=zero_negative_solar_incidence_angle,
-        solar_time_model=solar_time_model,
-        solar_constant=solar_constant,
-        perigee_offset=perigee_offset,
-        eccentricity_correction_factor=eccentricity_correction_factor,
-        horizon_profile=horizon_profile,
-        shading_model=shading_model,
-        shading_states=shading_states,
-        angle_output_units=RADIANS,
-        photovoltaic_module_type=photovoltaic_module_type,
-        bifacialy_factor=bifacialy_factor,
-        module_height=module_height,
-        module_length=module_length,
-        photovoltaic_module=photovoltaic_module,
-        peak_power=peak_power,
-        system_efficiency=system_efficiency,
-        power_model=power_model,
-        temperature_model=temperature_model,
-        efficiency=efficiency,
-        battery_capacity_wh=battery_size,
-        cutoff_percent=battery_cutoff,
-        consumption=consumption_from_option(consumption),
-        dtype=dtype,
-        array_backend=array_backend,
-        verbose=verbose,
-        log=log,
-    )
+    try:
+        resolved_surface = resolve_surface_geometry(
+            optimise=optimise,
+            optimiser_method=optimiser_method,
+            longitude=longitude,
+            latitude=latitude,
+            elevation=elevation,
+            surface_orientation=float(orientation),
+            surface_tilt=float(tilt),
+            timestamps=timestamps,
+            timezone=timezone,
+            global_horizontal_irradiance=irradiance_series
+            if not isinstance(irradiance_series, (str, Path))
+            else None,
+            direct_horizontal_irradiance=direct_series
+            if not isinstance(direct_series, (str, Path))
+            else None,
+            spectral_factor_series=spectral_factor_series,
+            temperature_series=temperature_series,
+            wind_speed_series=wind_speed_series,
+            linke_turbidity_factor_series=linke_turbidity_factor_series,
+            horizon_profile=horizon_profile,
+            shading_model=shading_model,
+            shading_states=shading_states,
+            photovoltaic_module=photovoltaic_module,
+            photovoltaic_module_type=photovoltaic_module_type,
+            module_height=module_height,
+            module_length=module_length,
+            bifacialy_factor=bifacialy_factor,
+            apply_atmospheric_refraction=apply_atmospheric_refraction,
+            refracted_solar_zenith=refracted_solar_zenith,
+            albedo=albedo,
+            apply_reflectivity_factor=(
+                apply_reflectivity_factor
+                if apply_reflectivity_factor is not None
+                else True
+            ),
+            solar_position_model=solar_position_model,
+            sun_horizon_position=sun_horizon_position,
+            solar_incidence_model=solar_incidence_model,
+            zero_negative_solar_incidence_angle=zero_negative_solar_incidence_angle,
+            solar_time_model=solar_time_model,
+            solar_constant=solar_constant,
+            perigee_offset=perigee_offset,
+            eccentricity_correction_factor=eccentricity_correction_factor,
+            peak_power=peak_power,
+            system_efficiency=system_efficiency,
+            power_model=power_model,
+            temperature_model=temperature_model,
+            efficiency=efficiency,
+            verbose=verbose,
+            log=log,
+        )
+        orientation = resolved_surface.surface_orientation
+        tilt = resolved_surface.surface_tilt
+
+        result = calculate_battery_performance(
+            photovoltaic_model=photovoltaic_model,
+            battery_model=battery_model,
+            battery_type=battery_type,
+            consumption_alignment=consumption_alignment,
+            longitude=longitude,
+            latitude=latitude,
+            elevation=elevation,
+            surface_orientation=orientation,
+            surface_tilt=tilt,
+            timestamps=timestamps,
+            timezone=timezone,
+            global_horizontal_irradiance=irradiance_series,
+            direct_horizontal_irradiance=direct_series,
+            spectral_factor_series=spectral_factor_series,
+            temperature_series=temperature_series,
+            wind_speed_series=wind_speed_series,
+            linke_turbidity_factor_series=linke_turbidity_factor_series,
+            apply_atmospheric_refraction=apply_atmospheric_refraction,
+            refracted_solar_zenith=refracted_solar_zenith,
+            albedo=albedo,
+            apply_reflectivity_factor=apply_reflectivity_factor,
+            solar_position_model=solar_position_model,
+            sun_horizon_position=sun_horizon_position,
+            solar_incidence_model=solar_incidence_model,
+            zero_negative_solar_incidence_angle=zero_negative_solar_incidence_angle,
+            solar_time_model=solar_time_model,
+            solar_constant=solar_constant,
+            perigee_offset=perigee_offset,
+            eccentricity_correction_factor=eccentricity_correction_factor,
+            horizon_profile=horizon_profile,
+            shading_model=shading_model,
+            shading_states=shading_states,
+            angle_output_units=angle_output_units,
+            photovoltaic_module_type=photovoltaic_module_type,
+            bifacialy_factor=bifacialy_factor,
+            module_height=module_height,
+            module_length=module_length,
+            photovoltaic_module=photovoltaic_module,
+            peak_power=peak_power,
+            system_efficiency=system_efficiency,
+            power_model=power_model,
+            temperature_model=temperature_model,
+            efficiency=efficiency,
+            battery_capacity_wh=battery_size,
+            cutoff_percent=battery_cutoff,
+            consumption=consumption_from_option(consumption),
+            dtype=dtype,
+            array_backend=array_backend,
+            verbose=verbose,
+            log=log,
+        )
+    except (ValueError, NotImplementedError) as error:
+        raise typer.BadParameter(str(error)) from error
     series_size = int(np.asarray(result.value).size)
     if timestamps is None or len(timestamps) != series_size:
         timestamps = _hourly_timestamps_covering(
@@ -917,8 +1078,12 @@ def battery(
         ctx=ctx,
         power=result,
         timestamps=timestamps,
-        longitude=convert_float_to_degrees_if_requested(longitude, DEGREES),
-        latitude=convert_float_to_degrees_if_requested(latitude, DEGREES),
+        longitude=convert_float_to_degrees_if_requested(
+            longitude, angle_output_units
+        ),
+        latitude=convert_float_to_degrees_if_requested(
+            latitude, angle_output_units
+        ),
         elevation=elevation,
         surface_orientation=orientation,
         surface_tilt=tilt,
@@ -941,4 +1106,5 @@ def battery(
         index=index,
         timezone=timezone,
         time_offset_hours=time_offset_hours,
+        angle_output_units=angle_output_units,
     )

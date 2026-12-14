@@ -1,9 +1,13 @@
-"""Hourly off-grid battery balance for multiple solar surfaces.
+"""Hourly photovoltaic-battery balance for multiple solar surfaces.
 
-Sibling of ``battery`` (same pattern as ``broadband_multiple_surfaces`` vs
-``broadband``). ``--surface-orientation``, ``--surface-tilt``, and
+Canonical command: ``pvgis power series multiple-surfaces-with-battery``
+(energy: ``pvgis energy summary multiple-surfaces-with-battery``).
+Sibling of ``series battery`` / ``series multiple-surfaces``.
+``--surface-orientation``, ``--surface-tilt``, and
 ``--peak-power`` are comma-separated lists of equal length; PV is summed
-before the battery solve.
+before the battery solve. Default ``--photovoltaic-model`` is ``pvgis``.
+Tracking requires pvgis (error with simplified). Bifacial requires pvgis
+(simplified warns and ignores it).
 """
 
 from __future__ import annotations
@@ -50,7 +54,7 @@ from pvgis.api.power.battery import (
     ConsumptionAlignment,
     PhotovoltaicModel,
     _hourly_timestamps_covering,
-    calculate_battery_performance_from_multiple_surfaces,
+    calculate_multiple_surfaces_battery_performance,
 )
 from pvgis.api.power.photovoltaic_module import (
     PhotovoltaicModuleModel,
@@ -64,7 +68,7 @@ from pvgis.api.series.global_horizontal_irradiance import (
 )
 from pvgis.api.series.time_series import get_time_series
 from pvgis.api.utilities.conversions import convert_float_to_degrees_if_requested
-from pvgis.cli.power.battery import (
+from pvgis.cli.power.photovoltaic_battery import (
     _emit_battery_cli_output,
     _series_from_constant_or_path,
 )
@@ -108,11 +112,12 @@ from pvgis.cli.typer.battery import (
     typer_option_battery_type,
     typer_option_consumption_alignment,
     consumption_from_option,
+    resource_group_name,
     typer_option_consumption,
-    typer_option_performance_ratio,
     typer_option_photovoltaic_model,
 )
 from pvgis.cli.typer.output import (
+    typer_option_angle_output_units,
     typer_option_command_metadata,
     typer_option_csv,
     typer_option_fingerprint,
@@ -197,7 +202,6 @@ from pvgis.constants import (
     MODULE_LENGTH_DEFAULT,
     MULTI_THREAD_FLAG_DEFAULT,
     NEIGHBOR_LOOKUP_DEFAULT,
-    PERFORMANCE_RATIO,
     PERIGEE_OFFSET,
     PHOTOVOLTAIC_MODULE_DEFAULT,
     QUIET_FLAG_DEFAULT,
@@ -210,7 +214,7 @@ from pvgis.constants import (
     STATISTICS_FLAG_DEFAULT,
     SURFACE_ORIENTATION_DEFAULT,
     SURFACE_TILT_DEFAULT,
-    SYSTEM_EFFICIENCY_DEFAULT,
+    SYSTEM_EFFICIENCY_BATTERY_DEFAULT,
     TEMPERATURE_DEFAULT,
     TERMINAL_WIDTH_FRACTION,
     TOLERANCE_DEFAULT,
@@ -221,7 +225,7 @@ from pvgis.constants import (
 )
 
 
-def battery_multiple_surfaces(
+def multiple_surfaces_battery(
     ctx: typer.Context,
     longitude: Annotated[float, typer_argument_longitude] = 0.0,
     latitude: Annotated[float, typer_argument_latitude] = 45.0,
@@ -232,15 +236,15 @@ def battery_multiple_surfaces(
     surface_tilt: Annotated[list | None, typer_option_surface_tilt_multi] = [
         float(SURFACE_TILT_DEFAULT)
     ],
+    angle_output_units: Annotated[
+        str, typer_option_angle_output_units
+    ] = RADIANS,
     timestamps: Annotated[DatetimeIndex | None, typer_argument_timestamps] = str(
         Timestamp.now()
     ),
     photovoltaic_model: Annotated[
         PhotovoltaicModel, typer_option_photovoltaic_model
-    ] = PhotovoltaicModel.simplified,
-    performance_ratio: Annotated[
-        float, typer_option_performance_ratio
-    ] = PERFORMANCE_RATIO,
+    ] = PhotovoltaicModel.pvgis,
     battery_model: Annotated[
         BatteryModel, typer_option_battery_model
     ] = BatteryModel.simple,
@@ -343,7 +347,7 @@ def battery_multiple_surfaces(
     ],
     system_efficiency: Annotated[
         float | None, typer_option_system_efficiency
-    ] = SYSTEM_EFFICIENCY_DEFAULT,
+    ] = SYSTEM_EFFICIENCY_BATTERY_DEFAULT,
     power_model: Annotated[
         PhotovoltaicModulePerformanceModel, typer_option_pv_power_algorithm
     ] = PhotovoltaicModulePerformanceModel.king,
@@ -369,7 +373,10 @@ def battery_multiple_surfaces(
         bool,
         typer.Option(
             "--uniplot/--no-uniplot",
-            help="Plot the state-of-charge time series in the terminal",
+            help=(
+                "Plot photovoltaic power, tracked poses (when "
+                "--mounting Tracking), and state-of-charge in the terminal"
+            ),
             rich_help_panel=rich_help_panel_plotting,
         ),
     ] = UNIPLOT_FLAG_DEFAULT,
@@ -406,15 +413,8 @@ def battery_multiple_surfaces(
             "and --direct-horizontal-irradiance."
         )
 
-    parent_name = ""
-    if ctx.parent is not None:
-        parent_name = getattr(ctx.parent, "info", None)
-        parent_name = getattr(parent_name, "name", "") or ""
-        if not parent_name:
-            parent_name = getattr(ctx.parent, "command", None)
-            parent_name = getattr(parent_name, "name", "") or ""
     output: Literal["series", "summary"] = (
-        "summary" if parent_name == "performance" else "series"
+        "summary" if resource_group_name(ctx) == "energy" else "series"
     )
     if (
         output == "summary"
@@ -571,12 +571,11 @@ def battery_multiple_surfaces(
     )
     tilt = surface_tilt.value if hasattr(surface_tilt, "value") else surface_tilt
 
-    result = calculate_battery_performance_from_multiple_surfaces(
+    result = calculate_multiple_surfaces_battery_performance(
         photovoltaic_model=photovoltaic_model,
         battery_model=battery_model,
         battery_type=battery_type,
         consumption_alignment=consumption_alignment,
-        performance_ratio=performance_ratio,
         longitude=longitude,
         latitude=latitude,
         elevation=elevation,
@@ -605,7 +604,7 @@ def battery_multiple_surfaces(
         horizon_profile=horizon_profile,
         shading_model=shading_model,
         shading_states=shading_states,
-        angle_output_units=RADIANS,
+        angle_output_units=angle_output_units,
         photovoltaic_module_type=photovoltaic_module_type,
         bifacialy_factor=bifacialy_factor,
         module_height=module_height,
@@ -642,8 +641,12 @@ def battery_multiple_surfaces(
         ctx=ctx,
         power=result,
         timestamps=timestamps,
-        longitude=convert_float_to_degrees_if_requested(longitude, DEGREES),
-        latitude=convert_float_to_degrees_if_requested(latitude, DEGREES),
+        longitude=convert_float_to_degrees_if_requested(
+            longitude, angle_output_units
+        ),
+        latitude=convert_float_to_degrees_if_requested(
+            latitude, angle_output_units
+        ),
         elevation=elevation,
         surface_orientation=plot_orientation,
         surface_tilt=plot_tilt,
@@ -666,4 +669,5 @@ def battery_multiple_surfaces(
         index=index,
         timezone=timezone,
         time_offset_hours=time_offset_hours,
+        angle_output_units=angle_output_units,
     )

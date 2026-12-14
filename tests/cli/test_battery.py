@@ -1,4 +1,4 @@
-"""CLI smoke tests for off-grid power series and performance summaries."""
+"""CLI smoke tests for power series battery and energy summary battery."""
 
 from unittest.mock import patch
 
@@ -11,16 +11,48 @@ from pvgis.cli.cli import app
 runner = CliRunner()
 
 
-@pytest.mark.parametrize("command", ["battery", "battery-multi"])
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["series", "battery"],
+        ["series", "multiple-surfaces-with-battery"],
+    ],
+)
 def test_simplified_requires_both_irradiance_components(command):
+    import re
+
     result = runner.invoke(
-        app, ["power", command, "--global-horizontal-irradiance", "0"]
+        app,
+        [
+            "power",
+            *command,
+            "--photovoltaic-model",
+            "simplified",
+            "--global-horizontal-irradiance",
+            "0",
+        ],
     )
     assert result.exit_code == 2
-    assert "--direct-horizontal-irradiance" in result.output
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert "direct-horizontal-irradiance" in plain
+    assert "Simplified requires both" in plain
 
 
-@pytest.mark.parametrize("command", ["battery", "battery-multi"])
+@pytest.mark.parametrize(
+    "command,module,function_name",
+    [
+        (
+            ["series", "battery"],
+            "photovoltaic_battery",
+            "calculate_battery_performance",
+        ),
+        (
+            ["series", "multiple-surfaces-with-battery"],
+            "photovoltaic_multiple_surfaces_battery",
+            "calculate_multiple_surfaces_battery_performance",
+        ),
+    ],
+)
 @pytest.mark.parametrize(
     "flags,expected",
     [
@@ -29,45 +61,54 @@ def test_simplified_requires_both_irradiance_components(command):
         (["--no-apply-reflectivity-factor"], False),
     ],
 )
-def test_battery_reflection_flag_overrides_model_default(command, flags, expected):
+def test_battery_reflection_flag_overrides_model_default(
+    command, module, function_name, flags, expected
+):
     from pvgis.api.power.battery import (
         calculate_battery_performance,
-        calculate_battery_performance_from_multiple_surfaces,
+        calculate_multiple_surfaces_battery_performance,
     )
 
-    module, function, calculate = (
-        ("battery", "calculate_battery_performance", calculate_battery_performance)
-        if command == "battery"
-        else (
-            "battery_multiple_surfaces",
-            "calculate_battery_performance_from_multiple_surfaces",
-            calculate_battery_performance_from_multiple_surfaces,
-        )
+    calculate = (
+        calculate_battery_performance
+        if function_name == "calculate_battery_performance"
+        else calculate_multiple_surfaces_battery_performance
     )
-    with patch(f"pvgis.cli.power.{module}.{function}", wraps=calculate) as mocked:
-        result = runner.invoke(app, ["power", command, *flags])
+    with patch(f"pvgis.cli.power.{module}.{function_name}", wraps=calculate) as mocked:
+        result = runner.invoke(app, ["power", *command, *flags])
     assert result.exit_code == 0, result.output
     assert mocked.call_args.kwargs["apply_reflectivity_factor"] is expected
 
 
 def test_power_battery_prints_state_of_charge_series():
-    result = runner.invoke(app, ["power", "battery"])
+    result = runner.invoke(
+        app,
+        [
+            "power",
+            "series",
+            "battery",
+            "--start-time",
+            "2014-01-01 00:00:00",
+            "--end-time",
+            "2014-01-01 23:00:00",
+        ],
+    )
 
     assert result.exit_code == 0, result.output
     assert "Days counted" not in result.output
     assert "," in result.output
 
 
-def test_performance_battery_prints_summary_tables():
-    result = runner.invoke(app, ["performance", "battery"])
+def test_energy_battery_prints_summary_tables():
+    result = runner.invoke(app, ["energy", "summary", "battery"])
 
     assert result.exit_code == 0, result.output
     assert "Days counted" in result.output
     assert "Charge state frequency" not in result.output
 
 
-def test_performance_battery_uniplot_prints_soc_and_charge_state_frequency():
-    result = runner.invoke(app, ["performance", "battery", "--uniplot"])
+def test_energy_battery_uniplot_prints_soc_and_charge_state_frequency():
+    result = runner.invoke(app, ["energy", "summary", "battery", "--uniplot"])
 
     assert result.exit_code == 0, result.output
     assert "Days counted" in result.output
@@ -88,13 +129,14 @@ def calendar_days_in_sample(longitude: float, latitude: float) -> int:
     return int(irradiance.index.normalize().nunique())
 
 
-def test_performance_battery_reads_the_sample_irradiance_file():
+def test_energy_battery_reads_the_sample_irradiance_file():
     # Sample spans several years; every calendar day is counted (SHScalc).
     expected_days = calendar_days_in_sample(8.625, 45.825)
     result = runner.invoke(
         app,
         [
-            "performance",
+            "energy",
+            "summary",
             "battery",
             "8.625",
             "45.825",
@@ -121,7 +163,7 @@ def test_performance_battery_reads_the_sample_irradiance_file():
     assert result.exit_code == 0, result.output
     assert "Days counted" in result.output
     assert "all years combined" in result.output
-    assert "Share of production dumped" in result.output
+    assert "Share of production as surplus" in result.output
     assert "January" in result.output
     assert "Charge state frequency" not in result.output
     import re
@@ -138,6 +180,7 @@ def test_power_battery_accepts_consumption_list():
         app,
         [
             "power",
+            "series",
             "battery",
             "8.625",
             "45.825",
@@ -173,6 +216,7 @@ def test_power_battery_reads_consumption_json(tmp_path):
         app,
         [
             "power",
+            "series",
             "battery",
             "8.625",
             "45.825",
@@ -203,6 +247,7 @@ def test_power_battery_accepts_uniplot_and_fingerprint_flags():
         app,
         [
             "power",
+            "series",
             "battery",
             "--photovoltaic-model",
             "simplified",
@@ -230,7 +275,8 @@ def test_power_battery_multi_simplified_smoke():
         app,
         [
             "power",
-            "battery-multi",
+            "series",
+            "multiple-surfaces-with-battery",
             "--photovoltaic-model",
             "simplified",
             "--global-horizontal-irradiance",
@@ -254,12 +300,13 @@ def test_power_battery_multi_simplified_smoke():
     assert "," in result.output
 
 
-def test_performance_battery_multi_simplified_smoke():
+def test_energy_battery_multi_simplified_smoke():
     result = runner.invoke(
         app,
         [
-            "performance",
-            "battery-multi",
+            "energy",
+            "summary",
+            "multiple-surfaces-with-battery",
             "--photovoltaic-model",
             "simplified",
             "--global-horizontal-irradiance",

@@ -1,13 +1,14 @@
-"""Typer options for the off-grid power / performance commands.
+"""Typer options for the series/summary battery CLI commands.
 
 Each ``typer_option_*`` is a :class:`typer.Option` placed in the
-**Off-grid options** rich help panel. Command signatures import these
+**Battery** rich help panel. Command signatures import these
 symbols instead of inlining help text.
 """
 
-from enum import StrEnum
+from enum import Enum, StrEnum
 
 import typer
+from click import Context
 
 from pvgis.algorithms.pvgis.battery.consumption import Consumption, read_consumption
 from pvgis.api.power.models import (
@@ -16,7 +17,27 @@ from pvgis.api.power.models import (
     PhotovoltaicModel,
 )
 from pvgis.cli.rich_help_panel_names import rich_help_panel_battery
-from pvgis.constants import PERFORMANCE_RATIO, PHOTOVOLTAIC_POWER_NAME
+from pvgis.constants import PHOTOVOLTAIC_POWER_NAME
+
+
+def resource_group_name(ctx: Context) -> str:
+    """Return ``power`` or ``energy`` from the CLI context chain.
+
+    Groups such as ``series`` / ``summary`` sit between the resource
+    group and the leaf command; walk parents until one of those is found.
+    """
+    current = ctx.parent
+    while current is not None:
+        name = ""
+        info = getattr(current, "info", None)
+        name = getattr(info, "name", "") or ""
+        if not name:
+            command = getattr(current, "command", None)
+            name = getattr(command, "name", "") or ""
+        if name in ("power", "energy"):
+            return name
+        current = getattr(current, "parent", None)
+    return ""
 
 
 def consumption_from_option(source: str | Consumption) -> Consumption:
@@ -29,17 +50,27 @@ def consumption_from_option(source: str | Consumption) -> Consumption:
         raise typer.BadParameter(str(error), param_hint="'--consumption'") from error
 
 
-def parse_enum_in_any_case(enum_class: type[StrEnum]):
-    """Build a Typer parser that matches ``enum_class`` values in any letter case.
+def _normalize_enum_token(token: str) -> str:
+    """Casefold and treat ``_``, ``-``, and spaces as equivalent."""
+    return token.casefold().replace("_", "-").replace(" ", "")
 
-    Typer's own ``case_sensitive=False`` lists the choices lowercased in the
-    help; this parser keeps the values as the enum defines them.
+
+def parse_enum_in_any_case(enum_class: type[Enum]):
+    """Build a Typer parser that matches enum values or names in any letter case.
+
+    Accepts forms like ``fixed`` / ``Fixed`` / ``FIXED``, and for hyphenated
+    values also ``horizontal_ns`` ↔ ``horizontal-ns``. Already-resolved enum
+    members are returned unchanged.
     """
 
-    def parse(value: str | StrEnum) -> StrEnum:
-        folded = str(value).casefold()
+    def parse(value: str | Enum) -> Enum:
+        if isinstance(value, enum_class):
+            return value
+        folded = _normalize_enum_token(str(value))
         for member in enum_class:
-            if member.value.casefold() == folded:
+            if _normalize_enum_token(str(member.value)) == folded:
+                return member
+            if _normalize_enum_token(member.name) == folded:
                 return member
         choices = ", ".join(repr(member.value) for member in enum_class)
         raise typer.BadParameter(f"{value!r} is not one of {choices}.")
@@ -47,31 +78,24 @@ def parse_enum_in_any_case(enum_class: type[StrEnum]):
     return parse
 
 
-def enum_choices(enum_class: type[StrEnum]) -> str:
+def enum_choices(enum_class: type[Enum]) -> str:
     """Help metavar listing the ``enum_class`` values, e.g. ``[Simple|Coupled-IV]``."""
-    return "[" + "|".join(member.value for member in enum_class) + "]"
+    return "[" + "|".join(str(member.value) for member in enum_class) + "]"
 
 
 typer_option_photovoltaic_model = typer.Option(
     "--photovoltaic-model",
     help=(
-        f"{PHOTOVOLTAIC_POWER_NAME} model: Simplified "
-        f"(irradiance × performance-ratio × peak kWp) or PVGIS "
-        f"({PHOTOVOLTAIC_POWER_NAME} series). Ignored for "
-        "battery-model Coupled-IV. Simplified needs global and direct "
-        "horizontal irradiance together. Case-insensitive."
+        f"{PHOTOVOLTAIC_POWER_NAME} model: PVGIS "
+        f"({PHOTOVOLTAIC_POWER_NAME} series, default) or Simplified "
+        f"(irradiance × system-efficiency × peak kWp). Tracking requires "
+        "PVGIS (error with Simplified). Bifacial requires PVGIS "
+        "(Simplified warns and ignores it). Ignored for battery-model "
+        "Coupled-IV. Simplified needs global and direct horizontal "
+        "irradiance together. Case-insensitive."
     ),
     parser=parse_enum_in_any_case(PhotovoltaicModel),
     metavar=enum_choices(PhotovoltaicModel),
-    rich_help_panel=rich_help_panel_battery,
-)
-typer_option_performance_ratio = typer.Option(
-    "--performance-ratio",
-    help=(
-        "Constant performance ratio for --photovoltaic-model "
-        f"Simplified (default {PERFORMANCE_RATIO}). Unused by "
-        "--photovoltaic-model PVGIS."
-    ),
     rich_help_panel=rich_help_panel_battery,
 )
 typer_option_battery_model = typer.Option(

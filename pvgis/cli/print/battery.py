@@ -1,4 +1,4 @@
-"""Print helpers for off-grid Custom BatteryPower and performance summaries."""
+"""Print helpers for Custom BatteryPower and performance summaries."""
 
 from __future__ import annotations
 
@@ -18,16 +18,18 @@ from pvgis.algorithms.pvgis.battery import (
     battery_monthly_summary,
     battery_performance_from_power,
 )
+from pvgis.api.performance.helpers import value_unit
 from pvgis.constants import (
     BATTERY_PERFORMANCE_COLUMN_NAME,
     CONSUMPTION_COLUMN_NAME,
     ENERGY_CAPACITY_COLUMN_NAME,
-    ENERGY_LOST_COLUMN_NAME,
-    ENERGY_MISSING_COLUMN_NAME,
+    ENERGY_SURPLUS_COLUMN_NAME,
+    ENERGY_DEFICIT_COLUMN_NAME,
+    ENERGY_UNIT_PER_DAY,
     ENERGY_USED_COLUMN_NAME,
     FINGERPRINT_COLUMN_NAME,
     PHOTOVOLTAIC_POWER_COLUMN_NAME,
-    PHOTOVOLTAIC_POWER_NAME,
+    POWER_NAME,
     PRODUCED_ENERGY_COLUMN_NAME,
     STATE_OF_CHARGE_COLUMN_NAME,
     TITLE_KEY_NAME,
@@ -39,11 +41,18 @@ def _format_number(value: float) -> str:
     return f"{value:.2f}"
 
 
+def _format_value_unit(pair: dict) -> str:
+    return f"{_format_number(pair['value'])} {pair['unit']}"
+
+
 def battery_performance_summary(
     power: BatteryPower,
     timestamps=None,
 ) -> dict:
-    """Annual battery performance scalars for QR / metadata export.
+    """Annual battery performance quantities for QR / metadata export.
+
+    Energy rates use generic keys and ``{value, unit}`` pairs (Wh/day or
+    kWh/day via :func:`~pvgis.api.performance.helpers.kilofy_unit`).
 
     Parameters
     ----------
@@ -61,19 +70,43 @@ def battery_performance_summary(
         power, timestamps=timestamps
     )
     summary = battery_annual_summary(result).row(0, named=True)
+    days = int(summary["days"])
+    active = np.asarray(power.active, dtype=bool)
+    consumption = np.asarray(power.consumption_wh, dtype=float)
+    if active.size == consumption.size and active.any():
+        consumption_total = float(consumption[active].sum())
+    else:
+        consumption_total = float(consumption.sum())
+    consumption_per_day = consumption_total / days if days > 0 else 0.0
+    energy_used_per_day = float(summary["energy_used_wh_per_day"])
+    load_met_percentage = (
+        100.0 * energy_used_per_day / consumption_per_day
+        if consumption_per_day > 0
+        else 0.0
+    )
     return {
-        "days": int(summary["days"]),
+        "days": days,
         "days_full_percentage": float(summary["days_full_percentage"]),
         "days_empty_percentage": float(summary["days_empty_percentage"]),
-        "energy_lost_wh_per_full_day": float(summary["energy_lost_wh_per_full_day"]),
-        "energy_missing_wh_per_empty_day": float(
-            summary["energy_missing_wh_per_empty_day"]
+        "energy_surplus_per_full_day": value_unit(
+            summary["energy_surplus_wh_per_full_day"], ENERGY_UNIT_PER_DAY
         ),
-        "energy_used_wh_per_day": float(summary["energy_used_wh_per_day"]),
-        "energy_produced_wh_per_day": float(summary["energy_produced_wh_per_day"]),
-        "energy_lost_percentage_of_production": float(
-            summary["energy_lost_percentage_of_production"]
+        "energy_deficit_per_empty_day": value_unit(
+            summary["energy_deficit_wh_per_empty_day"], ENERGY_UNIT_PER_DAY
         ),
+        "energy_used_per_day": value_unit(
+            energy_used_per_day, ENERGY_UNIT_PER_DAY
+        ),
+        "energy_produced_per_day": value_unit(
+            summary["energy_produced_wh_per_day"], ENERGY_UNIT_PER_DAY
+        ),
+        "energy_consumed_per_day": value_unit(
+            consumption_per_day, ENERGY_UNIT_PER_DAY
+        ),
+        "energy_surplus_percentage_of_production": float(
+            summary["energy_surplus_percentage_of_production"]
+        ),
+        "load_met_percentage": load_met_percentage,
     }
 
 
@@ -117,6 +150,13 @@ def build_battery_components(
     """
     photovoltaic_components = dict(power.components or {})
     photovoltaic_title = photovoltaic_components.pop(TITLE_KEY_NAME, None)
+    # One Power series only — same key as simplified / pvgis photovoltaic.
+    # Prefer attached components, else BatteryPower.produced_wh.
+    photovoltaic_components.pop(PRODUCED_ENERGY_COLUMN_NAME, None)
+    pv_power = photovoltaic_components.pop(
+        PHOTOVOLTAIC_POWER_COLUMN_NAME,
+        np.asarray(power.produced_wh, dtype=float),
+    )
     components: dict = {
         TITLE_KEY_NAME: "Battery balance",
         "longitude": longitude,
@@ -127,18 +167,18 @@ def build_battery_components(
         "battery_type": battery_type,
         ENERGY_CAPACITY_COLUMN_NAME: float(power.energy_capacity_wh),
         STATE_OF_CHARGE_COLUMN_NAME: np.asarray(power.value, dtype=float),
-        PRODUCED_ENERGY_COLUMN_NAME: np.asarray(power.produced_wh, dtype=float),
+        PHOTOVOLTAIC_POWER_COLUMN_NAME: np.asarray(pv_power, dtype=float),
         CONSUMPTION_COLUMN_NAME: np.asarray(power.consumption_wh, dtype=float),
         ENERGY_USED_COLUMN_NAME: np.asarray(power.energy_used_wh, dtype=float),
-        ENERGY_LOST_COLUMN_NAME: np.asarray(power.energy_lost_wh, dtype=float),
-        ENERGY_MISSING_COLUMN_NAME: np.asarray(power.energy_missing_wh, dtype=float),
+        ENERGY_SURPLUS_COLUMN_NAME: np.asarray(power.energy_surplus_wh, dtype=float),
+        ENERGY_DEFICIT_COLUMN_NAME: np.asarray(power.energy_deficit_wh, dtype=float),
         "active": np.asarray(power.active),
         BATTERY_PERFORMANCE_COLUMN_NAME: battery_performance_summary(
             power, timestamps=timestamps
         ),
     }
     for key, value in photovoltaic_components.items():
-        if key not in components:
+        if key not in components and key != PRODUCED_ENERGY_COLUMN_NAME:
             components[key] = value
     if photovoltaic_title:
         components["_photovoltaic_title"] = photovoltaic_title
@@ -146,12 +186,12 @@ def build_battery_components(
         components[FINGERPRINT_COLUMN_NAME] = generate_hash(
             {
                 "value": np.asarray(power.value, dtype=float),
-                PRODUCED_ENERGY_COLUMN_NAME: np.asarray(power.produced_wh, dtype=float),
+                PHOTOVOLTAIC_POWER_COLUMN_NAME: np.asarray(pv_power, dtype=float),
                 CONSUMPTION_COLUMN_NAME: np.asarray(power.consumption_wh, dtype=float),
                 ENERGY_USED_COLUMN_NAME: np.asarray(power.energy_used_wh, dtype=float),
-                ENERGY_LOST_COLUMN_NAME: np.asarray(power.energy_lost_wh, dtype=float),
-                ENERGY_MISSING_COLUMN_NAME: np.asarray(
-                    power.energy_missing_wh, dtype=float
+                ENERGY_SURPLUS_COLUMN_NAME: np.asarray(power.energy_surplus_wh, dtype=float),
+                ENERGY_DEFICIT_COLUMN_NAME: np.asarray(
+                    power.energy_deficit_wh, dtype=float
                 ),
                 BATTERY_PERFORMANCE_COLUMN_NAME: components[
                     BATTERY_PERFORMANCE_COLUMN_NAME
@@ -182,13 +222,13 @@ def _battery_series_dictionary(power: BatteryPower, verbose: int) -> tuple[dict,
     )
 
     dictionary: dict = {
-        TITLE_KEY_NAME: "Off-grid battery",
+        TITLE_KEY_NAME: "Battery",
         STATE_OF_CHARGE_COLUMN_NAME: np.asarray(power.value, dtype=float),
         PHOTOVOLTAIC_POWER_COLUMN_NAME: np.asarray(pv_power, dtype=float),
         CONSUMPTION_COLUMN_NAME: np.asarray(power.consumption_wh, dtype=float),
         ENERGY_USED_COLUMN_NAME: np.asarray(power.energy_used_wh, dtype=float),
-        ENERGY_LOST_COLUMN_NAME: np.asarray(power.energy_lost_wh, dtype=float),
-        ENERGY_MISSING_COLUMN_NAME: np.asarray(power.energy_missing_wh, dtype=float),
+        ENERGY_SURPLUS_COLUMN_NAME: np.asarray(power.energy_surplus_wh, dtype=float),
+        ENERGY_DEFICIT_COLUMN_NAME: np.asarray(power.energy_deficit_wh, dtype=float),
     }
     if verbose > 1:
         dictionary["active"] = np.asarray(power.active, dtype=int)
@@ -214,7 +254,7 @@ def _battery_series_dictionary(power: BatteryPower, verbose: int) -> tuple[dict,
         dictionary[key] = value
 
     if pv_title and verbose > 3:
-        dictionary[TITLE_KEY_NAME] = f"Off-grid battery & {pv_title}"
+        dictionary[TITLE_KEY_NAME] = f"Battery & {pv_title}"
 
     has_surface = (
         SURFACE_ORIENTATION_COLUMN_NAME in dictionary
@@ -234,7 +274,7 @@ def print_battery_series_table(
     index: bool = False,
     verbose: int = 1,
 ) -> None:
-    """Print the hourly off-grid series in the shared coloured CLI table.
+    """Print the hourly battery series in the shared coloured CLI table.
 
     Parameters
     ----------
@@ -304,9 +344,9 @@ def print_battery_performance_tables(
         "Months follow the real calendar dates of counted days. "
         "Days with no production are skipped. "
         "A day can count as both full and empty. "
-        f"{PHOTOVOLTAIC_POWER_NAME} is summed from the produced energy series. "
-        "Energy kept is production that was stored or used; surplus dumped "
-        "is production discarded when the battery was full. "
+        f"{POWER_NAME} is summed from the photovoltaic power series. "
+        "Energy kept is production that was stored or used; surplus "
+        "is production that could not be stored when the battery was full. "
         "Averages are per counted day in the month."
     )
     if years_spanned > 1:
@@ -329,28 +369,38 @@ def print_battery_performance_tables(
         f"{_format_number(summary['days_full_percentage'])} %",
     )
     annual.add_row(
-        "Average surplus dumped when full",
-        f"{_format_number(summary['energy_lost_wh_per_full_day'])} Wh/day",
+        "Average surplus when full",
+        _format_value_unit(
+            value_unit(summary["energy_surplus_wh_per_full_day"], ENERGY_UNIT_PER_DAY)
+        ),
     )
     annual.add_row(
         "Days with battery empty",
         f"{_format_number(summary['days_empty_percentage'])} %",
     )
     annual.add_row(
-        "Average energy missing when empty",
-        f"{_format_number(summary['energy_missing_wh_per_empty_day'])} Wh/day",
+        "Average deficit when empty",
+        _format_value_unit(
+            value_unit(
+                summary["energy_deficit_wh_per_empty_day"], ENERGY_UNIT_PER_DAY
+            )
+        ),
     )
     annual.add_row(
         "Average energy kept",
-        f"{_format_number(summary['energy_used_wh_per_day'])} Wh/day",
+        _format_value_unit(
+            value_unit(summary["energy_used_wh_per_day"], ENERGY_UNIT_PER_DAY)
+        ),
     )
     annual.add_row(
-        f"Average {PHOTOVOLTAIC_POWER_NAME}",
-        f"{_format_number(summary['energy_produced_wh_per_day'])} Wh/day",
+        f"Average {POWER_NAME}",
+        _format_value_unit(
+            value_unit(summary["energy_produced_wh_per_day"], ENERGY_UNIT_PER_DAY)
+        ),
     )
     annual.add_row(
-        "Share of production dumped",
-        f"{_format_number(summary['energy_lost_percentage_of_production'])} %",
+        "Share of production as surplus",
+        f"{_format_number(summary['energy_surplus_percentage_of_production'])} %",
     )
     console.print(
         Panel(
@@ -375,9 +425,9 @@ def print_battery_performance_tables(
     monthly.add_column("Days full %", justify="right", style="cyan")
     monthly.add_column("Days empty", justify="right", style="cyan")
     monthly.add_column("Days empty %", justify="right", style="cyan")
-    monthly.add_column(PHOTOVOLTAIC_POWER_NAME, justify="right", style="cyan")
+    monthly.add_column(POWER_NAME, justify="right", style="cyan")
     monthly.add_column("Energy kept", justify="right", style="cyan")
-    monthly.add_column("Surplus dumped", justify="right", style="cyan")
+    monthly.add_column("Surplus", justify="right", style="cyan")
     for row in battery_monthly_summary(result).iter_rows(named=True):
         monthly.add_row(
             calendar.month_name[row["month"]],
@@ -386,9 +436,15 @@ def print_battery_performance_tables(
             f"{_format_number(row['days_full_percentage'])} %",
             str(row["days_empty"]),
             f"{_format_number(row['days_empty_percentage'])} %",
-            f"{_format_number(row['energy_produced_wh_per_day'])} Wh/day",
-            f"{_format_number(row['energy_used_wh_per_day'])} Wh/day",
-            f"{_format_number(row['energy_lost_wh_per_day'])} Wh/day",
+            _format_value_unit(
+                value_unit(row["energy_produced_wh_per_day"], ENERGY_UNIT_PER_DAY)
+            ),
+            _format_value_unit(
+                value_unit(row["energy_used_wh_per_day"], ENERGY_UNIT_PER_DAY)
+            ),
+            _format_value_unit(
+                value_unit(row["energy_surplus_wh_per_day"], ENERGY_UNIT_PER_DAY)
+            ),
         )
     console.print(
         Panel(

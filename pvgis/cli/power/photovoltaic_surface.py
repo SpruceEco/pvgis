@@ -40,7 +40,7 @@ from pvgis.api.position.models import (
     SunHorizonPositionModel,
     SolarTimeModel,
 )
-from pvgis.api.power.broadband import (
+from pvgis.api.power.photovoltaic import (
     calculate_photovoltaic_power_output_series,
 )
 from pvgis.api.power.photovoltaic_module import (
@@ -85,6 +85,12 @@ from pvgis.cli.typer.location import (
     typer_argument_longitude,
 )
 from pvgis.cli.typer.log import typer_option_log
+from pvgis.cli.typer.mounting import (
+    OPTIMISE_DEFAULT,
+    OPTIMISER_METHOD_DEFAULT,
+    typer_option_optimise,
+    typer_option_optimiser_method,
+)
 from pvgis.cli.typer.output import (
     typer_option_angle_output_units,
     typer_option_command_metadata,
@@ -106,6 +112,11 @@ from pvgis.cli.typer.plot import (
     typer_option_uniplot,
     typer_option_uniplot_terminal_width,
 )
+from pvgis.api.surface.parameter_models import (
+    SurfacePositionOptimizerMethod,
+    SurfacePositionOptimizerMode,
+)
+from pvgis.api.surface.resolve import resolve_surface_geometry
 from pvgis.cli.typer.position import (
     typer_argument_surface_orientation,
     typer_argument_surface_tilt,
@@ -181,6 +192,7 @@ from pvgis.constants import (
     PERIGEE_OFFSET,
     PHOTOVOLTAIC_MODULE_DEFAULT,
     PHOTOVOLTAIC_MODULE_TYPE_NAME,
+    PHOTOVOLTAIC_POWER_NAME,
     POWER_UNIT,
     QUIET_FLAG_DEFAULT,
     RADIANS,
@@ -223,6 +235,12 @@ def photovoltaic_power_output_series(
         float, typer_argument_surface_orientation
     ] = SURFACE_ORIENTATION_DEFAULT,
     surface_tilt: Annotated[float, typer_argument_surface_tilt] = SURFACE_TILT_DEFAULT,
+    optimise: Annotated[
+        SurfacePositionOptimizerMode | None, typer_option_optimise
+    ] = OPTIMISE_DEFAULT,
+    optimiser_method: Annotated[
+        SurfacePositionOptimizerMethod, typer_option_optimiser_method
+    ] = OPTIMISER_METHOD_DEFAULT,
     timestamps: Annotated[DatetimeIndex | None, typer_argument_timestamps] = str(
         Timestamp.now()
     ),
@@ -432,12 +450,59 @@ def photovoltaic_power_output_series(
         verbose=verbose,
         log=log,
     )
+    try:
+        resolved_surface = resolve_surface_geometry(
+            optimise=optimise,
+            optimiser_method=optimiser_method,
+            longitude=longitude,
+            latitude=latitude,
+            elevation=elevation,
+            surface_orientation=surface_orientation.value,
+            surface_tilt=surface_tilt.value,
+            timestamps=timestamps,
+            timezone=timezone,
+            global_horizontal_irradiance=global_horizontal_irradiance,
+            direct_horizontal_irradiance=direct_horizontal_irradiance,
+            spectral_factor_series=spectral_factor_series,
+            temperature_series=temperature_series,
+            wind_speed_series=wind_speed_series,
+            linke_turbidity_factor_series=linke_turbidity_factor_series,
+            horizon_profile=horizon_profile,
+            shading_model=shading_model,
+            shading_states=shading_states,
+            photovoltaic_module=photovoltaic_module,
+            photovoltaic_module_type=photovoltaic_module_type,
+            module_height=module_height,
+            module_length=module_length,
+            bifacialy_factor=bifacialy_factor,
+            apply_atmospheric_refraction=apply_atmospheric_refraction,
+            refracted_solar_zenith=refracted_solar_zenith,
+            albedo=albedo,
+            apply_reflectivity_factor=apply_reflectivity_factor,
+            solar_position_model=solar_position_model,
+            sun_horizon_position=sun_horizon_position,
+            solar_incidence_model=solar_incidence_model,
+            zero_negative_solar_incidence_angle=zero_negative_solar_incidence_angle,
+            solar_time_model=solar_time_model,
+            solar_constant=solar_constant,
+            perigee_offset=perigee_offset,
+            eccentricity_correction_factor=eccentricity_correction_factor,
+            peak_power=peak_power,
+            system_efficiency=system_efficiency,
+            power_model=power_model,
+            temperature_model=temperature_model,
+            efficiency=efficiency,
+            verbose=verbose,
+            log=log,
+        )
+    except (ValueError, NotImplementedError) as error:
+        raise typer.BadParameter(str(error)) from error
     photovoltaic_power_output_series = calculate_photovoltaic_power_output_series(
         longitude=longitude,
         latitude=latitude,
         elevation=elevation,
-        surface_orientation=surface_orientation.value,
-        surface_tilt=surface_tilt.value,
+        surface_orientation=resolved_surface.surface_orientation,
+        surface_tilt=resolved_surface.surface_tilt,
         timestamps=timestamps,
         timezone=timezone,
         global_horizontal_irradiance=global_horizontal_irradiance,
@@ -582,18 +647,23 @@ def photovoltaic_power_output_series(
         #    if "rear_side_surface_tilt" in locals()
         #    else [surface_tilt]
         # )
+        # Power series only — do not reuse the verbose table title
+        # (e.g. "PV Power & effective components").
+        uniplot_title = PHOTOVOLTAIC_POWER_NAME
+        if photovoltaic_module_type == PhotovoltaicModuleType.Bifacial:
+            uniplot_title = "Bi-Facial " + PHOTOVOLTAIC_POWER_NAME
         uniplot_data_array_series(
             data_array=photovoltaic_power_output_series.value,
             # list_extra_data_arrays=extra_data_array,
             longitude=longitude,
             latitude=latitude,
-            orientation=surface_orientation.value,  # [surface_orientation, rear_side_surface_orientation],
-            tilt=surface_tilt.value,  # [surface_tilt, rear_side_surface_tilt],
+            orientation=resolved_surface.surface_orientation,
+            tilt=resolved_surface.surface_tilt,
             timestamps=timestamps,
             resample_large_series=resample_large_series,
             lines=True,
             supertitle="Photovoltaic Power Output Series",
-            title=title,  # "Photovoltaic power output",
+            title=uniplot_title,
             label="Photovoltaic Power",
             # extra_legend_labels=["Rear-side Photovoltaic Power"],
             unit=POWER_UNIT,
