@@ -1,4 +1,4 @@
-"""Registered battery chemistries for off-grid charge matrices."""
+"""Registered battery chemistries for charge matrices."""
 
 from pvgis.algorithms.pvgis.battery.batteries.battery_type import (
     BatteryTypeSpec,

@@ -133,8 +133,8 @@ def simulate_battery_coupled_iv(
             active_day_indices=active_day_indices,
             state_of_charge_active=np.array([]),
             energy_used_active=np.array([]),
-            energy_lost_active=np.array([]),
-            energy_missing_active=np.array([]),
+            energy_surplus_active=np.array([]),
+            energy_deficit_active=np.array([]),
             energy_capacity_wh=energy_capacity,
             day_index=day_index,
         )
@@ -142,7 +142,7 @@ def simulate_battery_coupled_iv(
     number_of_steps = irradiance_active.size
     energy_produced = np.zeros(number_of_steps)
     energy_wasted = np.zeros(number_of_steps)
-    energy_missing = np.zeros(number_of_steps)
+    energy_deficit = np.zeros(number_of_steps)
     state_of_charge = np.empty(number_of_steps)
     charge_state = energy_capacity
     peak_power_watts = peak_power * WATTS_PER_KILOWATT
@@ -217,7 +217,7 @@ def simulate_battery_coupled_iv(
             charge_state = energy_capacity
         energy_produced[step_index] = energy_step
         energy_wasted[step_index] = surplus_energy
-        energy_missing[step_index] = missing
+        energy_deficit[step_index] = missing
         state_of_charge[step_index] = charge_state
 
     energy_kept = energy_produced - energy_wasted
@@ -227,8 +227,8 @@ def simulate_battery_coupled_iv(
         active_day_indices=active_day_indices,
         state_of_charge_active=state_of_charge,
         energy_used_active=energy_kept,
-        energy_lost_active=energy_wasted,
-        energy_missing_active=energy_missing,
+        energy_surplus_active=energy_wasted,
+        energy_deficit_active=energy_deficit,
         energy_capacity_wh=energy_capacity,
         produced_active=energy_produced,
         day_index=day_index,

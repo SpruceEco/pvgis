@@ -1,4 +1,4 @@
-"""PV power-surface helpers for off-grid coupled-iv.
+"""PV power-surface helpers for battery coupled-iv.
 
 Each power type is a plain dict with keys:
 

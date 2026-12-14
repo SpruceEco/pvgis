@@ -1,4 +1,4 @@
-"""Consumption profile helpers for off-grid load shapes.
+"""Consumption profile helpers for battery load shapes.
 
 Each profile is a plain dict with keys:
 

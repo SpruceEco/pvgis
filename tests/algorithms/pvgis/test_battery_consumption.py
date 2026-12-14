@@ -1,4 +1,4 @@
-"""Read and expand off-grid consumption values, JSON/CSV files and typical years."""
+"""Read and expand battery consumption values, JSON/CSV files and typical years."""
 
 from pathlib import Path
 

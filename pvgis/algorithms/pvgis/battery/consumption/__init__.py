@@ -1,4 +1,4 @@
-"""Consumption profiles and hourly load expansion for off-grid solvers."""
+"""Consumption profiles and hourly load expansion for battery solvers."""
 
 from pvgis.algorithms.pvgis.battery.consumption.expand import (
     expand_consumption_to_hourly_wh,

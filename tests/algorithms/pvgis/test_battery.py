@@ -1,4 +1,4 @@
-"""Tests for the off-grid voltage grid and interpolators."""
+"""Tests for the battery voltage grid and interpolators."""
 
 import numpy as np
 import polars as pl
@@ -184,8 +184,8 @@ def test_battery_loses_surplus_and_counts_one_full_day():
     assert performance.days == 1
     assert performance.days_full == 1
     assert performance.days_empty == 0
-    assert performance.energy_lost_wh == pytest.approx(24 * surplus)
-    assert performance.energy_missing_wh == 0.0
+    assert performance.energy_surplus_wh == pytest.approx(24 * surplus)
+    assert performance.energy_deficit_wh == 0.0
 
 
 def test_battery_uses_one_daily_total_per_day():
@@ -204,7 +204,7 @@ def test_battery_uses_one_daily_total_per_day():
     assert power.value.shape == (48,)
     assert performance.days == 2
     assert performance.days_full == 2
-    assert performance.energy_lost_wh == pytest.approx(
+    assert performance.energy_surplus_wh == pytest.approx(
         24 * (1000.0 * PERFORMANCE_RATIO)
         + 24 * (1000.0 * PERFORMANCE_RATIO - 1000.0 / 24.0)
     )
@@ -230,7 +230,7 @@ def test_battery_uses_hourly_consumption_series():
     assert performance.days == 1
     # Battery starts full; a 500 Wh load does not empty it.
     assert performance.days_empty == 0
-    assert performance.energy_missing_wh == 0.0
+    assert performance.energy_deficit_wh == 0.0
 
 
 def test_battery_months_follow_real_calendar_dates():
@@ -274,15 +274,15 @@ def test_summaries_report_shares_and_per_day_averages():
     assert annual["days"] == 2
     assert annual["days_full_percentage"] == pytest.approx(100.0)
     assert annual["days_empty_percentage"] == 0.0
-    assert annual["energy_lost_wh_per_full_day"] == pytest.approx(
-        performance.energy_lost_wh / 2
+    assert annual["energy_surplus_wh_per_full_day"] == pytest.approx(
+        performance.energy_surplus_wh / 2
     )
-    assert annual["energy_missing_wh_per_empty_day"] == 0.0
+    assert annual["energy_deficit_wh_per_empty_day"] == 0.0
     assert annual["energy_produced_wh_per_day"] == pytest.approx(
         24 * 1000.0 * PERFORMANCE_RATIO
     )
-    assert annual["energy_lost_percentage_of_production"] == pytest.approx(
-        100.0 * performance.energy_lost_wh / performance.energy_produced_wh
+    assert annual["energy_surplus_percentage_of_production"] == pytest.approx(
+        100.0 * performance.energy_surplus_wh / performance.energy_produced_wh
     )
 
     monthly = battery_monthly_summary(performance)
@@ -311,9 +311,9 @@ def test_summaries_of_a_zero_production_day_still_count_the_day():
     annual = battery_annual_summary(performance).row(0, named=True)
     assert annual["days"] == 1
     assert annual["energy_produced_wh"] == 0.0
-    assert annual["energy_lost_wh"] == 0.0
+    assert annual["energy_surplus_wh"] == 0.0
     # Capacity equals daily load: SOC ends empty with no surplus and no deficit.
-    assert annual["energy_missing_wh"] == 0.0
+    assert annual["energy_deficit_wh"] == 0.0
     assert annual["days_full"] == 0
     assert annual["days_empty"] == 0
     monthly = battery_monthly_summary(performance)
@@ -451,8 +451,8 @@ def test_minutely_balance_matches_hourly_energy_totals():
 
     assert minutely.value.shape == (1440,)
     assert minutely_perf.days == hourly_perf.days == 1
-    assert minutely_perf.energy_lost_wh == pytest.approx(
-        hourly_perf.energy_lost_wh, rel=1e-6
+    assert minutely_perf.energy_surplus_wh == pytest.approx(
+        hourly_perf.energy_surplus_wh, rel=1e-6
     )
     assert minutely_perf.energy_used_wh == pytest.approx(
         hourly_perf.energy_used_wh, rel=1e-6

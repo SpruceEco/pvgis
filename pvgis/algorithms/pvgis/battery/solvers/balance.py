@@ -91,8 +91,8 @@ def simulate_battery_balance(
             active_day_indices=active_day_indices,
             state_of_charge_active=np.array([]),
             energy_used_active=np.array([]),
-            energy_lost_active=np.array([]),
-            energy_missing_active=np.array([]),
+            energy_surplus_active=np.array([]),
+            energy_deficit_active=np.array([]),
             energy_capacity_wh=energy_capacity,
             day_index=day_index,
         )
@@ -102,13 +102,13 @@ def simulate_battery_balance(
 
     charge_state = energy_capacity
     energy_wasted = np.zeros(number_of_steps)
-    energy_missing = np.zeros(number_of_steps)
+    energy_deficit = np.zeros(number_of_steps)
     state_of_charge = np.empty(number_of_steps)
 
     for step_index in range(number_of_steps):
         charge_state += net_energy[step_index]
         if charge_state < 0.0:
-            energy_missing[step_index] = -charge_state
+            energy_deficit[step_index] = -charge_state
             charge_state = 0.0
         if charge_state > energy_capacity:
             energy_wasted[step_index] = charge_state - energy_capacity
@@ -122,8 +122,8 @@ def simulate_battery_balance(
         active_day_indices=active_day_indices,
         state_of_charge_active=state_of_charge,
         energy_used_active=energy_kept,
-        energy_lost_active=energy_wasted,
-        energy_missing_active=energy_missing,
+        energy_surplus_active=energy_wasted,
+        energy_deficit_active=energy_deficit,
         energy_capacity_wh=energy_capacity,
         day_index=day_index,
     )

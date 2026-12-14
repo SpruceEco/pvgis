@@ -58,9 +58,9 @@ def _energy_contribution_maximum_power_point(
     energy_used : float
         Energy delivered to the load this step, Wh.
     energy_wasted : float
-        Surplus dumped when full, Wh.
-    energy_missing : float
-        Unmet load when empty, Wh.
+        Surplus when the battery is full, Wh.
+    energy_deficit : float
+        Deficit when the battery is empty, Wh.
     """
     previous_charge_state = charge_state
     battery_power = energy_produced_at_maximum_power_point - hourly_consumption
@@ -190,8 +190,8 @@ def simulate_battery_maximum_power_point(
             active_day_indices=active_day_indices,
             state_of_charge_active=np.array([]),
             energy_used_active=np.array([]),
-            energy_lost_active=np.array([]),
-            energy_missing_active=np.array([]),
+            energy_surplus_active=np.array([]),
+            energy_deficit_active=np.array([]),
             energy_capacity_wh=energy_capacity,
             day_index=day_index,
         )
@@ -199,7 +199,7 @@ def simulate_battery_maximum_power_point(
     number_of_steps = produced_active.size
     energy_contribution = np.zeros(number_of_steps)
     energy_wasted = np.zeros(number_of_steps)
-    energy_missing = np.zeros(number_of_steps)
+    energy_deficit = np.zeros(number_of_steps)
     state_of_charge = np.empty(number_of_steps)
     charge_state = energy_capacity
 
@@ -217,7 +217,7 @@ def simulate_battery_maximum_power_point(
         )
         energy_contribution[step_index] = energy_used
         energy_wasted[step_index] = surplus
-        energy_missing[step_index] = missing
+        energy_deficit[step_index] = missing
         state_of_charge[step_index] = charge_state
 
     return scatter_battery_power(
@@ -226,8 +226,8 @@ def simulate_battery_maximum_power_point(
         active_day_indices=active_day_indices,
         state_of_charge_active=state_of_charge,
         energy_used_active=energy_contribution,
-        energy_lost_active=energy_wasted,
-        energy_missing_active=energy_missing,
+        energy_surplus_active=energy_wasted,
+        energy_deficit_active=energy_deficit,
         energy_capacity_wh=energy_capacity,
         day_index=day_index,
     )

@@ -1,4 +1,4 @@
-"""Calendar-day grouping and active-day scatter for off-grid solvers.
+"""Calendar-day grouping and active-day scatter for battery solvers.
 
 Series may be hourly, minutely, or any other **regular** timestep. Day
 boundaries come from civil calendar dates on ``timestamps`` when provided;
@@ -56,7 +56,7 @@ def infer_timestep_hours(
     relative_error = np.abs(positive - median_seconds) / median_seconds
     if np.any(relative_error > relative_tolerance):
         raise ValueError(
-            "Off-grid series timestamps must use a regular timestep; "
+            "Battery series timestamps must use a regular timestep; "
             "irregular or gappy series are not supported."
         )
     return median_seconds / 3600.0
@@ -334,8 +334,8 @@ def scatter_battery_power(
     active_day_indices: np.ndarray,
     state_of_charge_active: np.ndarray,
     energy_used_active: np.ndarray,
-    energy_lost_active: np.ndarray,
-    energy_missing_active: np.ndarray,
+    energy_surplus_active: np.ndarray,
+    energy_deficit_active: np.ndarray,
     energy_capacity_wh: float,
     produced_active: np.ndarray | None = None,
     day_index: np.ndarray | None = None,
@@ -352,8 +352,8 @@ def scatter_battery_power(
         Flat (or ``(days, 24)``) planned series for all steps.
     active_day_indices : ndarray
         Day ids that ran in the SOC loop, in chronological order.
-    state_of_charge_active, energy_used_active, energy_lost_active,
-    energy_missing_active : ndarray
+    state_of_charge_active, energy_used_active, energy_surplus_active,
+    energy_deficit_active : ndarray
         Flat loop outputs for active steps only.
     energy_capacity_wh : float
         Usable battery capacity in Wh.
@@ -395,22 +395,22 @@ def scatter_battery_power(
             produced_wh=produced_out,
             consumption_wh=consumption_out,
             energy_used_wh=empty.energy_used_wh,
-            energy_lost_wh=empty.energy_lost_wh,
-            energy_missing_wh=empty.energy_missing_wh,
+            energy_surplus_wh=empty.energy_surplus_wh,
+            energy_deficit_wh=empty.energy_deficit_wh,
             active=empty.active,
             energy_capacity_wh=energy_capacity_wh,
         )
 
     state_of_charge = np.empty(number_of_steps, dtype=float)
     energy_used = np.zeros(number_of_steps, dtype=float)
-    energy_lost = np.zeros(number_of_steps, dtype=float)
-    energy_missing = np.zeros(number_of_steps, dtype=float)
+    energy_surplus = np.zeros(number_of_steps, dtype=float)
+    energy_deficit = np.zeros(number_of_steps, dtype=float)
     active = np.zeros(number_of_steps, dtype=bool)
 
     soc_active = np.asarray(state_of_charge_active, dtype=float).reshape(-1)
     used_active = np.asarray(energy_used_active, dtype=float).reshape(-1)
-    lost_active = np.asarray(energy_lost_active, dtype=float).reshape(-1)
-    missing_active = np.asarray(energy_missing_active, dtype=float).reshape(-1)
+    lost_active = np.asarray(energy_surplus_active, dtype=float).reshape(-1)
+    missing_active = np.asarray(energy_deficit_active, dtype=float).reshape(-1)
     produced_override = (
         None
         if produced_active is None
@@ -431,8 +431,8 @@ def scatter_battery_power(
             active_slice = slice(active_cursor, active_cursor + day_length)
             state_of_charge[step_mask] = soc_active[active_slice]
             energy_used[step_mask] = used_active[active_slice]
-            energy_lost[step_mask] = lost_active[active_slice]
-            energy_missing[step_mask] = missing_active[active_slice]
+            energy_surplus[step_mask] = lost_active[active_slice]
+            energy_deficit[step_mask] = missing_active[active_slice]
             active[step_mask] = True
             if produced_override is not None:
                 produced_out[step_mask] = produced_override[active_slice]
@@ -447,8 +447,8 @@ def scatter_battery_power(
         produced_wh=produced_out,
         consumption_wh=consumption_out,
         energy_used_wh=energy_used,
-        energy_lost_wh=energy_lost,
-        energy_missing_wh=energy_missing,
+        energy_surplus_wh=energy_surplus,
+        energy_deficit_wh=energy_deficit,
         active=active,
         energy_capacity_wh=float(energy_capacity_wh),
     )

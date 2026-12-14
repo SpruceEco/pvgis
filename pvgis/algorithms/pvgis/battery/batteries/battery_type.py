@@ -1,4 +1,4 @@
-"""Battery chemistry helpers for off-grid charge matrices.
+"""Battery chemistry helpers for charge matrices.
 
 Each chemistry is a plain dict with keys:
 

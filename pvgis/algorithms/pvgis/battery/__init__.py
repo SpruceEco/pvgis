@@ -1,4 +1,4 @@
-"""Off-grid battery algorithms: lookup tables, polynomials, and SOC solvers.
+"""Battery algorithms: lookup tables, polynomials, and SOC solvers.
 
 Battery chemistries live under ``batteries/``; load shapes under
 ``consumption/``; PV power surfaces under ``photovoltaic/``. NumPy

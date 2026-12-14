@@ -1,4 +1,4 @@
-"""Registered PV power surfaces for off-grid coupled-iv."""
+"""Registered PV power surfaces for battery coupled-iv."""
 
 from pvgis.algorithms.pvgis.battery.photovoltaic.csi import (
     CSI_IRRADIANCE,

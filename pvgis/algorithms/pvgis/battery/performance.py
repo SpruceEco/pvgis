@@ -69,8 +69,8 @@ def empty_battery_power(
         produced_wh=zeros.copy(),
         consumption_wh=zeros.copy(),
         energy_used_wh=zeros.copy(),
-        energy_lost_wh=zeros.copy(),
-        energy_missing_wh=zeros.copy(),
+        energy_surplus_wh=zeros.copy(),
+        energy_deficit_wh=zeros.copy(),
         active=np.zeros(number_of_hours, dtype=bool),
         energy_capacity_wh=float(energy_capacity_wh),
     )
@@ -93,14 +93,14 @@ def empty_battery_performance() -> BatteryPerformance:
         days_empty=0,
         energy_produced_wh=0.0,
         energy_used_wh=0.0,
-        energy_lost_wh=0.0,
-        energy_missing_wh=0.0,
+        energy_surplus_wh=0.0,
+        energy_deficit_wh=0.0,
         month_days=np.zeros(12, dtype=int),
         month_days_full=np.zeros(12, dtype=int),
         month_days_empty=np.zeros(12, dtype=int),
         month_energy_produced_wh=np.zeros(12),
         month_energy_used_wh=np.zeros(12),
-        month_energy_lost_wh=np.zeros(12),
+        month_energy_surplus_wh=np.zeros(12),
         charge_histogram=charge_histogram,
     )
 
@@ -169,8 +169,8 @@ def battery_performance_from_power(
         months_all = day_months_from_timestamps(timestamps, number_of_days)
     months = months_all[active_day_indices]
 
-    lost_flat = np.asarray(power.energy_lost_wh, dtype=float).reshape(-1)
-    missing_flat = np.asarray(power.energy_missing_wh, dtype=float).reshape(-1)
+    lost_flat = np.asarray(power.energy_surplus_wh, dtype=float).reshape(-1)
+    missing_flat = np.asarray(power.energy_deficit_wh, dtype=float).reshape(-1)
     used = np.asarray(power.energy_used_wh, dtype=float).reshape(-1)
     produced = np.asarray(power.produced_wh, dtype=float).reshape(-1)
     soc = np.asarray(power.value, dtype=float).reshape(-1)
@@ -212,13 +212,13 @@ def battery_performance_from_power(
         month_energy_used_wh = np.bincount(
             month_per_active_step, weights=used_active, minlength=12
         )[:12]
-        month_energy_lost_wh = np.bincount(
+        month_energy_surplus_wh = np.bincount(
             month_per_active_step, weights=lost_active, minlength=12
         )[:12]
     else:
         month_energy_produced_wh = np.zeros(12)
         month_energy_used_wh = np.zeros(12)
-        month_energy_lost_wh = np.zeros(12)
+        month_energy_surplus_wh = np.zeros(12)
     return BatteryPerformance(
         value=charge_histogram,
         unit="h",
@@ -227,14 +227,14 @@ def battery_performance_from_power(
         days_empty=int(day_empty.sum()),
         energy_produced_wh=float(produced_active.sum()),
         energy_used_wh=float(used_active.sum()),
-        energy_lost_wh=float(lost_active.sum()),
-        energy_missing_wh=float(missing_flat[active].sum()),
+        energy_surplus_wh=float(lost_active.sum()),
+        energy_deficit_wh=float(missing_flat[active].sum()),
         month_days=np.bincount(months, minlength=12)[:12].astype(int),
         month_days_full=np.bincount(months[day_full], minlength=12)[:12].astype(int),
         month_days_empty=np.bincount(months[day_empty], minlength=12)[:12].astype(int),
         month_energy_produced_wh=month_energy_produced_wh,
         month_energy_used_wh=month_energy_used_wh,
-        month_energy_lost_wh=month_energy_lost_wh,
+        month_energy_surplus_wh=month_energy_surplus_wh,
         charge_histogram=charge_histogram,
     )
 
@@ -284,7 +284,7 @@ def battery_monthly_summary(performance: BatteryPerformance) -> pl.DataFrame:
             "days_empty": performance.month_days_empty,
             "energy_produced_wh": performance.month_energy_produced_wh,
             "energy_used_wh": performance.month_energy_used_wh,
-            "energy_lost_wh": performance.month_energy_lost_wh,
+            "energy_surplus_wh": performance.month_energy_surplus_wh,
             "days_full_percentage": 100.0
             * divide_or_zero(performance.month_days_full, days),
             "days_empty_percentage": 100.0
@@ -295,8 +295,8 @@ def battery_monthly_summary(performance: BatteryPerformance) -> pl.DataFrame:
             "energy_used_wh_per_day": divide_or_zero(
                 performance.month_energy_used_wh, days
             ),
-            "energy_lost_wh_per_day": divide_or_zero(
-                performance.month_energy_lost_wh, days
+            "energy_surplus_wh_per_day": divide_or_zero(
+                performance.month_energy_surplus_wh, days
             ),
         }
     )
@@ -326,28 +326,28 @@ def battery_annual_summary(performance: BatteryPerformance) -> pl.DataFrame:
             "days_empty": [performance.days_empty],
             "energy_produced_wh": [produced],
             "energy_used_wh": [performance.energy_used_wh],
-            "energy_lost_wh": [performance.energy_lost_wh],
-            "energy_missing_wh": [performance.energy_missing_wh],
+            "energy_surplus_wh": [performance.energy_surplus_wh],
+            "energy_deficit_wh": [performance.energy_deficit_wh],
             "days_full_percentage": [
                 100.0 * float(divide_or_zero(performance.days_full, days))
             ],
             "days_empty_percentage": [
                 100.0 * float(divide_or_zero(performance.days_empty, days))
             ],
-            "energy_lost_wh_per_full_day": [
-                float(divide_or_zero(performance.energy_lost_wh, performance.days_full))
+            "energy_surplus_wh_per_full_day": [
+                float(divide_or_zero(performance.energy_surplus_wh, performance.days_full))
             ],
-            "energy_missing_wh_per_empty_day": [
+            "energy_deficit_wh_per_empty_day": [
                 float(
-                    divide_or_zero(performance.energy_missing_wh, performance.days_empty)
+                    divide_or_zero(performance.energy_deficit_wh, performance.days_empty)
                 )
             ],
             "energy_used_wh_per_day": [
                 float(divide_or_zero(performance.energy_used_wh, days))
             ],
             "energy_produced_wh_per_day": [float(divide_or_zero(produced, days))],
-            "energy_lost_percentage_of_production": [
-                100.0 * float(divide_or_zero(performance.energy_lost_wh, produced))
+            "energy_surplus_percentage_of_production": [
+                100.0 * float(divide_or_zero(performance.energy_surplus_wh, produced))
             ],
         }
     )
