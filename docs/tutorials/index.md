@@ -28,5 +28,5 @@ Whether you're exploring the capabilities of PVGIS through hands-on command-line
     Radiation components.
 
 ???+ example "Photovoltaic Performance"
-    [**Go to Photovoltaic Performance →**](photovoltaic_performance.md)<br>
-    Photovoltaic performance estimation.
+    [**Go to Photovoltaic Energy →**](photovoltaic_energy.md)<br>
+    Photovoltaic energy estimation.

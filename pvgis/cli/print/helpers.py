@@ -40,7 +40,7 @@ def determine_frequency(timestamps):
         frequency = "YE"
     elif timestamps.month.unique().size > 1:
         frequency = "ME"
-    elif timestamps.to_period().week.unique().size > 1:
+    elif timestamps.isocalendar().week.nunique() > 1:
         frequency = "W"
     elif timestamps.day.unique().size > 1:
         frequency = "D"

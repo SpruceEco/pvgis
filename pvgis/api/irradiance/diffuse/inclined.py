@@ -14,6 +14,7 @@ from pvgis import (
     SurfaceOrientation,
     SurfaceTilt,
 )
+from pvgis.api.surface.tracking import as_radians_array
 from pvgis.algorithms.pvgis.diffuse.inclined import (
     calculate_diffuse_inclined_irradiance_series_pvgis,
 )
@@ -253,8 +254,9 @@ def calculate_diffuse_inclined_irradiance_series(
         )
     # Calculate quantities required : ---------------------------- <<< <<< <<<
 
-    if (
-        surface_tilt > SURFACE_TILT_HORIZONTALLY_FLAT_PANEL_THRESHOLD
+    surface_tilt_radians = as_radians_array(surface_tilt)
+    if np.any(
+        surface_tilt_radians > SURFACE_TILT_HORIZONTALLY_FLAT_PANEL_THRESHOLD
     ):  # tilted (or inclined) surface
         # requires the solar incidence angle for shading and times of sunlit surface
         solar_incidence_series = model_solar_incidence_series(
@@ -314,17 +316,18 @@ def calculate_diffuse_inclined_irradiance_series(
         verbose=verbose,
         log=log,
     )
-    surface_tilt_radians = np.asarray(
-        surface_tilt.radians if isinstance(surface_tilt, SurfaceTilt) else surface_tilt,
-        dtype=float,
-    ).item()
+    # Keep pose series as arrays for tracking; scalars stay 0-d / float-compatible.
+    if surface_tilt_radians.size == 1:
+        surface_tilt_for_diffuse = float(surface_tilt_radians.reshape(-1)[0])
+    else:
+        surface_tilt_for_diffuse = surface_tilt_radians
     diffuse_inclined_irradiance_series = (
         calculate_diffuse_inclined_irradiance_series_pvgis(
             longitude=longitude,
             latitude=latitude,
             elevation=elevation,
             surface_orientation=surface_orientation,
-            surface_tilt=surface_tilt_radians,
+            surface_tilt=surface_tilt_for_diffuse,
             timestamps=timestamps,
             timezone=timezone,
             global_horizontal_irradiance_series=global_horizontal_irradiance,

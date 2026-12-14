@@ -1,7 +1,7 @@
 ---
 icon: material/heat-wave
-title: Photovoltaic performance based on spectrally resoled irradiance
-subtitle: Estimate photovoltaic performance over a time series based on spectrally resolved irradiance
+title: Photovoltaic energy based on spectrally resolved irradiance
+subtitle: Estimate photovoltaic energy over a time series based on spectrally resolved irradiance
 tags:
   - How-To
   - CLI
@@ -22,8 +22,8 @@ ambient temperature and wind speed.
 pvgis power spectral --help
 ```
 
-And get the performance analysis using:
+And get the energy analysis using:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis performance spectral --help
+pvgis energy spectral --help
 ```

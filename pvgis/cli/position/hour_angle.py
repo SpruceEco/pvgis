@@ -172,7 +172,7 @@ def hour_angle(
             timezone=utc_timestamps.tz,
             table=solar_hour_angle_series,
             position_parameters=[SolarPositionParameter.hour_angle],
-            title="Solar Position Overview",
+            title="Solar Position Series",
             index=index,
             fingerprint=fingerprint,
             surface_orientation=True,

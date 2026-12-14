@@ -12,7 +12,12 @@ typer_argument_conversion_efficiency = typer.Argument(
 typer_option_system_efficiency = typer.Option(
     "--system-efficiency-factor",
     "-se",
-    help="System efficiency factor",
+    help=(
+        "System efficiency factor (PV-only default 0.86; "
+        "series|summary battery / multiple-surfaces-with-battery default "
+        "0.76 — also scales Simplified production; lower battery default "
+        "proxies charge-path losses)"
+    ),
     show_default=True,
     rich_help_panel=rich_help_panel_efficiency,
     # rich_help_panel=rich_help_panel_series_irradiance,

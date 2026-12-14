@@ -56,7 +56,7 @@ pvgis position introduction
 Now that we have an overview, let's start with the basics:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis position overview \
+pvgis position series \
     8.628 45.812 180 45 \
     '2010-01-17 12:00' \
     -aou degrees
@@ -67,7 +67,7 @@ pvgis position overview \
     **The command**
     
     ``` bash
-    pvgis position overview \
+    pvgis position series \
     8.628 45.812 180 45 \
     '2010-01-17 12:00' \
     -aou degrees
@@ -75,7 +75,7 @@ pvgis position overview \
 
     **reads**:
 
-    - execute `pvgis` command `position` and sub-command `overview`
+    - execute `pvgis` command `position` and sub-command `series`
     - set
         - the longitude to `8.628` and the latitude to `45.812`
         - the surface (panel) orientation to `180` and the tilt to `45` degrees
@@ -88,7 +88,7 @@ pvgis position overview \
     of `-aou` is required to get the reported numbers in degrees. Without it :
 
     ``` bash exec="true" result="ansi" source="block" width="120"
-    pvgis position overview \
+    pvgis position series \
     8.628 45.812 180 45 \
     '2010-01-17 12:00'
     ```
@@ -141,7 +141,7 @@ Typically, _solar incidence_ is defined as {==the angle between the sun-rays and
 To get the _typical_ solar incidence angle, one can use the optional flag `--sun-vector-to-surface-normal` (or even `--sun-to-normal`) like so:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis position overview \
+pvgis position series \
     8.628 45.812 180 45 \
     '2010-01-17 12:00' \
     -aou degrees \
@@ -150,12 +150,12 @@ pvgis position overview \
 
 # Time series
 
-The power of `overview` is exactly its capability to generate time series.
+The power of `series` is exactly its capability to generate time series.
 
 It suffices to provide a `start-time` and an `end-time`:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis position overview \
+pvgis position series \
     8.628 45.812 180 45 \
     --start-time '2010-01-17 06:00:00' \
     --end-time '2010-01-17 18:00:00' \
@@ -166,7 +166,7 @@ And what about every 30 minutes?
 Ask this via the `--frequency` option:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis position overview \
+pvgis position series \
     8.628 45.812 180 45 \
     --start-time '2010-01-17 06:00:00' \
     --end-time '2010-01-17 18:00:00' \
@@ -178,7 +178,7 @@ Maybe we want shorter figures?
 We can limit the output numbers to 2 decimals:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis position overview \
+pvgis position series \
     8.628 45.812 180 45 \
     --start-time '2010-01-17 06:00:00' \
     --end-time '2010-01-17 18:00:00' \
@@ -191,7 +191,7 @@ pvgis position overview \
 We can also have a visual overview via the `--uniplot` option:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis position overview \
+pvgis position series \
     8.628 45.812 180 45 \
     --start-time '2010-01-17 06:00:00' \
     --end-time '2010-01-17 18:00:00' \
@@ -203,7 +203,7 @@ pvgis position overview \
 We can _zoom-out_ a bit to gain a better understanding :
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis position overview \
+pvgis position series \
     8.628 45.812 180 45 \
     --start-time '2010-01-17' \
     --end-time '2010-01-18' \

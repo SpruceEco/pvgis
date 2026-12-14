@@ -2,12 +2,15 @@
 Output options
 """
 
+from pathlib import Path
+
 import typer
 
 from pvgis.cli.rich_help_panel_names import (
     rich_help_panel_output,
     rich_help_panel_output_metadata,
 )
+from pvgis.cli.typer.path import validate_path
 from pvgis.constants import (
     DEGREES,
     INDEX_IN_TABLE_OUTPUT_FLAG_TYPER_HELP,
@@ -153,5 +156,40 @@ typer_option_csv = typer.Option(
 typer_option_epw = typer.Option(
     "--epw",
     help="Write TMY results to an EnergyPlus Weather (EPW) file",
+    rich_help_panel=rich_help_panel_output,
+)
+
+
+def parse_irradiance_time_offset(value: str | float | Path | None) -> float | Path:
+    """Accept a numeric offset in hours or a NetCDF path with the offset map."""
+    if value is None:
+        return 0.0
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, Path):
+        return validate_path(value)
+
+    text = str(value).strip()
+    try:
+        return float(text)
+    except ValueError:
+        path = Path(text)
+        if path.exists():
+            return validate_path(path)
+        raise typer.BadParameter(
+            "Expected a float (hours) or an existing NetCDF path for "
+            f"irradiance time offset; got {value!r}."
+        )
+
+
+typer_option_irradiance_time_offset = typer.Option(
+    "--irradiance-time-offset",
+    help=(
+        "Irradiance time offset in hours, or a NetCDF path with a spatial "
+        "offset map (e.g. SARAH-3 time_difference_SEVIRI). Used by TMY EPW "
+        "comments. Default: 0."
+    ),
+    parser=parse_irradiance_time_offset,
+    show_default=True,
     rich_help_panel=rich_help_panel_output,
 )

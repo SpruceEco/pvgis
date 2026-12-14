@@ -1,4 +1,4 @@
-from pvgis.api.power.broadband import (
+from pvgis.api.power.photovoltaic import (
     calculate_photovoltaic_power_output_series,
 )
 from pvgis.api.surface.parameter_models import SurfacePositionOptimizerMode
@@ -57,6 +57,8 @@ def calculate_mean_negative_photovoltaic_power_output(
         The mean negative photovoltaic power output.
     """
     if mode == SurfacePositionOptimizerMode.Tilt:
+        # Trial tilt is axis/panel tilt; with mounting=tracking this scores
+        # tracked poses (5.3 optimizeSlope + updateGeometryYear behaviour).
         surface_tilt = _surface_angle_scalars(surface_angle, mode)
         photovoltaic_power_output_series = calculate_photovoltaic_power_output_series(
             surface_tilt=surface_tilt,

@@ -1,5 +1,5 @@
 """
-CLI module to calculate and overview the solar position parameters over a
+CLI module to calculate a series of solar position parameters over a
 location for a period in time.
 """
 

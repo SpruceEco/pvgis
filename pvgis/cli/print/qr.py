@@ -7,6 +7,7 @@ from pvgis.api.quick_response_code import (
     QuickResponseCode,
     generate_quick_response_code,
     generate_quick_response_code_optimal_surface_position,
+    generate_quick_response_code_tracked_surface_position,
     generate_quick_response_code_tmy,
 )
 from pvgis.constants import (
@@ -28,11 +29,24 @@ def print_quick_response_code(
     dtype: str = DATA_TYPE_DEFAULT,
     array_backend: str = ARRAY_BACKEND_DEFAULT,
     optimal_surface_position: bool = False,
+    tracked_surface_position: bool = False,
+    timezone=None,
     output_type: QuickResponseCode = QuickResponseCode.Base64,
 ) -> None:
     """ """
 
-    if optimal_surface_position:
+    if tracked_surface_position:
+        quick_response_code = generate_quick_response_code_tracked_surface_position(
+            dictionary=dictionary,
+            longitude=longitude,
+            latitude=latitude,
+            elevation=elevation,
+            timestamps=timestamps,
+            rounding_places=rounding_places,
+            timezone=timezone,
+            output_type=output_type,
+        )
+    elif optimal_surface_position:
         quick_response_code = generate_quick_response_code_optimal_surface_position(
             dictionary=dictionary,
             longitude=longitude,

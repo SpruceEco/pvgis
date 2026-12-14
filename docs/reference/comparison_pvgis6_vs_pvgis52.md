@@ -64,15 +64,15 @@ while aiming to preserve all capabilities of the previous generation.
     | Solar Position           | Internal, Only the solar altitude part of final analysis, Hofierka 2002 (Jenco 1992) | Selectable: Jenco (1992), NOAA, NREL SPA[^SPA], Skyfield, pysolar |
     | Solar Incidence          | Internal, Hofierka 2002 (Jenco 1992)                                                 | Selectable: Jenco (1992), Iqbal 1992                              |
     | Solar Irradiance         | Part of final analysis, Hofierka 2002                                                | Independent for each radiation component, Hofierka 2002           |
-    | Photovoltaic Performance | Huld 2011, Gracia 2016                                                               | Huld 2011, Gracia 2016                                            |
+    | Photovoltaic Energy      | Huld 2011, Gracia 2016                                                               | Huld 2011, Gracia 2016                                            |
 
 !!! info "Scientific Functionality"
 
     | Photovoltaic system | 5          | 6          |
     |---------------------|------------|------------|
     | Grid-connected      | Yes        | Yes        |
-    | Off-Grid            | Yes        | Planned    |
-    | Tracking            | Yes        | Planned    |
+    | Off-grid            | Yes        | Yes        |
+    | Tracking            | Yes        | Yes        |
 
 !!! note "Other capabilities"
 
@@ -88,9 +88,9 @@ while aiming to preserve all capabilities of the previous generation.
 
     | File Formats Supported | 5                                     | 6                                                                                                       |
     |------------------------|---------------------------------------|---------------------------------------------------------------------------------------------------------|
-    | Input formats          | PVGIS native time series format, Text | Extensive support including any Xarray-supported format[^Xarray data IO] like NetCDF & Zarr, CSV, JSON |
+    | Input formats          | PVGIS native time series format, Text | Extensive support including any Xarray-supported format[^Xarray data IO] like NetCDF & Zarr, CSV, JSON  |
     | Output formats         | Text, mixed/partly separated fields   | Rich output formats possible including CSV, JSON, XML, NetCDF, PNG                                      |
-    | Database               | Database-less[^*]                                 | Database-less[^*]                                                                                                   |
+    | Database               | Database-less[^*]                     | Database-less[^*]                                                                                       |
 
 
 [^*]: In strict technical terms, PVGIS _was_ and _remains_ a database-less application!

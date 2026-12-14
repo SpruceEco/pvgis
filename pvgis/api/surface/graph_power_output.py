@@ -17,7 +17,7 @@ from pvgis.constants import (
     LINKE_TURBIDITY_TIME_SERIES_DEFAULT,
 )
 from pvgis.api.power.photovoltaic_module import PhotovoltaicModuleModel
-from pvgis.api.power.broadband import (
+from pvgis.api.power.photovoltaic import (
     calculate_photovoltaic_power_output_series,
 )
 from pvgis.api.surface.parameter_models import SurfacePositionOptimizerMode

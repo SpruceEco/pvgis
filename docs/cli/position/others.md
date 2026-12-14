@@ -5,7 +5,7 @@ tags:
   - CLI
   - Tools
   - Solar Position
-  - Solar Position Overview
+  - Solar Position Series
   - Solar Declination
   - Solar Hour Angle
   - Sunrise

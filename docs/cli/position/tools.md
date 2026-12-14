@@ -5,7 +5,7 @@ tags:
   - CLI
   - Tools
   - Solar Position
-  - Solar Position Overview
+  - Solar Position Series
   - Solar Declination
   - Solar Hour Angle
   - Sunrise
@@ -25,7 +25,7 @@ tags:
     | Subcommand                                                                      | Description                                         |
     |---------------------------------------------------------------------------------|-----------------------------------------------------|
     | :octicons-command-palette-24: [**`introduction`**](introduction.md)             | i A short primer on solar geometry                  |
-    | :octicons-command-palette-24: [**`overview`**](overview.md)                    | ⦩⦬📈Overview of solar position parameters          |
+    | :octicons-command-palette-24: [**`series`**](series.md)                    | ⦩⦬📈Series of solar position parameters          |
     | :octicons-command-palette-24: [**`declination`**](others.md#solar-declination) | ∢ Calculate the solar declination                   |
     | :octicons-command-palette-24: [**`hour-angle`**](others.md#solar-hour-angle)   | 🕛 🌐 Calculate the hour angle (ω)                  |
     | :octicons-command-palette-24: [**`event`**](others.md#solar-event)             | 🌅 Calculate solar event times (sunrise, sunset, …) |

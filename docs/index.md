@@ -27,7 +27,7 @@ The content is designed to help you navigate through the features, capabilities,
 
 ## Features & Capabilities
 
-PVGIS offers cost-free public service insights on solar radiation and photovoltaic performance, providing location-specific estimates of power output for systems using various PV technologies.
+PVGIS offers cost-free public service insights on solar radiation and photovoltaic energy, providing location-specific estimates of power output for systems using various PV technologies.
 
 <div class="grid cards" markdown>
 
@@ -35,7 +35,7 @@ PVGIS offers cost-free public service insights on solar radiation and photovolta
 
     ---
 
-    - :material-solar-power: Photovoltaic Performance Analysis
+    - :material-solar-power: Photovoltaic Energy Analysis
     - :material-power-plug: Grid-connected & :material-battery-high: Stand-alone
     - :material-fingerprint: [Fingerprinted](cli/fingerprint.md) reproducible calculations
     - :material-qrcode-scan: [QR-Code](cli/qrcode.md) shareable results

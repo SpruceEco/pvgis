@@ -5,7 +5,7 @@ horizontal and vertical angle, as described by Iqbal [0].
 [0] Iqbal, M. “An Introduction to Solar Radiation”. New York: 1983; pp. 23-25.
 """
 
-from math import cos, pi, sin
+from math import pi
 from typing import List
 from zoneinfo import ZoneInfo
 
@@ -22,6 +22,7 @@ from pvgis import (
     SurfaceOrientation,
     SurfaceTilt,
 )
+from pvgis.api.surface.tracking import as_radians_array
 from pvgis.algorithms.noaa.solar_azimuth import (
     calculate_solar_azimuth_series_noaa,
 )
@@ -255,10 +256,16 @@ def calculate_solar_incidence_series_iqbal(
         origin=solar_azimuth_series_north_based.origin,
     )
     # named 'projection' in pvlib
-    cosine_solar_incidence_series = numpy.cos(solar_zenith_series.radians) * cos(
-        surface_tilt.radians
-    ) + sin(surface_tilt.radians) * numpy.sin(solar_zenith_series.radians) * numpy.cos(
-        solar_azimuth_series.radians - surface_orientation.radians
+    # as_radians_array accepts scalar models or pose series (tracking).
+    surface_tilt_radians = as_radians_array(surface_tilt)
+    surface_orientation_radians = as_radians_array(surface_orientation)
+    cosine_solar_incidence_series = (
+        numpy.cos(solar_zenith_series.radians) * numpy.cos(surface_tilt_radians)
+        + numpy.sin(surface_tilt_radians)
+        * numpy.sin(solar_zenith_series.radians)
+        * numpy.cos(
+            solar_azimuth_series.radians - surface_orientation_radians
+        )
     )  # where :
     # solar_azimuth_series : is the astronomers topocentric solar azimuth measured from south
     # surface_orientation : is the surface rotation azimuth angle measured from south

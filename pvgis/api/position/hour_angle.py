@@ -252,7 +252,7 @@ def calculate_solar_hour_angle_series(
         # for the time being! ------------------------------------------------
         if solar_position_model != SolarPositionModel.noaa:
             logger.warning(
-                f"Solar geometry overview series is not implemented for the requested solar position model: {solar_position_model}!"
+                f"Solar position series is not implemented for the requested solar position model: {solar_position_model}!"
             )
         # --------------------------------------------------------------------
         if (

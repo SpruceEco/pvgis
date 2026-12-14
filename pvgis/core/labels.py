@@ -24,14 +24,20 @@ _INDIVIDUAL_SURFACE_COMPONENT_KEY = re.compile(r"^surface_\d+$")
 _INDIVIDUAL_SURFACE_SERIES_KEY = re.compile(r"^surface_(\d+)_(.+)$")
 
 # Labels that cannot be inferred from snake_case (abbreviations, symbols, etc.).
+# Battery keys match STATE_OF_CHARGE_COLUMN_NAME / CONSUMPTION_COLUMN_NAME / …
+# in pvgis.constants (string literals here avoid a circular import).
 COLUMN_DISPLAY_NAME_OVERRIDES: dict[str, str] = {
     "above_horizon": "Above horizon",
+    "active": "Active",
     "air_mass": "Air mass",
     "behind_horizon": "Behind horizon",
     "below_horizon": "Below horizon",
+    "consumption_wh": "Consumption",
     "day_of_year": "Day of year",
     "distance_correction": "Distance correction",
     "efficiency_factor": "Efficiency factor",
+    "energy_used": "Energy kept",
+    "energy_used_per_day": "Energy kept per day",
     "in_shade": "In shade",
     "incidence_algorithm": "Incidence algorithm",
     "irradiance_data_source": "Irradiance data source",
@@ -42,6 +48,7 @@ COLUMN_DISPLAY_NAME_OVERRIDES: dict[str, str] = {
     "of_horizon": "of horizon",
     "power_model": "Power model",
     "power_without_loss": "Power without Loss",
+    "produced_wh": "Produced",
     "radiation_model": "Radiation model",
     "rear_spectral_factor": "Rear Spectral factor",
     "refracted_alt": "Refracted alt.",
@@ -50,6 +57,7 @@ COLUMN_DISPLAY_NAME_OVERRIDES: dict[str, str] = {
     "solar_constant": "Solar constant",
     "spectral_factor": "Spectral factor",
     "spectral_factor_model": "Spectral factor model",
+    "state_of_charge_wh": "State of charge",
     "sun_horizon_position": "Sun-Horizon Position",
     "sun_horizon_positions": "Sun-Horizon Positions",
     "term_n": "term N",

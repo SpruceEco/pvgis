@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class SurfacePositionOptimizerMethod(str, Enum):
+class SurfacePositionOptimizerMethod(StrEnum):
     brute = "Brute"
     shgo = "SHGO"
     cg = "CG"
@@ -12,20 +12,20 @@ class SurfacePositionOptimizerMethod(str, Enum):
     direct = "DIRECT"
 
 
-class SurfacePositionOptimizerMethodSHGOSamplingMethod(str, Enum):
+class SurfacePositionOptimizerMethodSHGOSamplingMethod(StrEnum):
     halton = "halton"
     sobol = "sobol"
     simplicial = "simplicial"
 
 
-class SurfacePositionOptimizerMode(str, Enum):
+class SurfacePositionOptimizerMode(StrEnum):
     Orientation = "Orientation"
     Tilt = "Tilt"
     Orientation_and_Tilt = "Orientation & Tilt"
     NoneValue = "None"
 
 
-class SurfacePositionOptimizerModeWithoutNone(str, Enum):
+class SurfacePositionOptimizerModeWithoutNone(StrEnum):
     Orientation = "Orientation"
     Tilt = "Tilt"
     Orientation_and_Tilt = "Orientation & Tilt"

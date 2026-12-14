@@ -137,6 +137,21 @@ def model_solar_incidence_series(
         validate_output=validate_output,
     )
 
+    def _south_convention_orientation(orientation):
+        """North→South radians; keep pose series as ndarray when tracking."""
+        from numpy import asarray, ndarray
+
+        south = convert_north_to_south_radians_convention(
+            north_based_angle=orientation
+        )
+        south = asarray(south, dtype=float)
+        if isinstance(south, ndarray) and south.size > 1:
+            return south
+        return SurfaceOrientation(
+            value=float(south.reshape(-1)[0]),
+            unit=RADIANS,
+        )
+
     if solar_incidence_model.value == SolarIncidenceModel.jenco:
         # Update-Me ----------------------------------------------------------
         # Hofierka (2002) measures azimuth angles from East !
@@ -147,11 +162,8 @@ def model_solar_incidence_series(
         #     ),
         #     unit=RADIANS,
         # )
-        surface_orientation_south_convention = SurfaceOrientation(
-            value=convert_north_to_south_radians_convention(
-                north_based_angle=surface_orientation
-            ),
-            unit=RADIANS,
+        surface_orientation_south_convention = _south_convention_orientation(
+            surface_orientation
         )
         # And apparently, defined the complementary surface tilt angle too!
         # from math import pi
@@ -183,11 +195,8 @@ def model_solar_incidence_series(
 
     if solar_incidence_model.value == SolarIncidenceModel.iqbal:
         # Iqbal (1983) measures azimuthal angles from South !
-        surface_orientation_south_convention = SurfaceOrientation(
-            value=convert_north_to_south_radians_convention(
-                north_based_angle=surface_orientation
-            ),
-            unit=RADIANS,
+        surface_orientation_south_convention = _south_convention_orientation(
+            surface_orientation
         )
         solar_incidence_series = calculate_solar_incidence_series_iqbal(
             longitude=longitude,
@@ -209,11 +218,8 @@ def model_solar_incidence_series(
         )
 
     if solar_incidence_model.value == SolarIncidenceModel.hofierka:
-        surface_orientation_south_convention = SurfaceOrientation(
-            value=convert_north_to_south_radians_convention(
-                north_based_angle=surface_orientation
-            ),
-            unit=RADIANS,
+        surface_orientation_south_convention = _south_convention_orientation(
+            surface_orientation
         )
         solar_incidence_series = calculate_solar_incidence_series_hofierka(
             longitude=longitude,

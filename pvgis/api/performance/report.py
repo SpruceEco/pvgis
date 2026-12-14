@@ -470,6 +470,16 @@ def summarise_photovoltaic_performance(
     longitude = round_float_values(
         longitude, positioning_rounding_places
     )  # rounding_places)
+    from pvgis.api.surface.mounting import MountingType, TrackingType
+    from pvgis.constants import (
+        AXIS_TILT_COLUMN_NAME,
+        MOUNTING_COLUMN_NAME,
+        TRACKING_TYPE_COLUMN_NAME,
+    )
+
+    mounting = dictionary.get(MOUNTING_COLUMN_NAME, MountingType.fixed.value)
+    tracking_type = dictionary.get(TRACKING_TYPE_COLUMN_NAME)
+    # Face pose: scalar (Fixed) or hourly series (Tracking) — both are correct.
     surface_orientation = (
         dictionary.get(SURFACE_ORIENTATION_COLUMN_NAME, None)
         if surface_orientation
@@ -482,6 +492,9 @@ def summarise_photovoltaic_performance(
         dictionary.get(SURFACE_TILT_COLUMN_NAME, None) if surface_tilt else None
     )
     surface_tilt = round_float_values(surface_tilt, positioning_rounding_places)
+    axis_tilt = dictionary.get(AXIS_TILT_COLUMN_NAME)
+    if axis_tilt is not None:
+        axis_tilt = round_float_values(axis_tilt, positioning_rounding_places)
 
     photovoltaic_performance_analysis = analyse_photovoltaic_performance(
         dictionary=dictionary,
@@ -505,19 +518,50 @@ def summarise_photovoltaic_performance(
     # surface_orientation = convert_float_to_degrees_if_requested(surface_orientation, angle_output_units)
     # surface_tilt = convert_float_to_degrees_if_requested(surface_tilt, angle_output_units)
 
+    def _angle_value_unit(value):
+        if value is None:
+            return None
+        if hasattr(value, "tolist"):
+            value = value.tolist()
+        return {"value": value, "unit": angle_output_units}
+
     performance_analysis_container = {
         "Location & Position": lambda: {
             LATITUDE_COLUMN_NAME: {"value": latitude, "unit": angle_output_units},
             LONGITUDE_COLUMN_NAME: {"value": longitude, "unit": angle_output_units},
             ELEVATION_COLUMN_NAME: {"value": elevation, "unit": "meters"},
-            SURFACE_ORIENTATION_COLUMN_NAME: {
-                "value": surface_orientation,
-                "unit": angle_output_units,
-            },
-            SURFACE_TILT_COLUMN_NAME: {
-                "value": surface_tilt,
-                "unit": angle_output_units,
-            },
+            MOUNTING_COLUMN_NAME: mounting,
+            **(
+                {TRACKING_TYPE_COLUMN_NAME: tracking_type}
+                if tracking_type is not None
+                else {}
+            ),
+            **(
+                {
+                    SURFACE_ORIENTATION_COLUMN_NAME: _angle_value_unit(
+                        surface_orientation
+                    )
+                }
+                if surface_orientation is not None
+                else {}
+            ),
+            **(
+                {SURFACE_TILT_COLUMN_NAME: _angle_value_unit(surface_tilt)}
+                if surface_tilt is not None
+                else {}
+            ),
+            **(
+                {AXIS_TILT_COLUMN_NAME: _angle_value_unit(axis_tilt)}
+                if axis_tilt is not None
+                and tracking_type
+                in {
+                    TrackingType.vertical,
+                    TrackingType.vertical.value,
+                    TrackingType.inclined,
+                    TrackingType.inclined.value,
+                }
+                else {}
+            ),
             START_TIME_COLUMN_NAME: str(timestamps[0].strftime("%Y-%m-%d %H:%M")),
             END_TIME_COLUMN_NAME: str(timestamps[-1].strftime("%Y-%m-%d %H:%M")),
             FREQUENCY_COLUMN_NAME: frequency,
