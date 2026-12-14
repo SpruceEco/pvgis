@@ -1,42 +1,45 @@
 ---
 icon: material/battery-charging
-title: Battery performance (off-grid / SHS)
+title: Series / summary surface-with-battery
 subtitle: Balance a battery against hourly PV production and a daily load profile
 tags:
   - How-To
   - CLI
   - Photovoltaic Performance
-  - Off-grid
   - Battery
+  - Broadband Irradiance
+  - Photovoltaic Energy
+  - Photovoltaic Power
 ---
 
 PVGIS can estimate how a battery behaves against PV production and a daily
-electricity consumption profile (off-grid). The
+electricity consumption profile. The
 series may be hourly, minutely, or any other **regular** timestep: timestamps
 define the step length (Wh = W × Δt) and calendar-day boundaries.
 
-- **`pvgis power battery`** — state-of-charge series (same CLI style as
-  other power commands: CSV series, `--uniplot`, `--statistics`, `--fingerprint`,
-  `--metadata`, QR codes).
-- **`pvgis performance battery`** — annual / monthly summary tables; add
-  `--uniplot` for the SOC series and charge-state frequency plots.
-- **[`battery-multi`](battery-multi.md)** — same battery path for multiple
+Use **`surface-with-battery` or `battery`** (same command).
+
+- **`pvgis power series surface-with-battery` or `battery`** — state-of-charge
+  series (CSV, `--uniplot`, `--statistics`, `--fingerprint`, `--metadata`, QR).
+- **`pvgis energy summary surface-with-battery` or `battery`** — annual /
+  monthly summary tables; add `--uniplot` for SOC and charge-state frequency.
+- **[`series multiple-surfaces-with-battery`](photovoltaic-multiple-surfaces-battery.md)** — same battery path for multiple
   surfaces (comma-separated orientation, tilt, and peak power).
 
 ## Help
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
-pvgis power battery --help
+pvgis power series surface-with-battery --help
 ```
 
 ## Minimal example (hourly series)
 
-`power battery` prints the state-of-charge series (Wh). The examples use the
+`power series battery` prints the state-of-charge series (Wh). The examples use the
 Esti sample files in `data/`. Run the commands from the repository root.
 The hourly irradiance and meteorological samples cover 2014–2025:
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="5 6 7 9 10"
-pvgis power battery \
+pvgis power series battery \
     8.625 45.825 204 180 35 \
     --start-time '2014-06-01' \
     --end-time '2014-06-01 23:00:00' \
@@ -50,11 +53,11 @@ pvgis power battery \
 
 Add `-v` to replace the CSV with a coloured hourly table (state of charge,
 production, consumption, and related energy columns). Extra `-v` flags
-reveal the same photovoltaic intermediate columns as `power broadband`
+reveal the same photovoltaic intermediate columns as `power series surface`
 (efficiency, effective irradiance, reflectivity, solar position, …):
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="11"
-pvgis power battery \
+pvgis power series battery \
     8.625 45.825 204 180 35 \
     --start-time '2014-06-01' \
     --end-time '2014-06-01 23:00:00' \
@@ -67,10 +70,10 @@ pvgis power battery \
     -v
 ```
 
-## Summary tables (`performance battery`)
+## Summary tables (`energy summary battery`)
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
-pvgis performance battery \
+pvgis energy summary battery \
     8.625 45.825 204 180 35 \
     --start-time '2014-01-01' \
     --end-time '2014-12-31 23:00:00' \
@@ -88,7 +91,7 @@ Add `--uniplot` to plot the state of charge. `--quiet` hides the CSV series
 so the output shows the plot:
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="11 12"
-pvgis power battery \
+pvgis power series battery \
     8.625 45.825 204 180 35 \
     --start-time '2014-06-01' \
     --end-time '2014-06-01 23:00:00' \
@@ -102,7 +105,7 @@ pvgis power battery \
     --uniplot
 ```
 
-With `performance battery`, `--uniplot` also displays the charge-state
+With `energy summary battery`, `--uniplot` also displays the charge-state
 frequency plot alongside the summary tables.
 
 !!! note "On the structure of the command"
@@ -116,10 +119,10 @@ frequency plot alongside the summary tables.
 
 Use `--photovoltaic-model Simplified` with global and direct horizontal irradiance NetCDF files.
 Horizontal irradiance is converted to the inclined plane (tilt/orientation),
-then multiplied by the performance ratio and peak power:
+then multiplied by the system efficiency and peak power:
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="5 6"
-pvgis performance battery \
+pvgis energy summary battery \
     8.625 45.825 204 \
     --photovoltaic-model Simplified \
     --battery-model Simple \
@@ -131,9 +134,9 @@ pvgis performance battery \
     --consumption 1000
 ```
 
-Use the site elevation from the DEM (Esti: **204 m**), not a rounded
+Use the site elevation from the DEM (ESTI: **204 m**), not a rounded
 placeholder. Every calendar day in the series is counted — zero-production
-days are **not** skipped (same as legacy SHScalc). With `--start-time` /
+days are **not** skipped. With `--start-time` /
 `--end-time`, pass a full last hour (e.g. `2023-12-31 23:00:00`) so the
 final calendar day is not truncated as incomplete.
 
@@ -141,11 +144,10 @@ final calendar day is not truncated as incomplete.
 
 `--time-offset` is the same option as other power commands: hours or a NetCDF
 map (`time_difference_SEVIRI`), applied when timestamps are built via
-`generate_timestamps`. `--consumption-alignment longitude` matches the legacy
-SHScalc load clock (at Esti, `trunc(lon/15) = 0`, so it coincides with UTC):
+`generate_timestamps`. `--consumption-alignment longitude` matches the legacy (PVGIS ≤ 5.3) load clock (at ESTI, `trunc(lon/15) = 0`, so it coincides with UTC):
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="9 14"
-pvgis performance battery \
+pvgis energy summary battery \
     8.625 45.825 204 180 35 \
     --start-time "2014-01-01" \
     --end-time "2014-12-31 23:00:00" \
@@ -167,38 +169,37 @@ pvgis performance battery \
 
 | Value | Behaviour |
 |-------|-----------|
-| `Simplified` | Inclined (POA) irradiance from tilt/orientation × `--performance-ratio` × peak power (kWp) — same idea as legacy SHScalc / `rstandalone` |
-| `PVGIS` | Full PVGIS photovoltaic power series (same stack as `power broadband`) |
+| `Simplified` | Inclined (POA) irradiance from tilt/orientation × `--system-efficiency-factor` × peak power (kWp) — same idea as legacy SHScalc / `rstandalone` |
+| `PVGIS` | Full PVGIS photovoltaic power series (same stack as `power series surface`) |
 
-`--photovoltaic-model` is ignored when `--battery-model Coupled-IV` is selected.
+!!! warning
+    `--photovoltaic-model` is ignored when `--battery-model Coupled-IV` is selected.
 
 For `Simplified`, supply both `--global-horizontal-irradiance` and
-`--direct-horizontal-irradiance` together (W/m²). Direct irradiance is the
-horizontal beam component, not direct normal irradiance. Supplying only one
+`--direct-horizontal-irradiance` together (W/m²). Supplying only one
 component raises an error. Omitting both gives zero production.
 
-Angular reflection losses are disabled by default for `Simplified`, matching
-legacy SHScalc. Use `--apply-reflectivity-factor` to enable them explicitly.
+Angular reflection losses are disabled by default for `Simplified`. Use `--apply-reflectivity-factor` to enable them explicitly.
 `PVGIS` retains its usual default with reflection losses enabled; use
 `--no-apply-reflectivity-factor` to disable them.
 
 | Option | Meaning |
 |--------|---------|
-| `--performance-ratio` | Constant for `Simplified` (default `0.68`). Unused by `PVGIS`. |
+| `--system-efficiency-factor` / `-se` | Scales `Simplified` production and the `PVGIS` power series. Photovoltaic-battery default is `0.76` (vs `0.86` for PV-only) — a lower proxy for battery/charge-path losses that PVGIS does not model. |
 
 ### Battery SOC (`--battery-model`)
 
-How the battery state of charge is updated each step (legacy C `-t`):
+How the battery state of charge is updated each step:
 
 | Value | Behaviour |
 |-------|-----------|
-| `Simple` | Wh bookkeeping only: `SOC += produced − load`, clamp to usable capacity (C `-t 0`). No voltages or currents. |
-| `Maximum-Power-Point` | Same Wh PV input as `Simple`, then a battery **V(I)** Newton solve on the charge matrix so charging/discharging follows the battery curve (C `-t 1`). |
-| `Coupled-IV` | Ignores `--photovoltaic-model`. Fits PV **I(V)** from the built-in CSI power surface and battery **V(I)** from the charge matrix, Newton-solves a shared operating point with the load (C `-t 2`). |
+| `Simple` | Wh bookkeeping only: `SOC += produced − load`, clamp to usable capacity. No voltages or currents. |
+| `Maximum-Power-Point` | Same Wh PV input as `Simple`, then a battery **V(I)** Newton solve on the charge matrix so charging/discharging follows the battery curve. |
+| `Coupled-IV` | Ignores `--photovoltaic-model`. Converts GHI/DHI to **fixed-tilt POA** (same transposition as `Simplified`), then fits PV **I(V)** from the built-in CSI power surface and battery **V(I)** from the charge matrix and Newton-solves a shared operating point with the load. |
 
 The battery **V(I)** curve is terminal voltage versus current at a given
 state of charge, taken from `--battery-type` (see below). For `Coupled-IV`,
-irradiance and temperature are truncated together to complete calendar days.
+POA irradiance and temperature are truncated together to complete calendar days.
 
 ### Battery chemistry (`--battery-type`)
 
@@ -265,7 +266,7 @@ Example with two daily consumption totals and 48 hours selected from the
 sample irradiance files:
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="8"
-pvgis power battery \
+pvgis power series battery \
     8.625 45.825 204 180 35 \
     --start-time '2014-06-01' \
     --end-time '2014-06-02 23:00:00' \
@@ -281,11 +282,11 @@ pvgis power battery \
 ## PVGIS PV path
 
 When `--photovoltaic-model PVGIS`, the same location, surface, irradiance,
-temperature, and wind options as `power broadband` apply. This example reads
+temperature, and wind options as `power series surface` apply. This example reads
 irradiance, spectral effects, temperature, and wind speed from `data/`:
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="3 7 8 9 10 11"
-pvgis power battery \
+pvgis power series battery \
     8.625 45.825 204 180 35 \
     --photovoltaic-model PVGIS \
     --battery-model Simple \
@@ -303,17 +304,19 @@ pvgis power battery \
 ## Coupled I–V path
 
 `--battery-model Coupled-IV` does not use `--photovoltaic-model`. It needs
-irradiance (and uses ambient temperature when provided; otherwise a default
-is repeated). The built-in crystalline-silicon power surface supplies
-relative PV power versus irradiance, temperature, and voltage:
+GHI and beam (same pair as `Simplified`) plus tilt/orientation to build
+fixed-tilt POA, then uses ambient temperature when provided (otherwise a
+default is repeated). The built-in crystalline-silicon power surface supplies
+relative PV power versus POA irradiance, temperature, and voltage:
 
-``` bash exec="true" result="ansi" source="block" width="120" hl_lines="5 6 7"
-pvgis performance battery \
+``` bash exec="true" result="ansi" source="block" width="120" hl_lines="5 6 7 8"
+pvgis energy summary battery \
     8.625 45.825 204 180 0 \
     --start-time "2014-01-01" \
     --end-time "2014-12-31 23:00:00" \
     --battery-model Coupled-IV \
     --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+    --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
     --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
     --peak-power 1 \
     --battery-size 1000 \

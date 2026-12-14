@@ -1,22 +1,30 @@
 ---
 icon: simple/spectrum
-title: Photovoltaic performance based on broadband irradiance
+title: Power series surface (and energy summary surface)
 subtitle: Estimate photovoltaic performance over a time series based on broadband irradiance
 tags:
   - How-To
   - CLI
   - Photovoltaic Performance
   - Broadband Irradiance
+  - Photovoltaic Energy
+  - Photovoltaic Power
+
 ---
 
 PVGIS can estimate the photovoltaic power over a time series
 or an arbitrarily aggregated energy production of a PV system
 based on broadband irradiance, ambient temperature and wind speed.
 
+Use **`pvgis power series surface`** for the hourly series and
+**`pvgis energy summary surface`** for aggregated energy analysis.
+Sibling leaves under `series` / `summary` cover battery and multiple
+surfaces (see the tools overview).
+
 ## Example
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
     --end-time '2000-01-02'
@@ -39,7 +47,7 @@ We can ask for more details via the _verbosity_ flag `-v` :
     Copy-pasting such commands from here and to a terminal is safe!
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
     --end-time '2000-01-02' \
@@ -50,7 +58,7 @@ In fact,
 we can ask for more by adding more `v`s, i.e. `-vv` as in
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
     --end-time '2000-01-02' \
@@ -72,7 +80,7 @@ period, like so :
 
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband 8.627626 45.81223 200 --start-time '2000-01-01' --end-time '2000-01-02' --statistics -v
+pvgis power series surface 8.627626 45.81223 200 --start-time '2000-01-01' --end-time '2000-01-02' --statistics -v
 ```
 
 #### Group by
@@ -80,7 +88,7 @@ pvgis power broadband 8.627626 45.81223 200 --start-time '2000-01-01' --end-time
 We can do better and ask for a 2-hours aggregation :
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
     --end-time '2000-01-02' \
@@ -92,7 +100,7 @@ pvgis power broadband \
 ### Plots in the command line
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.627626 45.81223 200 177 43 \
     --start-time '2005-06-01' \
     --end-time '2005-06-02' \
@@ -104,7 +112,7 @@ pvgis power broadband \
 ### Reading from external solar irradiance time series
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.627626 45.81223 200 166 35 \
     --start-time '2014-06-01' \
     --end-time '2014-06-02' \
@@ -117,10 +125,11 @@ pvgis power broadband \
     --terminal-width-fraction 0.46
 ```
 
-## Analysis of performance
+
+## Analysis of energy
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis performance broadband \
+pvgis energy summary surface \
     8.628 45.812 214 180 0.1 \
     --start-time '2014-01-01' \
     --end-time '2014-12-31' \
@@ -132,7 +141,3 @@ pvgis performance broadband \
     --analysis
 ```
 
-!!! info "--analysis silences the time series output"
-
-    When asking for the analysis of performance,
-    the `--quiet` flag is automatically set.

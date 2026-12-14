@@ -29,7 +29,7 @@ This section documents the API.
 ::: pvgis.api.position.zenith
 ::: pvgis.api.position.altitude
 ::: pvgis.api.position.azimuth
-::: pvgis.api.position.overview
+::: pvgis.api.position.series
 ::: pvgis.api.position.incidence
 ::: pvgis.api.position.models
 

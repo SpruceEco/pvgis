@@ -1,10 +1,10 @@
 ---
 icon: material/solar-power-variant
-title: Photovoltaic Performance
+title: Photovoltaic Energy
 tags:
   - Reference
   - Photovoltaic
-  - Performance
+  - Energy
   - Analysis
 ---
 
@@ -39,11 +39,11 @@ component on the surface.
 | 7 | **Sum** direct, sky-diffuse, and ground-reflected terms into **global in-plane (GII)** irradiance. |
 | 8 | Ingest **ambient temperature**, **wind speed**, and **spectral** inputs where the model uses them. |
 | 9 | Apply **efficiency** (temperature and low-irradiance behaviour, technology-specific). |
-| 10 | Form **power** as irradiance × effective performance, then apply **system loss** factors to obtain delivered output. |
+| 10 | Form **power** as irradiance × effective efficiency, then apply **system loss** factors to obtain delivered output. |
 
-### Performance chain
+### Energy chain
 
-Delivered PV performance is estimated along a chain that starts from **in-plane
+Delivered PV energy is estimated along a chain that starts from **in-plane
 irradiance (II)**, adjusts it for reflectivity and spectral effects into
 **effective irradiance (EI)**, converts **EI** to **photovoltaic power (PP)**
 using module temperature and efficiency, and applies **system losses (SL)** to

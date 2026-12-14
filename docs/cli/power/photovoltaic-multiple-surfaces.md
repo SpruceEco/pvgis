@@ -1,6 +1,6 @@
 ---
 icon: simple/spectrum
-title: Photovoltaic power based on broadband irradiance for multiple surfaces"
+title: Series / summary multiple-surfaces
 subtitle: Estimate photovoltaic power over a time series based on broadband irradiance for multiple surfaces
 tags:
   - How-To
@@ -8,12 +8,14 @@ tags:
   - Photovoltaic Performance
   - Broadband Irradiance
   - Mutliple Surfaces
+  - Photovoltaic Energy
+  - Photovoltaic Power
 ---
 
-Similarly to the previous [command](broadband.md), the total power over multiple surfaces can be calculated with:
+Similarly to the previous [command](photovoltaic-surface.md), the total power over multiple surfaces can be calculated with:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband-multi --help
+pvgis power series multiple-surfaces --help
 ```
 
 ## Example & differences
@@ -22,7 +24,7 @@ The main input difference is that `--surface-tilt` and `--surface-orientation`
 must be provided as comma-separated lists, as shown below:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband-multi \
+pvgis power series multiple-surfaces \
     8.627626 45.81223 200 \
     --start-time '2000-01-01' \
     --end-time '2000-01-02' \
@@ -32,10 +34,10 @@ pvgis power broadband-multi \
 
 The remaining options are similar.
 
-## Analysis of performance for multiple surfaces
+## Analysis of energy for multiple surfaces
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis performance broadband-multi \
+pvgis energy summary multiple-surfaces \
     8.628 45.812 214 \
     --start-time '2014-01-01' \
     --end-time '2014-12-31' \

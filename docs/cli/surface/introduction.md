@@ -32,10 +32,10 @@ and hence the overall photovoltaic power output.
 is a small collection of tools
 related to _solar_, i.e. _photovoltaic_ surfaces.
 
-The most interesting one is
-`#!bash pvgis surface optimise`
-which estimates the optimal position of a _photovoltaic_ surface
-that will maximise the photovoltaic power output.
+The most interesting ones are
+`#!bash pvgis surface optimal-surface-position`
+which estimates the optimal fixed position of a _photovoltaic_ surface
+that will maximise the photovoltaic power output,
 
 ``` bash
 pvgis surface introduction
@@ -46,4 +46,3 @@ pvgis surface introduction
     ``` bash exec="true" result="ansi" source="block" width="120"
     pvgis surface introduction
     ```
-

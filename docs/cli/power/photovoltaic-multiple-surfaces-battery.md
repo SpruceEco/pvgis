@@ -1,23 +1,25 @@
 ---
 icon: material/battery-charging
-title: Battery performance for multiple surfaces (off-grid / SHS)
+title: Series / summary multiple-surfaces-with-battery
 subtitle: Sum PV from several orientations/tilts, then balance a battery against a daily load
 tags:
   - How-To
   - CLI
   - Photovoltaic Performance
-  - Off-grid
   - Battery
   - Multiple Surfaces
+  - Broadband Irradiance
+  - Photovoltaic Energy
+  - Photovoltaic Power
 ---
 
-Similarly to the previous [command](battery.md), and like
-[`broadband-multi`](broadband-multi.md), several solar surfaces can be
+Similarly to the previous [command](photovoltaic-battery.md), and like
+[`series multiple-surfaces`](photovoltaic-multiple-surfaces.md), several solar surfaces can be
 combined into one battery run: photovoltaic energy is summed into a single
-hourly series, then the same battery solvers as `battery` are applied.
+hourly series, then the same battery solvers as `series battery` are applied.
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
-pvgis power battery-multi --help
+pvgis power series multiple-surfaces-with-battery --help
 ```
 
 ## Input differences
@@ -25,11 +27,11 @@ pvgis power battery-multi --help
 `--surface-orientation`, `--surface-tilt`, and `--peak-power` are
 comma-separated lists of **equal length** (one entry per surface).
 
-The examples read Esti irradiance samples from `data/`. Run them from the
+The examples read ESTI irradiance samples from `data/`. Run them from the
 repository root; the sample time series cover 2014–2025.
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="8 9 10"
-pvgis power battery-multi \
+pvgis power series multiple-surfaces-with-battery \
     8.625 45.825 204 \
     --start-time '2014-06-01' \
     --end-time '2014-06-01 23:00:00' \
@@ -51,17 +53,17 @@ pvgis power battery-multi \
 ## How PV is built from multiple surfaces
 
 After PV energy is available as one hourly Wh series, the battery path is
-identical to [`battery`](battery.md) (`Simple`, `Maximum-Power-Point`, or
+identical to [`series battery`](photovoltaic-battery.md) (`Simple`, `Maximum-Power-Point`, or
 `Coupled-IV`). Only the **photovoltaic** step differs.
 
 ### `Simplified` (default)
 
-Matches legacy SHScalc / `rstandalone` (`-t 0`): horizontal irradiance is
+Matches legacy PVGIS: horizontal irradiance is
 converted to **inclined (POA)** irradiance with each surface’s tilt and
 orientation, then:
 
 ```text
-power_i ≈ POA(tilt_i, aspect_i) × performance_ratio × peak_i
+power_i ≈ POA(tilt_i, aspect_i) × system_efficiency × peak_i
 hourly power ≈ sum_i power_i
 ```
 
@@ -72,13 +74,13 @@ Angular reflection losses are disabled by default; use
 `--apply-reflectivity-factor` to enable them. Reported array irradiance is
 weighted by each surface's peak power, so it remains consistent with the
 summed photovoltaic power.
-When every surface shares the same geometry, `battery-multi --peak-power
-1,1` matches `battery --peak-power 2` with that same tilt/orientation.
+When every surface shares the same geometry, `series multiple-surfaces-with-battery --peak-power
+1,1` matches `series battery --peak-power 2` with that same tilt/orientation.
 
 ### `PVGIS`
 
 Each surface is evaluated with the multi-surface PV stack (same idea as
-`broadband-multi`). Hourly Wh from all surfaces is **summed**, then that
+`series multiple-surfaces`). Hourly Wh from all surfaces is **summed**, then that
 combined series feeds the battery. Orientation, tilt, and peak power per
 surface all matter.
 
@@ -97,7 +99,7 @@ surface. Orientation/tilt lists are unused for that irradiance path.
 ## Summary tables
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="1"
-pvgis performance battery-multi \
+pvgis energy summary multiple-surfaces-with-battery \
     8.625 45.825 204 \
     --start-time '2014-01-01' \
     --end-time '2014-12-31 23:00:00' \
@@ -117,7 +119,7 @@ Use `--uniplot` to plot the battery state of charge for the combined
 surfaces. `--quiet` hides the CSV series:
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="13 14"
-pvgis power battery-multi \
+pvgis power series multiple-surfaces-with-battery \
     8.625 45.825 204 \
     --start-time '2014-06-01' \
     --end-time '2014-06-01 23:00:00' \
@@ -133,4 +135,4 @@ pvgis power battery-multi \
     --uniplot
 ```
 
-Battery, consumption, and other output options match [`battery`](battery.md).
+Battery, consumption, and other output options match [`series battery`](photovoltaic-battery.md).

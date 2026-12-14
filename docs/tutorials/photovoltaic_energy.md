@@ -1,9 +1,9 @@
 ---
 icon: material/solar-power-variant
-title: Photovoltaic Performance
+title: Photovoltaic Energy
 tags:
   - Development
-  - Photovoltaic Performance
+  - Photovoltaic Energy
 ---
 
 You might have followed the sections
@@ -13,13 +13,13 @@ Regardless,
 this tutorial is both a stand-alone document and a building block
 in the chain of calculations to estimate photovoltaic power output.
 
-## Analysis of Performance
+## Analysis of Energy
 
-We start right away with an analysis of the photovoltaic performance for our
+We start right away with an analysis of the photovoltaic energy for our
 sample location behind the ESTI facilities in the JRC, Ispra.
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 180 0.1 \
     --start-time '2014-01-01' \
     --end-time '2014-12-31' \
@@ -67,7 +67,7 @@ PVGIS uses a modified version of the power-rating model by King.
 We can _simulate_ the photovoltaic power output via
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 180 45 \
     '2014-01-27 12:00:00'
 ```
@@ -75,7 +75,7 @@ pvgis power broadband \
 or _estimate_ it by reading external irradiance time series via
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="4 5 6"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 180 45 \
     '2014-01-27 12:00:00' \
     --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
@@ -95,7 +95,7 @@ Let's add it to the power commands :
 - simulating the photovoltaic power output
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="2"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 180 0.0001 \
     '2014-01-27 12:00:00'
 ```
@@ -103,7 +103,7 @@ pvgis power broadband \
 - using SARAH-3 data
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="4 5"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 180 0.0001 \
     '2014-01-27 12:00:00' \
     --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
@@ -114,7 +114,7 @@ pvgis power broadband \
 We can request more details on the calculations
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="7"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 180 0.0001 \
     '2014-01-27 12:00:00' \
     --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \

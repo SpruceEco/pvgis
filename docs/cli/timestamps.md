@@ -80,7 +80,7 @@ Interested for the photovoltaic power output at your current local time and zone
 Just ommit the timestamp altogether !
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband 8 45 214 -v
+pvgis power series surface 8 45 214 -v
 ```
 
 !!! tip "Using the system's current time and zone!"
@@ -97,31 +97,31 @@ pvgis power broadband 8 45 214 -v
     required positional arguments, i.e. :
 
     ``` bash exec="true" result="ansi" source="block" width="120" returncode="2"
-    pvgis power broadband 8 45 214 '2010-01-27 12:00:00'
+    pvgis power series surface 8 45 214 '2010-01-27 12:00:00'
     ```
 
 ### Start and end dates
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband 8 45 214 180 45 --start-time '2010-01-27' --end-time '2010-01-28'
+pvgis power series surface 8 45 214 180 45 --start-time '2010-01-27' --end-time '2010-01-28'
 ```
 
 ### Start and end date-times
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband 8 45 214 180 45 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' -v
+pvgis power series surface 8 45 214 180 45 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' -v
 ```
 
 ### Frequency
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband 8 45 214 180 45 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' --frequency 30min -v
+pvgis power series surface 8 45 214 180 45 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' --frequency 30min -v
 ```
 
 ### Number of periods
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband 8 45 214 180 45 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' --periods 8 -v
+pvgis power series surface 8 45 214 180 45 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' --periods 8 -v
 ```
 ### With Orientation and Tilt
 
@@ -129,14 +129,14 @@ We can define the specific orientation and tilt angles, right after the
 location coordinates and the elevation :
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband 8 45 214 167 44 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' --periods 8 -v
+pvgis power series surface 8 45 214 167 44 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' --periods 8 -v
 ```
 ### With Orientation only
 
 Or only the orientation.
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband 8 45 214 167 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' --periods 8 -v
+pvgis power series surface 8 45 214 167 --start-time '2010-01-27 06:00:00' --end-time '2010-01-28 17:30:00' --periods 8 -v
 ```
 
 !!! warning "Tilt ?"

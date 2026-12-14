@@ -13,7 +13,7 @@ hide:
 What is the _best_ placement of a solar surface for a day?
 
 ``` bash exec="true" result="ansi" source="above"
-pvgis surface optimise \
+pvgis surface optimal-surface-position \
 8.628 45.812 214 \
 --start-time '2010-01-01'  \
 --end-time '2010-01-02'
@@ -22,7 +22,7 @@ pvgis surface optimise \
 We'd also want the output in degrees along with a fingerprint.
 
 ``` bash exec="true" result="ansi" source="above" hl_lines="5 6"
-pvgis surface optimise \
+pvgis surface optimal-surface-position \
 8.628 45.812 214 \
 --start-time '2010-01-01' \
 --end-time '2010-01-02' \
@@ -36,7 +36,7 @@ which essentially tweaks some efficiency coefficients
 as part of the estimation of the photovoltaic power output.
 
 ``` bash exec="true" result="ansi" source="above" hl_lines="5"
-pvgis surface optimise \
+pvgis surface optimal-surface-position \
 8.628 45.812 214 \
 --start-time '2010-01-01' \
 --end-time '2010-01-02' \
@@ -62,7 +62,7 @@ for the solar surface itself !
 
 
 ``` bash exec="true" result="ansi" source="above" hl_lines="6 7 8 9"
-pvgis surface optimise \
+pvgis surface optimal-surface-position \
 8.628 45.812 214 \
 --start-time '2010-01-01' \
 --end-time '2010-01-02' \
@@ -80,7 +80,7 @@ such as the sampling method or sample size
 with which the optimisation algorithm operates
 
 ``` bash exec="true" result="ansi" source="above" hl_lines="10"
-pvgis surface optimise \
+pvgis surface optimal-surface-position \
 8.628 45.812 214 \
 --start-time '2010-01-01' \
 --end-time '2010-01-02' \
@@ -97,7 +97,7 @@ pvgis surface optimise \
 See the difference?
 
 ``` bash exec="true" result="ansi" source="above" hl_lines="10"
-pvgis surface optimise \
+pvgis surface optimal-surface-position \
 3 33 2000 \
 --start-time '2010-01-01' \
 --end-time '2010-01-02' \

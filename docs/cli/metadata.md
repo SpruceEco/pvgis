@@ -17,5 +17,5 @@ which serves to verify where, when and how the output has been produced.
 Something like a detailed purchase receipt. And it's all one option away.
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband 8 45 214 -v --metadata
+pvgis power series surface 8 45 214 -v --metadata
 ```

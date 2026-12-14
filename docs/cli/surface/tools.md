@@ -20,6 +20,6 @@ tags:
     | Subcommand                                                                              | Description                                               |
     |-----------------------------------------------------------------------------------------|-----------------------------------------------------------|
     | :octicons-command-palette-24: [**`introduction`**](introduction.md)                     | i A short primer on solar surface optimisation            |
-    | :octicons-command-palette-24: [**`surface`**](optimal_positioning.md)                  | :material-solar-panel: Optimise solar surface position    |
+    | :octicons-command-palette-24: [**`optimal-surface-position`**](optimal_positioning.md)   | :material-solar-panel: Optimise solar surface position    |
 
 </div>

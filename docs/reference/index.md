@@ -9,13 +9,13 @@ tags:
 # Reference guide to PVGIS
 
 Use this section to understand the core concepts behind PVGIS: solar
-positioning, irradiance transposition, photovoltaic performance, and key
+positioning, irradiance transposition, photovoltaic energy, and key
 project conventions.
 
 - [Conventions](conventions.md) - Naming, notation, and shared assumptions
 - [Solar Position](solar_position.md) - Sun-surface geometry and angular variables
 - [Solar Irradiance](solar_irradiance.md) - Radiation components and transposition models
-- [Photovoltaic Performance](photovoltaic_performance.md) - From irradiance to power output
+- [Photovoltaic Energy](photovoltaic_energy.md) - From irradiance to power and energy output
 - [FAQ](frequent_questions.md) - Common reference questions
 
 ## External resources and tools
