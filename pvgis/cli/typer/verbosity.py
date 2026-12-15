@@ -1,18 +1,23 @@
 import typer
 
 from pvgis.cli.rich_help_panel_names import rich_help_panel_output
+from pvgis.constants import (
+    PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE,
+    VERBOSE_LEVEL_MULTI_MODULE_DEFAULT,
+)
 
 
 def callback_analysis_of_performance(
     ctx: typer.Context,
     verbose: int,
 ):
-    """Callback function : set verbose to >=7 if analysis is requested !"""
+    """Raise verbosity when analysis or QR needs reflectivity / full components."""
     analysis = ctx.params.get("analysis")
     quick_response_code = ctx.params.get("quick_response_code")
-    if analysis or quick_response_code:
-        if verbose < 7:
-            verbose = 9
+    if quick_response_code:
+        verbose = max(verbose, VERBOSE_LEVEL_MULTI_MODULE_DEFAULT)
+    if analysis:
+        verbose = max(verbose, PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE)
     return verbose
 
 

@@ -457,6 +457,9 @@ MULTI_THREAD_FLAG_DEFAULT = True
 MULTI_THREAD_FLAG_DESCRIPTION = f"Perform calculations in a multi-thread context, default is {MULTI_THREAD_FLAG_DEFAULT}."
 
 VERBOSE_LEVEL_DEFAULT = 0
+# Reflectivity (and before-reflectivity) series ship when verbose > 5.
+# Energy / performance analysis must request at least this level.
+PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE = 6
 VERBOSE_LEVEL_DESCRIPTION = f"{SYMBOL_VERBOSITY} Verbosity level : 0 returns list of values only, higher levels reveal intermediate calculations."
 VERBOSE_LEVEL_MULTI_MODULE_DEFAULT = 9
 

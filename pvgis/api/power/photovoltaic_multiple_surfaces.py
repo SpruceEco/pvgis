@@ -230,11 +230,8 @@ def _individual_surface_series_quantities(verbose: int) -> tuple[str, ...]:
                 REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
                 REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
                 REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_BEFORE_REFLECTIVITY_COLUMN_NAME,
-            ]
-        )
-    if verbose > 6:
-        quantities.extend(
-            [
+                # Keep reflectivity with the before-reflectivity block (same as
+                # single-surface) so energy analysis can run at verbose 6.
                 REFLECTIVITY_COLUMN_NAME,
                 DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
                 DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_EFFECT_COLUMN_NAME,
@@ -249,6 +246,11 @@ def _individual_surface_series_quantities(verbose: int) -> tuple[str, ...]:
                 REAR_SIDE_DIRECT_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
                 REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
                 REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME,
+            ]
+        )
+    if verbose > 6:
+        quantities.extend(
+            [
                 DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
                 DIFFUSE_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
                 REAR_SIDE_DIRECT_HORIZONTAL_IRRADIANCE_COLUMN_NAME,
@@ -947,6 +949,8 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
             and photovoltaic_module_type == PhotovoltaicModuleType.Bifacial
             else {}
         ),
+        # Keep reflectivity with the before-reflectivity block (verbose > 5) so
+        # energy analysis can run at the same verbosity without bumping to 7+.
         "Reflectivity": lambda: (
             {
                 REFLECTIVITY_COLUMN_NAME: total_global_inclined_reflectivity,
@@ -957,7 +961,7 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
                 DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_diffuse_inclined_reflectivity_factor,
                 GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_ground_reflected_inclined_reflectivity_factor,
             }
-            if verbose > 6 and apply_reflectivity_factor
+            if verbose > 5 and apply_reflectivity_factor
             else {}
         ),
         # NOTE ADDING METADATA FOR BI-FACIAL MODULES IF USER ASKED FOR IT
@@ -971,7 +975,7 @@ def calculate_photovoltaic_power_output_series_from_multiple_surfaces(
                 REAR_SIDE_DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_rear_side_diffuse_inclined_reflectivity_factor,
                 REAR_SIDE_GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: total_rear_side_ground_reflected_inclined_reflectivity_factor,
             }
-            if verbose > 6
+            if verbose > 5
             and apply_reflectivity_factor
             and photovoltaic_module_type == PhotovoltaicModuleType.Bifacial
             else {}

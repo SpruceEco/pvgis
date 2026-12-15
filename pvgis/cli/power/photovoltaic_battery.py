@@ -206,6 +206,7 @@ from pvgis.cli.typer.timing import typer_option_solar_time_model
 from pvgis.cli.typer.verbosity import typer_option_quiet, typer_option_verbose
 from pvgis.cli.typer.wind_speed import typer_argument_wind_speed_series
 from pvgis.constants import (
+    PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE,
     ALBEDO_DEFAULT,
     ANALYSIS_FLAG_DEFAULT,
     ARRAY_BACKEND_DEFAULT,
@@ -823,8 +824,8 @@ def battery(
     analysis_source = ctx.get_parameter_source("analysis")
     if output == "summary" and analysis_source != ParameterSource.COMMANDLINE:
         analysis = True
-    if analysis and verbose < 7:
-        verbose = 9
+    if analysis:
+        verbose = max(verbose, PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE)
 
     irradiance_series = global_horizontal_irradiance
     direct_series = direct_horizontal_irradiance
