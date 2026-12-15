@@ -76,7 +76,7 @@ def callback_angle_output_units(
     ctx: typer.Context,
     angle_output_units: str,
 ):
-    """Callback function : set verbose to >=7 if analysis is requested !"""
+    """Prefer degrees when analysis or a QR code is requested."""
     analysis = ctx.params.get("analysis")
     quick_response_code = ctx.params.get("quick_response_code")
     if analysis or quick_response_code:
@@ -113,7 +113,7 @@ def callback_fingerprint(
     ctx: typer.Context,
     fingerprint: bool,
 ):
-    """Callback function : set verbose to >=7 if analysis is requested !"""
+    """Force fingerprint when a QR code is requested."""
     quick_response_code = ctx.params.get("quick_response_code")
     if quick_response_code:
         fingerprint = True

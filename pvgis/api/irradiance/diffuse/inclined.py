@@ -371,7 +371,7 @@ def calculate_diffuse_inclined_irradiance_series(
                             reflectivity=diffuse_inclined_irradiance_series.reflectivity_factor,
                         ),
                     }
-                    if verbose > 6
+                    if verbose > 5
                     else {}
                 ),
                 REFLECTIVITY_FACTOR_COLUMN_NAME: diffuse_inclined_irradiance_series.reflectivity_factor,

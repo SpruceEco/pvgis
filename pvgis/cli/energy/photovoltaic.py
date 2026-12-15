@@ -178,6 +178,7 @@ from pvgis.cli.typer.timing import typer_option_solar_time_model
 from pvgis.cli.typer.verbosity import typer_option_quiet, typer_option_verbose
 from pvgis.cli.typer.wind_speed import typer_argument_wind_speed_series
 from pvgis.constants import (
+    PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE,
     ALBEDO_DEFAULT,
     ANALYSIS_FLAG_TRUE,
     ANGULAR_LOSS_FACTOR_FLAG_DEFAULT,
@@ -570,7 +571,7 @@ def photovoltaic_power_output_series(
             efficiency=efficiency,
             dtype=dtype,
             array_backend=array_backend,
-            verbose=verbose if verbose > 6 else 7,
+            verbose=max(verbose, PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE),
             log=log,
             fingerprint=fingerprint,
             profile=profile,
@@ -920,6 +921,9 @@ def photovoltaic_power_output_series_from_multiple_surfaces(
             verbose=verbose,
             log=log,
         )
+        # Reflectivity ships at verbose > 5; analysis needs at least that level.
+        if analysis:
+            verbose = max(verbose, PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE)
         photovoltaic_power_output_series = (
             calculate_photovoltaic_power_output_series_from_multiple_surfaces(
                 longitude=longitude,
