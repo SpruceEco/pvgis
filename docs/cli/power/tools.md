@@ -18,8 +18,10 @@ tags:
 
     | Subcommand                                                                              | Description                                                                                                                                                                                                                               |
     |-----------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-    | :octicons-command-palette-24: [**`broadband`**](broadband.md)                           | :simple-spectrum: Estimate the photovoltaic power based on broadband irradiance, ambient temperature and wind speed                                                                                                                       |
-    | :octicons-command-palette-24: [**`broadband-multi`**](broadband-multi.md)               | :material-sigma::simple-spectrum: Estimate the total photovoltaic performance for multiple solar surfaces, i.e. different pairs of surface orientation and tilt angles) based on broadband irradiance, ambient temperature and wind speed |
+    | :octicons-command-palette-24: [**`series surface`**](photovoltaic-surface.md)                        | Estimate photovoltaic power for one surface (no battery / load balance). Alias: `broadband`                                                                                                                                     |
+    | :octicons-command-palette-24: [**`series surface-with-battery`**](photovoltaic-battery.md) or [**`series battery`**](photovoltaic-battery.md) | :material-battery-charging: One surface with battery                                                                                                                                                   |
+    | :octicons-command-palette-24: [**`series multiple-surfaces`**](photovoltaic-multiple-surfaces.md)| :material-sigma: Same for multiple surfaces (summed orientation / tilt / peak power). Alias: `broadband-multi`                                                                                                                            |
+    | :octicons-command-palette-24: [**`series multiple-surfaces-with-battery`**](photovoltaic-multiple-surfaces-battery.md) | :material-battery-charging::material-sigma: Multiple surfaces with battery                                                                                                                                                         |
     | :octicons-command-palette-24: [**`spectral`**](spectrally_resolved.md)                                | :material-heat-wave: Estimate the photovoltaic performance based on spectrally resolved irradiance, ambient temperature and wind speed Prototype                                                                                          |
     | :octicons-command-palette-24: [**`efficiency`**](efficiency.md)                         | Calculate the efficiency of a photovoltaic system                                                                                                                                                                                         |
     | :octicons-command-palette-24: [**`photon-energy`**](photon_energy.md)                   | 🔌 Estimate the average photon energy (APE)                                                                                                                                                                                               |
@@ -35,5 +37,5 @@ pvgis power --help
 And to calculate the performace:
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis performance --help
+pvgis energy --help
 ```

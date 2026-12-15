@@ -46,7 +46,7 @@ Other available documentation resources for developers are:
 - [Redoc](https://photovoltaic-geographic-information-system.ec.europa.eu/api/v6/redoc)
 
 > Note!
-> A new frontend page for PVGIS will become available soon!
+> A new frontend page for PVGIS is available!
 
 ### What is PVGIS _version 6_?
 
@@ -64,26 +64,32 @@ providing location-specific estimates of power output for systems using various 
 
 - __Photovoltaic Potential__ for various technologies for grid-connected & stand-alone systems
 
-  ![Analysis of Photovoltaic Performance](docs/images/pvgis6_performance_broadband.gif)
+  ![Energy summary](docs/images/pvgis6_energy_summary.gif)
 
 - __Solar Irradiance Analysis__ for global, direct and diffuse irradiance
 
-  ![Analysis of Solar Irradiance Components](docs/images/pvgis6_power_broadband.gif)
+  ![Analysis of Solar Irradiance Components](docs/images/pvgis6_power_series.gif)
 
 - __Solar Position Analysis__ based on various algorithms, the default being NOAA's solar geometry model
 
   ![Analysis of Solar Position](docs/images/pvgis6_solar_position.gif)
 
+- __Tracking mounts__ (horizontal, vertical, inclined, two-axis)
+
+- __Battery__ energy balance against a daily load (`energy summary battery`)
+
+  ![Energy summary battery](docs/images/pvgis6_energy_summary_battery.gif)
+
 - [Fingerprinted](docs/cli/fingerprint.md) reproducible calculations & [QR-Code](docs/cli/qrcode.md) shareable results
   
-  <img src="docs/images/pvgis6_example_of_performance_analysis_qr_code.png" alt="QR-Code" width="200"/>
+  <img src="docs/images/pvgis6_example_of_energy_summary_qr_code.png" alt="QR-Code" width="200"/>
 
 - __Time Series__ of
 
-    - Photovoltaic Performance 
-    - Solar Radiation
-    - Temperature & Wind Speed 
-    - Typical Meteorological Year for 9 climate variables and multiple methods
+    - Photovoltaic power (`power series surface`) and energy (`energy summary surface`)
+    - Solar radiation
+    - Temperature & wind speed
+    - Typical meteorological year for 9 climate variables and multiple methods
 
 - __Coverage & Maps__ [^1][^4]
     - Service:
@@ -340,12 +346,24 @@ pvgis --version
 
 ### Quick Examples
 
+Photovoltaic power and energy use a flat leaf under `series` / `summary` groups:
+
+| Leaf | Power | Energy |
+|------|--------|--------|
+| One surface | `power series surface` | `energy summary surface` |
+| One surface + battery | `power series surface-with-battery` or `battery` | `energy summary surface-with-battery` or `battery` |
+| Multiple surfaces | `power series multiple-surfaces` | `energy summary multiple-surfaces` |
+| Multiple surfaces + battery | `power series multiple-surfaces-with-battery` | `energy summary multiple-surfaces-with-battery` |
+
+HTTP has no `/surface` segment: CLI `surface-with-battery` or `battery`
+maps to `/power/series/battery` and `/energy/summary/battery`.
+
 ### Solar Position
 
-Get the solar position overview for a day over ESTI:
+Get the solar position series for a day over ESTI:
 
 ```bash
- pvgis position overview 8.628 45.812 180 35 \
+ pvgis position series 8.628 45.812 180 35 \
  --start-time "2014-01-01 00:00:00" --end-time "2014-01-01 23:00:00" \
  --horizon-profile data/sample_horizon_profile_reference_north_over_esti.nc \
  --event all \
@@ -357,7 +375,7 @@ Get the solar position overview for a day over ESTI:
 And with plot the horizon over the location and the sun position
 
 ```bash
- pvgis position overview 8.628 45.812 180 35 \
+ pvgis position series 8.628 45.812 180 35 \
  --start-time "2014-01-01 00:00:00" --end-time "2014-01-01 23:00:00" \
  --horizon-profile data/sample_horizon_profile_reference_north_over_esti.nc \
  --event all \
@@ -366,12 +384,12 @@ And with plot the horizon over the location and the sun position
 ```
 ![Analysis of Solar Position with horizon](docs/images/pvgis6_solar_position_horizon.gif)
 
-### Photovoltaic Power & Solar Irradiance Analysis for global, direct and diffuse Irradiance 
+### Power series & solar irradiance (global, direct, diffuse)
 
-Get the photovoltaic power and irradiance series over ESTI using for a day:
+Get the photovoltaic power and irradiance series over ESTI for a day:
 
 ```bash
-pvgis power broadband 8.628 45.812 214 180 0 --start-time '2014-01-01 00:00:00' --end-time '2014-01-01 23:00:00' \
+pvgis power series surface 8.628 45.812 214 180 0 --start-time '2014-01-01 00:00:00' --end-time '2014-01-01 23:00:00' \
 --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
 --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
 --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
@@ -380,14 +398,14 @@ pvgis power broadband 8.628 45.812 214 180 0 --start-time '2014-01-01 00:00:00' 
 -vvvvvvvv
 ```
 
-![Analysis of Solar Irradiance Components](docs/images/pvgis6_power_broadband.gif)
+![Analysis of Solar Irradiance Components](docs/images/pvgis6_power_series.gif)
 
-### Photovoltaic Perfomance
+### Energy summary
 
-To perform photovoltaic performance analysis over ESTI from 2014-2024
+To perform photovoltaic energy analysis over ESTI from 2014–2024:
 
 ```bash
-pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
+pvgis energy summary surface 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
 --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
 --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
 --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
@@ -395,12 +413,12 @@ pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --e
 -aou degrees 
 ```
 
-![Analysis of Photovoltaic Performance](docs/images/pvgis6_performance_broadband.gif)
+![Energy summary](docs/images/pvgis6_energy_summary.gif)
 
 and with the `--uniplot` option
 
 ```bash
-pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
+pvgis energy summary surface 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
 --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
 --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
 --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
@@ -409,12 +427,12 @@ pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --e
 --uniplot
 ```
 
-![Analysis of Photovoltaic Performance with uniplot](docs/images/pvgis6_performance_uniplot.gif)
+![Energy summary with uniplot](docs/images/pvgis6_energy_summary_uniplot.gif)
 
 You can also get the a 🫆 fingerprint using the `--fingerprint` option and ▒ QR-Code shareable results using the `--qr-code` option:
 
 ```bash
-pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
+pvgis energy summary surface 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
 --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
 --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
 --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
@@ -422,10 +440,10 @@ pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --e
 -aou degrees \
 --fingerprint
 ```
-![Analysis of Photovoltaic Performance with fingerprint](docs/images/pvgis6_performance_fingerprint.gif)
+![Energy summary with fingerprint](docs/images/pvgis6_energy_summary_fingerprint.gif)
 
 ```bash
-pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
+pvgis energy summary surface 8.628 45.812 214 180 0 --start-time '2014-01-01' --end-time '2024-12-31' \
 --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
 --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
 --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
@@ -434,7 +452,81 @@ pvgis performance broadband 8.628 45.812 214 180 0 --start-time '2014-01-01' --e
 --qr-code Image
 ```
 
-<img src="docs/images/pvgis6_example_of_performance_analysis_qr_code.png" alt="QR-Code" width="200"/>
+<img src="docs/images/pvgis6_example_of_energy_summary_qr_code.png" alt="QR-Code" width="200"/>
+
+### Tracking
+
+Two-axis tracker over ESTI for a summer day (`--uniplot` draws the tracked facing polar):
+
+```bash
+pvgis power series surface 8.628 45.812 214 \
+  --start-time '2014-06-21' --end-time '2014-06-22' \
+  --mounting Tracking --tracking-type Two-Axis \
+  --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+  --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+  --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+  --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+  -aou degrees \
+  --uniplot
+```
+
+See also the tracking-types explainer animation in the [tracking docs](docs/cli/surface/tracking.md).
+
+### Energy summary battery
+
+Annual battery summary tables for a 1 kWp system with a 1000 Wh battery and 1000 Wh/day load (`--uniplot` adds the state-of-charge plot):
+
+```bash
+pvgis energy summary battery 8.625 45.825 204 180 35 \
+  --start-time '2014-01-01' --end-time '2014-12-31 23:00:00' \
+  --photovoltaic-model PVGIS \
+  --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+  --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+  --spectral-factor-series data/sample_spectral_effect_cSi_over_esti.nc \
+  --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+  --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+  --peak-power 1 \
+  --battery-size 1000 \
+  --consumption 1000 \
+  --uniplot
+```
+
+![Energy summary battery](docs/images/pvgis6_energy_summary_battery.gif)
+
+### Power series multiple-surfaces
+
+Sum two opposing roofs (equal peak power) for one summer day:
+
+```bash
+pvgis power series multiple-surfaces 8.628 45.812 214 \
+  --start-time '2014-06-21' --end-time '2014-06-22' \
+  --surface-orientation '0, 180' \
+  --surface-tilt '35, 35' \
+  --peak-power '1, 1' \
+  --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+  --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+  --temperature-series data/sample_era5landplus_t2m_over_esti.nc \
+  --wind-speed-series data/sample_era5landplus_wind_speed_2m_over_esti.nc \
+  -aou degrees
+```
+
+### Energy summary multiple-surfaces-with-battery
+
+Same dual-roof array with a battery and daily load (CLI hyphen = HTTP
+`/energy/summary/multiple-surfaces/battery`):
+
+```bash
+pvgis energy summary multiple-surfaces-with-battery 8.625 45.825 204 \
+  --start-time '2014-01-01' --end-time '2014-12-31 23:00:00' \
+  --photovoltaic-model Simplified \
+  --global-horizontal-irradiance data/sample_sarah3_sis_over_esti.nc \
+  --direct-horizontal-irradiance data/sample_sarah3_sid_over_esti.nc \
+  --surface-orientation '0, 180' \
+  --surface-tilt '35, 35' \
+  --peak-power '0.5, 0.5' \
+  --battery-size 1000 \
+  --consumption 1000
+```
 
 
 ## Uninstall

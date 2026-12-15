@@ -10,7 +10,7 @@ rich_help_panel_advanced_options = "Advanced"
 rich_help_panel_plotting = "Plotting"
 
 rich_help_panel_introduction = "Introduction"
-rich_help_panel_overview = "Overview"
+rich_help_panel_series = "Series"
 rich_help_panel_toolbox = "Toolbox"
 rich_help_panel_reference = "Reference"
 
@@ -39,11 +39,11 @@ rich_help_panel_spectrum = "Solar irradiance spectrum"
 
 # Spectral responsivity
 
-rich_help_panel_spectral_responsivity = 'Spectral responsivity'
+rich_help_panel_spectral_responsivity = "Spectral responsivity"
 
 # Spectral factor
 
-rich_help_panel_spectral_factor = 'Spectral factor'
+rich_help_panel_spectral_factor = "Spectral factor"
 
 # Ancillary data
 
@@ -67,8 +67,16 @@ rich_help_panel_statistics = "Statistics"
 # Photovoltaic Performance
 
 rich_help_panel_efficiency = "Photovoltaic efficiency"
-rich_help_panel_performance = "Photovoltaic Performance"
-rich_help_panel_performance_toolbox = rich_help_panel_performance + " toolbox"
+rich_help_panel_energy = "Photovoltaic Energy"
+rich_help_panel_energy_toolbox = rich_help_panel_energy + " toolbox"
+
+# Battery
+
+rich_help_panel_battery = "Battery"
+
+# Deprecated compatibility aliases (easy to delete with cli/deprecated.py)
+
+rich_help_panel_deprecated = "[DEPRECATED]"
 
 # Validate output
 

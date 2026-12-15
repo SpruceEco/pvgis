@@ -52,25 +52,25 @@ i.e. `--verbose --verbose`.
 === "--verbose"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 '2010-01-27 12:00:00' --verbose
+    pvgis power series surface 8.628 45.812 214 180 35 '2010-01-27 12:00:00' --verbose
     ```
 
 === "-v"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 '2010-01-27 12:00:00' -v
+    pvgis power series surface 8.628 45.812 214 180 35 '2010-01-27 12:00:00' -v
     ```
 
 === "--verbose --verbose"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 '2010-01-27 12:00:00' --verbose --verbose
+    pvgis power series surface 8.628 45.812 214 180 35 '2010-01-27 12:00:00' --verbose --verbose
     ```
 
 === "--vv"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 '2010-01-27 12:00:00' -vv
+    pvgis power series surface 8.628 45.812 214 180 35 '2010-01-27 12:00:00' -vv
     ```
 
 ## :simple-levelsdotfyi: Multiple levels
@@ -78,43 +78,43 @@ i.e. `--verbose --verbose`.
 === "No verbosity"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35
+    pvgis power series surface 8.628 45.812 214 180 35
     ```
 
 === "-v"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 -v
+    pvgis power series surface 8.628 45.812 214 180 35 -v
     ```
 
 === "-vv"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 -vv
+    pvgis power series surface 8.628 45.812 214 180 35 -vv
     ```
 
 === "-vvv"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 -vvv
+    pvgis power series surface 8.628 45.812 214 180 35 -vvv
     ```
 
 === "-vvvv"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 -vvvv
+    pvgis power series surface 8.628 45.812 214 180 35 -vvvv
     ```
 
 === "-vvvvv"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 -vvvvv
+    pvgis power series surface 8.628 45.812 214 180 35 -vvvvv
     ```
 
 === "-vvvvvv"
 
     ``` bash exec="true" result="ansi" source="above"
-    pvgis power broadband 8.628 45.812 214 180 35 -vvvvvv
+    pvgis power series surface 8.628 45.812 214 180 35 -vvvvvv
     ```
 
 ## Index
@@ -123,7 +123,7 @@ Indexing can make it easier to spot a line of interest in the output table.
 We can ask for it via `--index` or simply `-i` 
 
 ``` bash exec="true" result="ansi" source="above"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 180 35 \
     --start-time '2010-01-27' \
     --end-time '2010-01-28' \
@@ -149,7 +149,7 @@ the terminal's built-in function `time` :
 
 ``` bash exec="true" result="ansi" source="block" width="120"
 time \
-pvgis power broadband \
+pvgis power series surface \
     8 45 214 167 \
     --start-time '2000-01-01' \
     --end-time '2020-12-31' \

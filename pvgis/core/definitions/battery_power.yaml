@@ -1,0 +1,52 @@
+BatteryPower:
+  value:
+    type: ndarray
+    initial:
+  unit:
+    type: str
+    initial: Wh
+  symbol:
+    type: str
+    initial:
+  description:
+    type: str
+    initial: "Hourly battery balance: state of charge and related energy series."
+  location:
+    type: Tuple[Longitude, Latitude]
+    description: Geographic coordinates (latitude, longitude) of the PV installation.
+    initial:
+  produced_wh:
+    type: ndarray
+    unit: Wh
+    description: Hourly produced PV energy in Wh.
+    initial:
+  consumption_wh:
+    type: ndarray
+    unit: Wh
+    description: Hourly load in Wh from the planned consumption matrix.
+    initial:
+  energy_used_wh:
+    type: ndarray
+    unit: Wh
+    description: Produced energy kept (not dumped) each hour, Wh.
+    initial:
+  energy_surplus_wh:
+    type: ndarray
+    unit: Wh
+    description: PV energy that could not be stored because the battery was full, Wh.
+    initial:
+  energy_deficit_wh:
+    type: ndarray
+    unit: Wh
+    description: Demand that could not be met because the battery was empty, Wh.
+    initial:
+  active:
+    type: ndarray
+    description: True for hours on counted days.
+    initial:
+  energy_capacity_wh:
+    type: float
+    initial: 0.0
+  components:
+    type: dict
+    initial: {}

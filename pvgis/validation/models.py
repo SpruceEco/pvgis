@@ -400,18 +400,25 @@ class SolarTimeModel(BaseModel):
 
 class SurfaceTiltModel(BaseModel):
     # surface_tilt: confloat(ge=-pi / 2, le=pi / 2) | SurfaceTilt = (
-    surface_tilt: float | SurfaceTilt = SURFACE_TILT_DEFAULT
+    # ndarray allowed for tracked pose series (same length as timestamps).
+    surface_tilt: float | SurfaceTilt | np.ndarray = SURFACE_TILT_DEFAULT
     model_config = ConfigDict(
+        arbitrary_types_allowed=True,
         description="""Surface tilt (or slope) (β) is the angle between the inclined surface (slope) and the horizontal plane.""",
     )
 
     @field_validator("surface_tilt", mode="before")
     @classmethod
-    def validate_surface_tilt(cls, input) -> SurfaceTilt:
+    def validate_surface_tilt(cls, input) -> SurfaceTilt | np.ndarray:
         if isinstance(input, SurfaceTilt):
             return input
         if isinstance(input, np.ndarray):
-            return SurfaceTilt(value=float(np.asarray(input, dtype=float).item()), unit=RADIANS)
+            array = np.asarray(input, dtype=float)
+            if array.ndim == 0 or array.size <= 1:
+                return SurfaceTilt(
+                    value=float(array.reshape(-1)[0]), unit=RADIANS
+                )
+            return array
         if isinstance(input, np.generic):
             return SurfaceTilt(value=float(np.asarray(input, dtype=float).item()), unit=RADIANS)
         if isinstance(input, (float, int)):
@@ -420,20 +427,28 @@ class SurfaceTiltModel(BaseModel):
 
 
 class SurfaceOrientationModel(BaseModel):
-    surface_orientation: confloat(ge=0, le=2 * pi) | SurfaceOrientation = pi
+    surface_orientation: (
+        confloat(ge=0, le=2 * pi) | SurfaceOrientation | np.ndarray
+    ) = pi
     model_config = ConfigDict(
+        arbitrary_types_allowed=True,
         description="""Surface orientation (also known as aspect or azimuth) is the projected angle measured clockwise from true north"""
     )
 
     @field_validator("surface_orientation", mode="before")
     @classmethod
-    def validate_surface_orientation(cls, input) -> SurfaceOrientation:
+    def validate_surface_orientation(
+        cls, input
+    ) -> SurfaceOrientation | np.ndarray:
         if isinstance(input, SurfaceOrientation):
             return input
         if isinstance(input, np.ndarray):
-            return SurfaceOrientation(
-                value=float(np.asarray(input, dtype=float).item()), unit=RADIANS
-            )
+            array = np.asarray(input, dtype=float)
+            if array.ndim == 0 or array.size <= 1:
+                return SurfaceOrientation(
+                    value=float(array.reshape(-1)[0]), unit=RADIANS
+                )
+            return array
         if isinstance(input, np.generic):
             return SurfaceOrientation(
                 value=float(np.asarray(input, dtype=float).item()), unit=RADIANS

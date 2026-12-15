@@ -134,7 +134,7 @@ Spectral factor series
 Now we can use the API function `calculate_photovoltaic_power_output_series` :
 
 ```pycon exec="true" session="power-series" source="block" width="120"
->>> from pvgis.api.power.broadband import (calculate_photovoltaic_power_output_series)
+>>> from pvgis.api.power.photovoltaic import (calculate_photovoltaic_power_output_series)
 
 >>> power = calculate_photovoltaic_power_output_series(
 >>>     longitude=longitude,
@@ -258,7 +258,7 @@ The easier way to replicate the above examples is an all-in-one code-block :
 >>> from pvgis import TemperatureSeries, WindSpeedSeries
 >>> from pvgis import SpectralFactorSeries
 >>> from pvgis.api.power.photovoltaic_module import PhotovoltaicModuleModel
->>> from pvgis.api.power.broadband import calculate_photovoltaic_power_output_series
+>>> from pvgis.api.power.photovoltaic import calculate_photovoltaic_power_output_series
 
 >>> latitude = 1
 >>> longitude = 1

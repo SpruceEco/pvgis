@@ -79,13 +79,13 @@ pvgis <command> <sub-command> \
 !!! example
 
     ``` bash
-    pvgis power broadband 8 45 214 170 44
+    pvgis power series surface 8 45 214 170 44
     ```
 
     where :
 
     - `power` is the command
-    - `broadband` a sub-command
+    - `series surface` are the subcommands (single-surface PV power)
     - `8 45` are the Longitude and Latitude
     - `214` is the Elevation
     - `170 44` are the Orientation and Tilt angles
@@ -185,7 +185,7 @@ Optional parameters need
 ### Location
 
 With a few exceptions,
-the `performance`, `power`, `irradiance` and `position` commands,
+the `energy`, `power`, `irradiance` and `position` commands,
 require _at the very least_
 the three basic input parameters
 that describe the **location of a solar surface**.

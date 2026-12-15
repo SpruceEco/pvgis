@@ -15,6 +15,7 @@
 *[GHI]: Global horizontal irradiance
 *[BHI]: Beam (direct) horizontal irradiance
 *[DHI]: Diffuse horizontal irradiance
+*[POA]: Plane of array (in-plane / inclined) irradiance
 *[EPW]: EnergyPlus Weather file format
 *[DNI]: Direct normal irradiance
 *[SRI]: Spectrally Resolved Irradiance
@@ -26,3 +27,7 @@
 *[CORS]: Cross-Origin Resource Sharing
 *[API]: Application Programming Interface
 *[RH]: Relative humidity
+*[SOC]: State of Charge
+*[PV]: Photovoltaic
+*[PVGIS]: Photovoltaic Geographic Information System
+*[ESTI]: European Solar Test Installation, Joint Research Center, EU Commission

@@ -13,7 +13,7 @@ For each and every command
 we can request for a **fingerprint** of the output:
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="6"
-pvgis power broadband \
+pvgis power series surface \
     8 45 214 167 \
     --start-time '2014-01-01' \
     --end-time '2014-01-31' \
@@ -28,7 +28,7 @@ Let's modify slightly the above command
 and re-run it to verify the new fingerprint:
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="2"
-pvgis power broadband \
+pvgis power series surface \
     8 45 214 168 \
     --start-time '2014-01-01' \
     --end-time '2014-01-31' \
@@ -41,7 +41,7 @@ let's read data from external solar irradiance time series
 and ask for a `--uniplot` along with the `--fingerprint`:
 
 ``` bash exec="true" result="ansi" source="block" width="120" hl_lines="5 6 9 10"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 \
     --start-time '2014-01-27' \
     --end-time '2014-01-28' \

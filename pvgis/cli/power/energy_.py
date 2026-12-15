@@ -3,7 +3,7 @@ energy
     grid
         - fixed
         - tracking
-    off-grid
+    battery
 """
 
 import os
@@ -258,7 +258,7 @@ def estimate_grid_connected_pv(
 
     See Also
     --------
-    estimate_energy.offgrid : Relationship (optional).
+    estimate_energy.battery : Relationship (optional).
 
     Notes
     -----
@@ -707,19 +707,17 @@ def estimate_tracking_pv():
 
 
 @app.command(
-    "offgrid",
+    "battery",
     no_args_is_help=True,
-    help=f":battery:  Estimate PV power output for a system not connected to the grid {NOT_IMPLEMENTED}",
+    help=f":battery:  Estimate PV power output for a system with battery storage (SHS) {NOT_IMPLEMENTED}",
 )
-def estimate_offgrid_pv():
-    """Estimate the energy production of a PV system that is not connected to
-    the electricity grid but instead relies on battery storage
+def estimate_battery_pv():
+    """Estimate the energy production of a PV system with battery storage.
 
-    Performance of off-grid PV systems. This part of PVGIS calculates the
-    performance of PV systems that are not connected to the electricity grid
-    but instead rely on battery storage to supply energy when the sun is not
-    shining. The calculation uses information about the daily variation in
-    electricity consumption for the system to simulate the flow of energy to
-    the users and into and out of the battery.
+    This part of PVGIS calculates the performance of PV systems that rely on
+    battery storage to supply energy when the sun is not shining. The
+    calculation uses information about the daily variation in electricity
+    consumption for the system to simulate the flow of energy to the users
+    and into and out of the battery.
     """
     print(f"{NOT_IMPLEMENTED}")

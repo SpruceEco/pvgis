@@ -85,8 +85,9 @@ type_mapping = {
     "Tuple[Longitude, Latitude]": Tuple[float, float],
     "DatetimeIndex": DatetimeIndex,
     "Elevation": float,
-    "SurfaceOrientation": float,
-    "SurfaceTilt": float,
+    # ndarray allowed so tracked pose series can be stored on irradiance results.
+    "SurfaceOrientation": NpNDArray | float,
+    "SurfaceTilt": NpNDArray | float,
 }
 
 

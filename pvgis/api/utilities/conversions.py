@@ -45,11 +45,41 @@ def convert_to_radians_fastapi(angle: float) -> float:
 
 
 def convert_float_to_degrees_if_requested(
-    angle: int | float | None, output_units: str = DEGREES
-) -> float:
-    """Convert angle from radians to degrees if requested"""
+    angle: int | float | np.ndarray | None, output_units: str = DEGREES
+) -> float | None:
+    """Convert a scalar angle from radians to degrees if requested.
+
+    Pose series (``ndarray``) are reduced to a representative mean for
+    scalar metadata / captions. Prefer
+    :func:`convert_angles_to_degrees_if_requested` when the full series
+    must be kept (HTTP face-pose arrays).
+    """
+    if isinstance(angle, np.ndarray):
+        if angle.size == 0:
+            return None
+        angle = float(np.nanmean(np.asarray(angle, dtype=float)))
     if isinstance(angle, (int, float)):
-        return degrees(angle) if output_units == DEGREES else angle
+        return degrees(angle) if output_units == DEGREES else float(angle)
+    return None
+
+
+def convert_angles_to_degrees_if_requested(
+    angle: int | float | np.ndarray | None,
+    output_units: str = DEGREES,
+) -> float | np.ndarray | None:
+    """Convert a scalar or pose series from radians to degrees if requested.
+
+    Tracking face orientation/tilt are hourly arrays; fixed mounts are scalars.
+    Both go through this helper so response units stay consistent.
+    """
+    if angle is None:
+        return None
+    if isinstance(angle, np.ndarray):
+        if angle.size == 0:
+            return None
+        array = np.asarray(angle, dtype=float)
+        return np.degrees(array) if output_units == DEGREES else array
+    return convert_float_to_degrees_if_requested(angle, output_units)
 
 
 def convert_to_degrees_if_requested(data_class: Any, output_units: str) -> Any:

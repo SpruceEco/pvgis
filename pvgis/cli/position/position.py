@@ -15,11 +15,11 @@ from pvgis.cli.position.event_time import event_time
 from pvgis.cli.position.shading import in_shade
 from pvgis.cli.position.incidence import incidence
 from pvgis.cli.position.introduction import introduction
-from pvgis.cli.position.overview import overview
+from pvgis.cli.position.series import series
 from pvgis.cli.position.zenith import zenith
 from pvgis.cli.rich_help_panel_names import (
     rich_help_panel_introduction,
-    rich_help_panel_overview,
+    rich_help_panel_series,
     rich_help_panel_solar_position,
 )
 from pvgis.cli.typer.group import OrderCommands
@@ -74,11 +74,11 @@ app.command(
     rich_help_panel=rich_help_panel_introduction,
 )(introduction)
 app.command(
-    "overview",
+    "series",
     help="⦩⦬📈 Calculate series of solar position parameters",
     no_args_is_help=True,
-    rich_help_panel=rich_help_panel_overview,
-)(overview)
+    rich_help_panel=rich_help_panel_series,
+)(series)
 app.command(
     "declination",
     help="∢ Calculate the solar declination",

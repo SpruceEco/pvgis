@@ -211,10 +211,12 @@ def calculate_reflectivity_factor_for_nondirect_irradiance(
     )
     angular_loss_coefficient_product = angular_loss_coefficient / 2 - 0.154
     c1 = 4 / (3 * pi)
-    incidence_angle_modifier = 1 - exp(
+    # np.exp supports scalar or per-timestep coefficients (tracking poses).
+    incidence_angle_modifier = 1 - np.exp(
         -(
-            c1 * indirect_angular_loss_coefficient
-            + angular_loss_coefficient_product * pow(angular_loss_coefficient, 2)
+            c1 * np.asarray(indirect_angular_loss_coefficient, dtype=float)
+            + angular_loss_coefficient_product
+            * pow(angular_loss_coefficient, 2)
         )
         / angular_loss_coefficient
     )

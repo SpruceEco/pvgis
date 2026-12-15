@@ -17,6 +17,7 @@ from pvgis import (
     SurfaceOrientation,
     SurfaceTilt,
 )
+from pvgis.api.surface.tracking import as_radians_array
 from pvgis.algorithms.jenco.solar_altitude import (
     calculate_solar_altitude_series_jenco,
 )
@@ -142,14 +143,16 @@ def calculate_relative_longitude(
     #     surface_orientation.radians
     # )
     # -----------------------------------------------------------------------
+    surface_tilt_radians = as_radians_array(surface_tilt)
+    surface_orientation_radians = as_radians_array(surface_orientation)
     tangent_relative_longitude_numerator = -(
-        sin(surface_tilt.radians) * sin(surface_orientation.radians)
+        np.sin(surface_tilt_radians) * np.sin(surface_orientation_radians)
     )
     tangent_relative_longitude_denominator = -(
         sin(latitude.radians)
-        * sin(surface_tilt.radians)
-        * cos(surface_orientation.radians)
-        + cos(latitude.radians) * cos(surface_tilt.radians)
+        * np.sin(surface_tilt_radians)
+        * np.cos(surface_orientation_radians)
+        + cos(latitude.radians) * np.cos(surface_tilt_radians)
     )
     # force dtype !
     relative_longitude = np.array(
@@ -353,12 +356,16 @@ def calculate_solar_incidence_series_jenco(
     # )
 
     # Prepare relevant quantities
-    sine_relative_inclined_latitude = -cos(latitude.radians) * sin(
-        surface_tilt.radians
-    ) * cos(surface_orientation.radians) + sin(latitude.radians) * cos(
-        surface_tilt.radians
+    surface_tilt_radians = as_radians_array(surface_tilt)
+    surface_orientation_radians = as_radians_array(surface_orientation)
+    sine_relative_inclined_latitude = (
+        -cos(latitude.radians)
+        * np.sin(surface_tilt_radians)
+        * np.cos(surface_orientation_radians)
+        + sin(latitude.radians) * np.cos(surface_tilt_radians)
     )
-    relative_inclined_latitude = asin(sine_relative_inclined_latitude)
+    # asin is scalar; for pose series use arcsin (broadcast).
+    relative_inclined_latitude = np.arcsin(sine_relative_inclined_latitude)
 
     solar_declination_series = calculate_solar_declination_series_jenco(
         timestamps=timestamps,
@@ -367,10 +374,10 @@ def calculate_solar_incidence_series_jenco(
         log=log,
     )
 
-    c_inclined_31_series = cos(relative_inclined_latitude) * np.cos(
+    c_inclined_31_series = np.cos(relative_inclined_latitude) * np.cos(
         solar_declination_series.radians
     )
-    c_inclined_33_series = sin(relative_inclined_latitude) * np.sin(
+    c_inclined_33_series = np.sin(relative_inclined_latitude) * np.sin(
         solar_declination_series.radians
     )
     solar_hour_angle_series = calculate_solar_hour_angle_series_noaa(

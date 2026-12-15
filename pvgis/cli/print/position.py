@@ -195,7 +195,7 @@ def print_solar_position_series_table(
     timezone,
     table,
     position_parameters: Sequence[SolarPositionParameter] = SolarPositionParameter.all,
-    title="Solar position overview",
+    title="Solar position series",
     index: bool = False,
     version: bool = False,
     fingerprint: bool = False,

@@ -5,6 +5,8 @@ tags:
   - CLI
   - Introduction
   - Solar Position
+  - Broadband Irradiance
+  - Photovoltaic Power
 hide:
   - toc
 ---

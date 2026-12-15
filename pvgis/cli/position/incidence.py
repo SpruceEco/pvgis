@@ -149,7 +149,7 @@ def incidence(
     horizon_profile: Annotated[DataArray | None, typer_option_horizon_profile] = None,
     shading_model: Annotated[
         ShadingModel, typer_option_shading_model
-    ] = ShadingModel.pvgis,  # for 'overview' : should be one !
+    ] = ShadingModel.pvgis,  # for 'series' : should be one !
     complementary_incidence_angle: Annotated[
         bool, typer_option_sun_to_surface_plane_incidence_angle
     ] = COMPLEMENTARY_INCIDENCE_ANGLE_DEFAULT,
@@ -257,7 +257,7 @@ def incidence(
             timezone=timezone,
             table=solar_incidence_series,
             position_parameters=[SolarPositionParameter.incidence],
-            title="Solar Position Overview",
+            title="Solar Position Series",
             index=index,
             fingerprint=fingerprint,
             surface_orientation=None,

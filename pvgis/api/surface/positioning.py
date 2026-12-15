@@ -34,6 +34,7 @@ from pvgis.api.power.photovoltaic_module import (
     PhotovoltaicModuleModel,
     PhotovoltaicModuleType,
 )
+from pvgis.api.surface.mounting import MountingType, TrackingType
 from pvgis.api.surface.optimizer import optimizer
 from pvgis.api.surface.optimizer_bounds import define_optimiser_bounds
 from pvgis.api.surface.output import build_optimiser_output
@@ -95,6 +96,8 @@ def optimise_surface_position(
     surface_tilt: SurfaceTilt = SurfaceTilt(
         value=radians(45), unit="radians"
     ),  # SurfaceTilt().default_radians
+    mounting: MountingType = MountingType.fixed,
+    tracking_type: TrackingType | None = None,
     min_surface_orientation: float = SurfaceOrientation().min_radians,
     max_surface_orientation: float = SurfaceOrientation().max_radians,
     min_surface_tilt: float = SurfaceTilt().min_radians,
@@ -286,6 +289,8 @@ def optimise_surface_position(
     # meteorological variables, linke, apply atmospheric refraction
     # ------------------------------------------
     other_input_arguments = build_other_input_arguments_dictionary(
+        mounting=mounting,
+        tracking_type=tracking_type,
         global_horizontal_irradiance=global_horizontal_irradiance,
         direct_horizontal_irradiance=direct_horizontal_irradiance,
         spectral_factor_series=spectral_factor_series,

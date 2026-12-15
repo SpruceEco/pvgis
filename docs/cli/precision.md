@@ -12,7 +12,7 @@ For detailed outputs obtained via the verbosity flag/s,
 we can ask to round the output values down to a specific number of decimals
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 180 45 \
     '2010-01-27 12:00:00' \
     -v \
@@ -22,7 +22,7 @@ pvgis power broadband \
 or even
 
 ``` bash exec="true" result="ansi" source="block" width="120"
-pvgis power broadband \
+pvgis power series surface \
     8.628 45.812 214 180 45 \
     '2010-01-27 12:00:00' \
     -v \

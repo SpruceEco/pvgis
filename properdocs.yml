@@ -25,13 +25,13 @@ nav:
     - Overview: tutorials/index.md
     - Introduction: tutorials/introduction.md
     - Solar Position:
-      - Overview: tutorials/solar_position.md
+      - Series: tutorials/solar_position.md
       - Comparing Algorithms:
           - NOAA vs other models: notebooks/solar_position_pvgis_noaa_vs_other_models.ipynb
           - NOAA vs USNO: notebooks/solar_position_pvgis_noaa_vs_usno.ipynb
       - Surface Position Optimization: notebooks/surface_position_optimization_examples.ipynb
     - Solar Irradiance: tutorials/solar_irradiance.md
-    - Photovoltaic Performance: tutorials/photovoltaic_performance.md
+    - Photovoltaic Energy: tutorials/photovoltaic_energy.md
   - CLI:
     - cli/index.md
     - cli/features.md
@@ -49,8 +49,10 @@ nav:
     - Power:
       - Introduction: cli/power/introduction.md
       - Tools: cli/power/tools.md
-      - Broadband: cli/power/broadband.md
-      - Broadband Multiple Surfaces: cli/power/broadband-multi.md
+      - Series for a Single Surface: cli/power/photovoltaic-surface.md
+      - Series for a Single Surface with a Battery: cli/power/photovoltaic-battery.md
+      - Series for Multiple Surfaces: cli/power/photovoltaic-multiple-surfaces.md
+      - Series for Multiple Surfaces with a Battery: cli/power/photovoltaic-multiple-surfaces-battery.md
       - Efficiency: cli/power/efficiency.md
       - Photon Energy: cli/power/photon_energy.md
       - Spectrally Resolved: cli/power/spectrally_resolved.md
@@ -66,7 +68,7 @@ nav:
     - Position:
       - Introduction: cli/position/introduction.md
       - Tools: cli/position/tools.md
-      - Overview: cli/position/overview.md
+      - Series: cli/position/series.md
       - Solar Time: cli/position/time.md
       - Solar Incidence: cli/position/incidence.md
       - Other solar position tools: cli/position/others.md
@@ -81,7 +83,8 @@ nav:
     - Surface:
       - Introduction: cli/surface/introduction.md
       - Tools : cli/surface/tools.md
-      - Optimal Positioning : cli/surface/optimal_positioning.md
+      - Optimal Surface Position: cli/surface/optimal_positioning.md
+      - Tracking: cli/surface/tracking.md
   - Web API:
     - web_api/index.md
     - web_api/resources.md
@@ -98,7 +101,7 @@ nav:
     - Photovoltaic Production:
       - Solar Position: reference/solar_position.md
       - Solar Irradiance: reference/solar_irradiance.md
-      - Photovoltaic Performance: reference/photovoltaic_performance.md
+      - Photovoltaic Energy: reference/photovoltaic_energy.md
     - PVGIS 6 vs 5: reference/comparison_pvgis6_vs_pvgis52.md
     - Resources:
       - Frequent Questions: reference/frequent_questions.md
@@ -176,11 +179,9 @@ theme:
     - navigation.tabs
     - navigation.tabs.sticky
     - navigation.sections
-    - navigation.expand
     - navigation.path
-    - navigation.indexes 
+    - navigation.indexes
     - toc.follow
-    - toc.integrate 
     - navigation.footer
 
 extra_css:
