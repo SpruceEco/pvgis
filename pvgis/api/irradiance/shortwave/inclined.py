@@ -584,7 +584,7 @@ def calculate_global_inclined_irradiance_series(
                 DIFFUSE_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: diffuse_inclined_reflectivity_factor_series,
                 GROUND_REFLECTED_INCLINED_IRRADIANCE_REFLECTIVITY_FACTOR_COLUMN_NAME: ground_reflected_inclined_reflectivity_factor_series,
             }
-            if verbose > 6 and apply_reflectivity_factor
+            if verbose > 5 and apply_reflectivity_factor
             else {}
         ),
         "Inclined irradiance before reflectivity": lambda: (

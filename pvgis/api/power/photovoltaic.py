@@ -71,6 +71,7 @@ from pvgis.api.utilities.conversions import (
     convert_float_to_degrees_if_requested,
 )
 from pvgis.constants import (
+    PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE,
     ALBEDO_DEFAULT,
     ALTITUDE_COLUMN_NAME,
     ANGULAR_LOSS_FACTOR_FLAG_DEFAULT,
@@ -907,7 +908,7 @@ def calculate_photovoltaic_power_output_series(
                     angle_output_units=angle_output_units,
                     dtype=dtype,
                     array_backend=array_backend,
-                    verbose=verbose if verbose > 6 else 7,
+                    verbose=max(verbose, PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE),
                     log=log,
                 )
                 rear_side_direct_horizontal_irradiance_series = rear_side_calculated_direct_inclined_irradiance_series.components.get(
@@ -967,7 +968,7 @@ def calculate_photovoltaic_power_output_series(
                     angle_output_units=angle_output_units,
                     dtype=dtype,
                     array_backend=array_backend,
-                    verbose=verbose if verbose > 6 else 7,
+                    verbose=max(verbose, PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE),
                     log=log,
                 )
                 rear_side_diffuse_horizontal_irradiance_series = rear_side_calculated_diffuse_inclined_irradiance_series.components.get(
@@ -1021,7 +1022,7 @@ def calculate_photovoltaic_power_output_series(
                     angle_output_units=angle_output_units,
                     dtype=dtype,
                     array_backend=array_backend,
-                    verbose=verbose if verbose > 6 else 7,
+                    verbose=max(verbose, PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE),
                     log=log,
                     fingerprint=fingerprint,
                 )

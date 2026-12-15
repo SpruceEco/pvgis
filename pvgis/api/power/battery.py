@@ -91,6 +91,7 @@ from pvgis.api.power.photovoltaic_module import (
     PhotovoltaicModuleType,
 )
 from pvgis.constants import (
+    PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE,
     ALBEDO_DEFAULT,
     ANGULAR_LOSS_FACTOR_FLAG_DEFAULT,
     ARRAY_BACKEND_DEFAULT,
@@ -285,7 +286,7 @@ def _plane_of_array_irradiance_series(
             array_backend=array_backend,
             validate_output=validate_output,
             verbose=(
-                max(verbose, 7)
+                max(verbose, PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE)
                 if verbose > 0 and apply_reflectivity_factor
                 else verbose
             ),
@@ -751,7 +752,7 @@ def _simplified_power_from_inclined_surfaces(
             array_backend=array_backend,
             validate_output=validate_output,
             verbose=(
-                max(verbose, 7)
+                max(verbose, PHOTOVOLTAIC_ANALYSIS_MINIMUM_VERBOSE)
                 if verbose > 0 and apply_reflectivity_factor
                 else verbose
             ),
