@@ -279,6 +279,7 @@ def generate_quick_response_code(
             )
             + " %,\n"
         )
+
         def _qr_energy_rate(key: str) -> str:
             pair = battery_performance.get(key) or {}
             if isinstance(pair, dict) and "value" in pair:
@@ -457,14 +458,20 @@ def _tracked_pose_mean_diurnal_anchors(
     tilt_values = tilt_values[:n]
     times = timestamps[:n]
 
+    tz_name = "UTC"
     if timezone is not None:
         if not isinstance(timezone, ZoneInfo):
             timezone = ZoneInfo(str(timezone))
-        if times.tz is None:
-            times = times.tz_localize(timezone)
-        else:
+        tz_name = str(timezone)
+        if times.tz is not None:
             times = times.tz_convert(timezone)
-    elif times.tz is None:
+        # Else: naive stamps are already civil wall times for `timezone`
+        # (backend converts then strips tz). Do not re-localize — DST folds
+        # such as Europe/Rome 2014-10-26 02:00 are ambiguous and we only
+        # need the hour-of-day for the mean diurnal profile.
+    elif times.tz is not None:
+        tz_name = str(times.tz)
+    else:
         times = times.tz_localize(ZoneInfo("UTC"))
 
     hours = numpy.array([int(ts.hour) for ts in times], dtype=int)
@@ -502,7 +509,6 @@ def _tracked_pose_mean_diurnal_anchors(
     morning_hour = int(daytime_hours[0])
     evening_hour = int(daytime_hours[-1])
     noon_hour = int(daytime_hours[int(numpy.argmax(mean_altitude[daytime_hours]))])
-    tz_name = str(times.tz) if times.tz is not None else "UTC"
 
     def _pose(hour: int) -> dict:
         return {
@@ -567,9 +573,8 @@ def generate_quick_response_code_tracked_surface_position(
             tracking_type.value if hasattr(tracking_type, "value") else tracking_type
         )
     if axis_tilt is not None:
-        data += (
-            ", Axis Tilt "
-            + str(round_float_values(float(axis_tilt), rounding_places))
+        data += ", Axis Tilt " + str(
+            round_float_values(float(axis_tilt), rounding_places)
         )
     if units:
         data += ", Units " + str(units)
@@ -621,18 +626,18 @@ def generate_quick_response_code_tracked_surface_position(
         rotation = tracker_rotation_from_pose(
             numpy.asarray(tracked_tilt, dtype=float),
             numpy.asarray(tracked_orientation, dtype=float),
-            tracking_type.value
-            if hasattr(tracking_type, "value")
-            else str(tracking_type),
+            (
+                tracking_type.value
+                if hasattr(tracking_type, "value")
+                else str(tracking_type)
+            ),
         )
         if rotation is not None:
             altitude = numpy.asarray(solar_altitude, dtype=float).reshape(-1)
             daytime = altitude > 0.0
             if daytime.shape == rotation.shape and numpy.any(daytime):
                 rotation_day = rotation[daytime]
-                to_display = (
-                    numpy.degrees if units == DEGREES else (lambda x: x)
-                )
+                to_display = numpy.degrees if units == DEGREES else (lambda x: x)
                 data += (
                     "Rotation "
                     + str(
