@@ -1,9 +1,3 @@
-/* Mermaid */
-
-/* div.mermaid { */
-/*   width: 1192px; */
-/* } */
-
 .md-typeset .mermaid {
   text-align: center;
 }
@@ -14,56 +8,100 @@
   margin-right: auto;
 }
 
-/* Mermaid node labels: keep readable in both themes */
-[data-md-color-scheme="default"] .md-typeset .mermaid .label,
-[data-md-color-scheme="default"] .md-typeset .mermaid .nodeLabel,
-[data-md-color-scheme="default"] .md-typeset .mermaid .edgeLabel {
-  color: #1f2937 !important;
-  fill: #1f2937 !important;
+.md-typeset .mermaid foreignObject img {
+  display: block;
+  margin: 0 auto 0.25rem;
+  max-width: 28px;
+  height: auto;
 }
 
-[data-md-color-scheme="slate"] .md-typeset .mermaid .label,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .nodeLabel,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .edgeLabel {
-  color: #000000 !important;
-  fill: #000000 !important;
-}
-
-/* Mermaid labels in dark mode: avoid white-on-white text boxes */
-[data-md-color-scheme="slate"] .md-typeset .mermaid .labelBkg,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .edgeLabel rect {
-  fill: transparent !important;
-  stroke: transparent !important;
-}
-
-[data-md-color-scheme="slate"] .md-typeset .mermaid .node rect,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .node polygon,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .node circle,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .node ellipse,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .node path {
-  fill: transparent !important;
-  stroke: rgba(255, 255, 255, 0.45) !important;
+/* HTML node labels: inherit classDef colours; style inline code separately */
+[data-md-color-scheme="default"] .md-typeset .mermaid foreignObject,
+[data-md-color-scheme="default"] .md-typeset .mermaid foreignObject div,
+[data-md-color-scheme="default"] .md-typeset .mermaid foreignObject span,
+[data-md-color-scheme="default"] .md-typeset .mermaid foreignObject p {
+  color: inherit;
 }
 
 [data-md-color-scheme="slate"] .md-typeset .mermaid foreignObject,
 [data-md-color-scheme="slate"] .md-typeset .mermaid foreignObject div,
 [data-md-color-scheme="slate"] .md-typeset .mermaid foreignObject span,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .nodeLabel p {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-radius: 4px;
-  color: #000000 !important;
+[data-md-color-scheme="slate"] .md-typeset .mermaid foreignObject p {
+  color: inherit;
 }
 
-[data-md-color-scheme="slate"] .md-typeset .mermaid .nodeLabel,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .nodeLabel *,
-[data-md-color-scheme="slate"] .md-typeset .mermaid .label text,
-[data-md-color-scheme="slate"] .md-typeset .mermaid text {
-  fill: #000000 !important;
-  color: #000000 !important;
+[data-md-color-scheme="default"] .md-typeset .mermaid foreignObject code {
+  background-color: rgba(0, 0, 0, 0.07);
+  color: #1f2937 !important;
+  box-shadow: none;
+  padding: 0.05em 0.35em;
+  border-radius: 0.15em;
+  font-size: 0.85em;
 }
 
-/* Scope to Mermaid SVG axes only — bare `.grid` breaks Material `.grid.cards`. */
+[data-md-color-scheme="slate"] .md-typeset .mermaid foreignObject code {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #f9fafb !important;
+  box-shadow: none;
+  padding: 0.05em 0.35em;
+  border-radius: 0.15em;
+  font-size: 0.85em;
+}
+
+/* Flowcharts: edge labels (|Profile|, |Development|, …) — SVG and htmlLabels foreignObject */
+[data-md-color-scheme="default"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel rect {
+  fill: #e8f5e9 !important;
+}
+
+[data-md-color-scheme="default"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel tspan {
+  color: #003776 !important;
+  fill: #003776 !important;
+}
+
+[data-md-color-scheme="default"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel foreignObject,
+[data-md-color-scheme="default"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel foreignObject div,
+[data-md-color-scheme="default"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel foreignObject span,
+[data-md-color-scheme="default"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel foreignObject p {
+  background: #e8f5e9 !important;
+  background-color: #e8f5e9 !important;
+  color: #003776 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel rect {
+  fill: #2d5a47 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel text,
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel tspan {
+  color: #e8f5e9 !important;
+  fill: #e8f5e9 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel foreignObject,
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel foreignObject div,
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel foreignObject span,
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgeLabel foreignObject p {
+  background: #2d5a47 !important;
+  background-color: #2d5a47 !important;
+  color: #e8f5e9 !important;
+}
+
+/* Dark mode flowcharts: light arrows (no !important — linkStyle can override) */
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgePath path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .edgePaths path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .flowchart-link {
+  stroke: #bfd0e4;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) marker path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid:not(:has(svg .mindmap-node)) .arrowheadPath {
+  fill: #bfd0e4;
+  stroke: #bfd0e4;
+}
+
+/* Scope to Mermaid SVG axes only — bare `.grid` breaks Material `.grid.cards`.
+   Do not target all `.mermaid .grid path`: that selector is for gantt/xy axes. */
 .md-typeset .mermaid .grid .tick {
   stroke: lightgrey;
   opacity: 0.3;
@@ -106,38 +144,181 @@
   fill: #003776;
 }
 
-#tag {
-  color: white;
-  background: #fa283d;
-  width: 150px;
-  position: absolute;
-  display: none;
-  padding: 3px 6px;
-  margin-left: -80px;
-  font-size: 18px;
+/* Mind map — EC palette; give the SVG room so tidy-tree / radial layouts do not clip */
+.md-typeset .mermaid:has(svg .mindmap-node) {
+  overflow-x: auto;
+  padding: 1rem 0;
 }
 
-#tag:before {
-  border: solid transparent;
-  content: ' ';
-  height: 0;
-  left: 50%;
-  margin-left: -5px;
-  position: absolute;
-  width: 0;
-  border-width: 10px;
-  border-bottom-color: #fa283d;
-  top: -20px;
+.md-typeset .mermaid:has(svg .mindmap-node) svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
-.taskText {
-  fill: white;
-  text-anchor: middle;
+
+.md-typeset .mermaid:has(svg .mindmap-node) svg text,
+.md-typeset .mermaid:has(svg .mindmap-node) svg tspan,
+.md-typeset .mermaid:has(svg .mindmap-node) svg .text-inner-tspan {
+  font-size: 11px !important;
 }
-.taskTextOutsideRight {
-  fill: black;
-  text-anchor: start;
+
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .edge,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [class*="section-edge-"] {
+  stroke: #4073af !important;
 }
-.taskTextOutsideLeft {
-  fill: black;
-  text-anchor: end;
+
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-root path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-root rect,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-root circle,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-root polygon,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-root path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-root rect {
+  fill: #003776 !important;
+  stroke: #003776 !important;
+}
+
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-0 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-0 rect,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-0 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-0 rect {
+  fill: #bfd0e4 !important;
+  stroke: #003776 !important;
+}
+
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-1 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-1 rect,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-1 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-1 rect {
+  fill: #7fa1c9 !important;
+  stroke: #003776 !important;
+}
+
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-2 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-2 rect,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-2 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-2 rect {
+  fill: #4073af !important;
+  stroke: #003776 !important;
+}
+
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-3 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-3 rect,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-3 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-3 rect {
+  fill: #004494 !important;
+  stroke: #003776 !important;
+}
+
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-4 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-4 rect,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-5 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-5 rect,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-6 path,
+[data-md-color-scheme="default"] .md-typeset .mermaid svg .section-6 rect {
+  fill: #f5f5f5 !important;
+  stroke: #7fa1c9 !important;
+}
+
+/* Light mode: white labels only on dark blue node backgrounds (root, section-2, section-3) */
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-root text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-root tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-root span,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-root .text-inner-tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-root .mindmap-node-label,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-2 text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-2 tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-2 span,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-2 .text-inner-tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-3 text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-3 tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-3 span,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-3 .text-inner-tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg [data-look="neo"].mindmap-node.section-root text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg [data-look="neo"].mindmap-node.section-root tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg [data-look="neo"].mindmap-node.section-root span,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg [data-look="neo"].mindmap-node.section-2 text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg [data-look="neo"].mindmap-node.section-2 tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg [data-look="neo"].mindmap-node.section-2 span,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg [data-look="neo"].mindmap-node.section-3 text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg [data-look="neo"].mindmap-node.section-3 tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg [data-look="neo"].mindmap-node.section-3 span {
+  fill: #ffffff !important;
+  color: #ffffff !important;
+}
+
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-0 text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-0 tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-0 span,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-1 text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-1 tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-1 span,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-4 text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-4 tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-5 text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-5 tspan,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-6 text,
+[data-md-color-scheme="default"] .md-typeset .mermaid:has(svg .mindmap-node) svg g.section-6 tspan {
+  fill: #003776 !important;
+  color: #003776 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .edge,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [class*="section-edge-"] {
+  stroke: #bfd0e4 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-root path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-root rect,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-root path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-root rect {
+  fill: #003776 !important;
+  stroke: #7fa1c9 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-0 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-0 rect,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-0 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-0 rect {
+  fill: #004494 !important;
+  stroke: #7fa1c9 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-1 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-1 rect,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-1 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-1 rect {
+  fill: #4073af !important;
+  stroke: #bfd0e4 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-2 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-2 rect,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-2 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-2 rect {
+  fill: #00002e !important;
+  stroke: #7fa1c9 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-3 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-3 rect,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-3 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg [data-look="neo"].mindmap-node.section-3 rect {
+  fill: #003776 !important;
+  stroke: #bfd0e4 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-4 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-4 rect,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-5 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-5 rect,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-6 path,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .section-6 rect {
+  fill: #404040 !important;
+  stroke: #4073af !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .mindmap-node text,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .mindmap-node tspan,
+[data-md-color-scheme="slate"] .md-typeset .mermaid svg .mindmap-node .text-inner-tspan {
+  fill: #ffffff !important;
 }

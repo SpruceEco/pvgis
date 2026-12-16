@@ -331,7 +331,7 @@ def add_table_row(
         standard_deviation = (
             f"[{mean_value_style}]{standard_deviation:.{rounding_places}f}"
             if mean_value_style
-            else f"{standard_deviation:.{rounding_places}f }"
+            else f"{standard_deviation:.{rounding_places}f}"
         )
     else:
         standard_deviation = ""

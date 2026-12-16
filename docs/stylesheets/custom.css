@@ -1,15 +1,34 @@
+/* Self-hosted mono with box-drawing + braille so Rich/uniplot align in docs. */
+@font-face {
+    font-family: "JuliaMono";
+    src: url("../fonts/JuliaMono-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JuliaMono";
+    src: url("../fonts/JuliaMono-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* Fonts: https://github.com/squidfunk/mkdocs-material/issues/739#issuecomment-1036027153 */
 :root > * {
     --md-text-font: "Arial";
-    --md-code-font: "Roboto Mono", "Consolas", "Courier New", monospace;
+    --md-code-font: "JuliaMono", "DejaVu Sans Mono", "Noto Sans Mono", "Roboto Mono",
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+        "Courier New", monospace;
 }
 
 /* Code blocks: monospace for Pygments / markdown-exec alignment */
 .md-typeset .highlight pre,
 .md-typeset .highlight pre code {
-    font-family: "DejaVu Sans Mono", "Noto Sans Mono", "Roboto Mono", ui-monospace,
-        SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
-        monospace !important;
+    font-family: "JuliaMono", "DejaVu Sans Mono", "Noto Sans Mono", "Roboto Mono",
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+        "Courier New", monospace !important;
     font-size: 0.82rem;
     line-height: 1.45;
     letter-spacing: normal !important;
@@ -31,7 +50,7 @@
     font-variant-ligatures: none;
 }
 
-/* markdown-exec block: unwrap <p> around highlight */
+/* markdown-exec material-block: unwrap <p> around highlight */
 .md-typeset div.result[markdown] > p {
     margin: 0;
 }
@@ -42,9 +61,9 @@
 
 .md-typeset div.result[markdown] .highlight pre,
 .md-typeset div.result[markdown] .highlight pre code {
-    font-family: "DejaVu Sans Mono", "Noto Sans Mono", "Roboto Mono", ui-monospace,
-        SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
-        monospace !important;
+    font-family: "JuliaMono", "DejaVu Sans Mono", "Noto Sans Mono", "Roboto Mono",
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+        "Courier New", monospace !important;
     font-size: 0.44rem;
     line-height: 1.2;
     white-space: pre !important;
@@ -109,6 +128,14 @@
     color: #003776;
 }
 
+/* Ugly yellow banner (Material announce bar) */
+.ugly-yellow-banner {
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+
 .pvgis-announce {
     margin: 0;
     width: 100%;
@@ -129,15 +156,21 @@
 
 /* EC palette — light (https://ec.europa.eu/component-library/) */
 [data-md-color-scheme="default"] {
-    --md-primary-fg-color: #003776;
+    --md-primary-fg-color: #ffffff;
     --md-primary-fg-color--light: #4073af;
     --md-primary-fg-color--lighter: #7fa1c9;
-    --md-primary-bg-color: #ffffff;
-    --md-primary-bg-color--light: rgba(255, 255, 255, 0.7);
-    --md-primary-bg-color--lighter: rgba(255, 255, 255, 0.3);
+    --md-primary-bg-color: #003776;
+    --md-primary-bg-color--light: rgba(0, 55, 118, 0.7);
+    --md-primary-bg-color--lighter: rgba(0, 55, 118, 0.3);
     --md-accent-fg-color: #7fa1c9;
     --md-typeset-a-color: #7fa1c9;
     --md-default-bg-color: #f5f5f5;
+    --md-footer-fg-color: #003776;
+    --md-footer-fg-color--light: rgba(0, 55, 118, 0.85);
+    --md-footer-fg-color--lighter: rgba(0, 55, 118, 0.72);
+    --md-footer-bg-color: #ffffff;
+    --md-footer-bg-color--dark: #ffffff;
+    --md-badge-text-color: #ffffff;
 }
 
 [data-md-color-scheme="default"] .md-typeset a:hover,
@@ -156,25 +189,49 @@
 
 [data-md-color-scheme="default"] footer a,
 [data-md-color-scheme="default"] .md-footer a {
-    color: #bfd0e4;
+    color: #4073af;
 }
 
 [data-md-color-scheme="default"] footer a:hover,
 [data-md-color-scheme="default"] .md-footer a:hover {
-    color: #ffffff;
+    color: #003776;
 }
 
-[data-md-color-scheme="default"] .md-header .md-search__input,
+/* mkdocs-badges: EC header vars invert primary fg/bg; set explicit badge colours */
+[data-md-color-scheme="default"] .badge .title,
+[data-md-color-scheme="default"] .badge .title a,
+[data-md-color-scheme="default"] .md-typeset .badge .title a {
+    background-color: #6b7280;
+    color: #ffffff !important;
+}
+
+[data-md-color-scheme="default"] .badge .value,
+[data-md-color-scheme="default"] .badge .value a,
+[data-md-color-scheme="default"] .md-typeset .badge .value a {
+    background-color: #003776;
+    color: #ffffff !important;
+}
+
+[data-md-color-scheme="default"] .md-header .md-search__input {
+    color: #404040;
+}
+
+[data-md-color-scheme="default"] .md-header .md-search__input::placeholder {
+    color: rgba(0, 0, 0, 0.45);
+}
+
+[data-md-color-scheme="default"] .md-header .md-search__icon {
+    color: rgba(0, 0, 0, 0.55);
+}
+
 [data-md-color-scheme="slate"] .md-header .md-search__input {
     color: #ffffff;
 }
 
-[data-md-color-scheme="default"] .md-header .md-search__input::placeholder,
 [data-md-color-scheme="slate"] .md-header .md-search__input::placeholder {
     color: rgba(255, 255, 255, 0.75);
 }
 
-[data-md-color-scheme="default"] .md-header .md-search__icon,
 [data-md-color-scheme="slate"] .md-header .md-search__icon {
     color: rgba(255, 255, 255, 0.9);
 }
@@ -208,7 +265,7 @@
 
 /* EC palette — slate */
 [data-md-color-scheme="slate"] {
-    --md-primary-fg-color: #003776;
+    --md-primary-fg-color: #00002e;
     --md-primary-bg-color: #ffffff;
     --md-accent-fg-color: #7fa1c9;
     --md-typeset-a-color: #7fa1c9;
@@ -216,6 +273,11 @@
     --md-default-fg-color: #ffffff;
     --md-default-fg-color--light: #ffffff;
     --md-default-fg-color--lighter: #ffffff;
+    --md-footer-fg-color: #ffffff;
+    --md-footer-fg-color--light: rgba(255, 255, 255, 0.85);
+    --md-footer-fg-color--lighter: rgba(255, 255, 255, 0.72);
+    --md-footer-bg-color: #00002e;
+    --md-footer-bg-color--dark: #00002e;
 }
 
 [data-md-color-scheme="slate"] .md-typeset a:hover,
@@ -240,6 +302,20 @@
 [data-md-color-scheme="slate"] footer a:hover,
 [data-md-color-scheme="slate"] .md-footer a:hover {
     color: #ffffff;
+}
+
+[data-md-color-scheme="slate"] .badge .title,
+[data-md-color-scheme="slate"] .badge .title a,
+[data-md-color-scheme="slate"] .md-typeset .badge .title a {
+    background-color: #6b7280;
+    color: #ffffff !important;
+}
+
+[data-md-color-scheme="slate"] .badge .value,
+[data-md-color-scheme="slate"] .badge .value a,
+[data-md-color-scheme="slate"] .md-typeset .badge .value a {
+    background-color: #4073af;
+    color: #ffffff !important;
 }
 
 [data-md-color-scheme="slate"] h1,
@@ -273,9 +349,16 @@ body {
     font-weight: 400 !important;
 }
 
-header {
-    background-color: #003776;
-    color: #fff;
+[data-md-color-scheme="default"] header {
+    background-color: #ffffff;
+    color: #003776;
+    padding: 20px 40px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+[data-md-color-scheme="slate"] header {
+    background-color: #00002e;
+    color: #ffffff;
     padding: 20px 40px;
 }
 
@@ -333,45 +416,206 @@ h6 {
     font-size: 16px;
 }
 
-.md-footer {
-    background-color: #003776;
-    color: #ffffff;
+[data-md-color-scheme="default"] .md-footer {
+    background-color: #ffffff;
+    color: #003776;
 }
 
-.md-footer-meta {
-    background-color: #003776;
-    color: rgba(255, 255, 255, 0.92);
+[data-md-color-scheme="default"] .md-footer-meta {
+    background-color: #ffffff;
+    color: rgba(0, 55, 118, 0.92);
 }
 
-.md-copyright {
-    color: rgba(255, 255, 255, 0.92);
+[data-md-color-scheme="default"] .md-copyright {
+    color: rgba(0, 55, 118, 0.92);
 }
 
-.md-footer-nav {
-    background-color: #003776;
+[data-md-color-scheme="default"] .md-footer-nav {
+    background-color: #ffffff;
 }
 
-.md-footer-nav__title {
-    color: rgba(255, 255, 255, 0.85);
+[data-md-color-scheme="default"] .md-footer-nav__title {
+    color: rgba(0, 55, 118, 0.85);
 }
 
-.md-footer-nav__direction {
-    color: rgba(255, 255, 255, 0.72);
+[data-md-color-scheme="default"] .md-footer-nav__direction {
+    color: rgba(0, 55, 118, 0.72);
 }
 
-.md-footer .md-social__link {
-    color: rgba(255, 255, 255, 0.9);
+[data-md-color-scheme="default"] .md-footer .md-social__link {
+    color: #003776;
 }
 
-footer {
+[data-md-color-scheme="default"] footer {
     padding: 30px 10px;
     font-size: 16px;
     line-height: 1.5;
-    background-color: #003776;
+    background-color: #ffffff;
+    color: #003776;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+[data-md-color-scheme="slate"] .md-footer {
+    background-color: #00002e;
+    color: #ffffff;
+}
+
+[data-md-color-scheme="slate"] .md-footer-meta {
+    background-color: #00002e;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+[data-md-color-scheme="slate"] .md-copyright {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+[data-md-color-scheme="slate"] .md-footer-nav {
+    background-color: #00002e;
+}
+
+[data-md-color-scheme="slate"] .md-footer-nav__title {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+[data-md-color-scheme="slate"] .md-footer-nav__direction {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+[data-md-color-scheme="slate"] .md-footer .md-social__link {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+[data-md-color-scheme="slate"] footer {
+    padding: 30px 10px;
+    font-size: 16px;
+    line-height: 1.5;
+    background-color: #00002e;
     color: #ffffff;
     border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .no-abbreviation abbr {
     all: unset;
+}
+
+/* Quickstart workflow: four cards in one row (Material default is 2–3 with sidebars) */
+@media screen and (min-width: 60em) {
+    .md-typeset .grid.cards.workflow-steps {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media screen and (max-width: 59.9375em) {
+    .md-typeset .grid.cards.workflow-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media screen and (max-width: 30em) {
+    .md-typeset .grid.cards.workflow-steps {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* pymdownx ==mark== — yellow highlight (same as PVGIS docs) */
+[data-md-color-scheme="default"] .md-typeset mark,
+[data-md-color-scheme="slate"] .md-typeset mark {
+    background-color: #ffff0080;
+    color: #1f2937;
+}
+
+.md-typeset mark > code {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    color: inherit;
+    padding: 0;
+}
+
+/* URL templates: monospace without grey code boxes over yellow mark */
+.local-urls table td:nth-child(2) {
+    font-family: var(--md-code-font, monospace);
+    font-size: 0.85em;
+}
+
+.local-urls table mark {
+    background-color: #ffff0080;
+    padding: 0.05em 0.1em;
+    border-radius: 0.05em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+.local-urls table mark > code {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    color: inherit;
+    padding: 0;
+}
+
+/*
+ * Site tree (pagetree): Material styles all <summary> like pymdownx details.
+ * On light theme, --md-primary-fg-color is white (for the header), so carets/labels
+ * can become white on a light page background.
+ */
+[data-md-color-scheme="default"] .md-typeset .pagetree summary {
+    color: #003776;
+    background-color: transparent !important;
+    border: none;
+    font-weight: 600;
+}
+
+[data-md-color-scheme="default"] .md-typeset .pagetree summary::before {
+    color: #003776;
+    background-color: transparent !important;
+    mask-image: none !important;
+}
+
+[data-md-color-scheme="default"] .md-typeset .pagetree summary::after {
+    display: none !important;
+}
+
+[data-md-color-scheme="default"] .pagetree-functions .pagetree-toggle {
+    color: #ffffff !important;
+    background-color: #003776 !important;
+    border-color: #003776 !important;
+}
+
+[data-md-color-scheme="default"] .pagetree-functions .pagetree-toggle:hover,
+[data-md-color-scheme="default"] .pagetree-functions .pagetree-toggle:focus {
+    color: #ffffff !important;
+    background-color: #004494 !important;
+    border-color: #004494 !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .pagetree summary {
+    color: var(--md-default-fg-color, #ffffff);
+    background-color: transparent !important;
+    border: none;
+    font-weight: 600;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .pagetree summary::before {
+    color: var(--md-default-fg-color, #ffffff);
+    background-color: transparent !important;
+    mask-image: none !important;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .pagetree summary::after {
+    display: none !important;
+}
+
+[data-md-color-scheme="slate"] .pagetree-functions .pagetree-toggle,
+[data-md-color-scheme="slate"] .pagetree-functions .pagestatus-select {
+    color: #ffffff !important;
+    background-color: #4073af !important;
+    border-color: #4073af !important;
+}
+
+[data-md-color-scheme="slate"] .pagetree-functions .pagetree-toggle:hover,
+[data-md-color-scheme="slate"] .pagetree-functions .pagetree-toggle:focus,
+[data-md-color-scheme="slate"] .pagetree-functions .pagestatus-select:hover,
+[data-md-color-scheme="slate"] .pagetree-functions .pagestatus-select:focus {
+    color: #ffffff !important;
+    background-color: #7fa1c9 !important;
+    border-color: #7fa1c9 !important;
 }
